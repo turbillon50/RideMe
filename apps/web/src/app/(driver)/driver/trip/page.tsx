@@ -102,7 +102,7 @@ export default function DriverTripPage() {
                 </a>
               )}
               <button onClick={() => action('arrived')} disabled={acting}
-                style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`, color:'#fff', fontWeight:700, fontSize:15, cursor:'pointer', opacity: acting ? 0.7 : 1 }}>
+                style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`, color: '#0B1100', fontWeight:700, fontSize:15, cursor:'pointer', opacity: acting ? 0.7 : 1 }}>
                 {acting ? '...' : '📍 Llegué al punto de encuentro'}
               </button>
             </motion.div>
@@ -136,7 +136,7 @@ export default function DriverTripPage() {
                 </a>
               )}
               <button onClick={() => setShowComplete(true)} disabled={acting}
-                style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.green}, ${C.cyan})`, color:'#fff', fontWeight:700, fontSize:15, cursor:'pointer' }}>
+                style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.green}, ${C.cyan})`, color: '#0B1100', fontWeight:700, fontSize:15, cursor:'pointer' }}>
                 ✅ Finalizar viaje
               </button>
             </motion.div>
@@ -191,7 +191,7 @@ export default function DriverTripPage() {
                   Cancelar
                 </button>
                 <button onClick={async () => { setShowComplete(false); await action('complete'); }}
-                  style={{ flex:2, padding:'13px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.green}, ${C.cyan})`, color:'#fff', fontWeight:700, cursor:'pointer' }}>
+                  style={{ flex:2, padding:'13px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.green}, ${C.cyan})`, color: '#0B1100', fontWeight:700, cursor:'pointer' }}>
                   ✅ Confirmar finalización
                 </button>
               </div>

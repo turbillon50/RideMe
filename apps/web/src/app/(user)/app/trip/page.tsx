@@ -100,7 +100,7 @@ export default function TripTrackingPage() {
       {ride.driver_name && (
         <div style={{ background: C.surface, borderBottom: `1px solid ${C.border}`, padding: '16px 20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div style={{ width: 52, height: 52, borderRadius: '50%', background: `linear-gradient(135deg, ${C.violet}, ${C.cyan})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 700, color: '#fff', flexShrink: 0 }}>
+            <div style={{ width: 52, height: 52, borderRadius: '50%', background: `linear-gradient(135deg, ${C.violet}, ${C.cyan})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 700, color: '#0B1100', flexShrink: 0 }}>
               {ride.driver_name?.[0]?.toUpperCase() ?? '?'}
             </div>
             <div style={{ flex: 1 }}>
@@ -144,7 +144,7 @@ export default function TripTrackingPage() {
               <p style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: '0 0 4px' }}>{t('rate_driver')}</p>
               <p style={{ fontSize: 12, color: C.muted, margin: '0 0 8px' }}>{ride.driver_name}</p>
               <StarRow value={rating} onRate={setRating} />
-              <button onClick={handleRate} style={{ width: '100%', padding: '12px 0', borderRadius: 10, border: 'none', background: `linear-gradient(135deg, ${C.violet}, ${C.cyan})`, color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+              <button onClick={handleRate} style={{ width: '100%', padding: '12px 0', borderRadius: 10, border: 'none', background: `linear-gradient(135deg, ${C.violet}, ${C.cyan})`, color: '#0B1100', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
                 {t('send_rating')}
               </button>
             </motion.div>
@@ -162,7 +162,7 @@ export default function TripTrackingPage() {
             onClick={async () => {
               await fetch(`/api/rides/${ride?.id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action: 'start' }) });
             }}
-            style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, #E4F53A, #E4F53A)`, color:'#fff', fontWeight:700, fontSize:16, cursor:'pointer', marginBottom:12 }}>
+            style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, #E4F53A, #E4F53A)`, color: '#0B1100', fontWeight:700, fontSize:16, cursor:'pointer', marginBottom:12 }}>
             🚗 Estoy en el auto — Iniciar viaje
           </motion.button>
         )}

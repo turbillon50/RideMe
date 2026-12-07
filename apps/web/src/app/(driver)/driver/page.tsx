@@ -150,7 +150,7 @@ export default function DriverDashboard() {
                   {t('reject')}
                 </button>
                 <button onClick={() => handleAccept(pendingRide.id)} disabled={accepting}
-                  style={{ flex:2, padding:'13px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`, color:'#fff', fontWeight:700, fontSize:14, cursor:'pointer', opacity: accepting ? 0.7 : 1 }}>
+                  style={{ flex:2, padding:'13px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`, color: '#0B1100', fontWeight:700, fontSize:14, cursor:'pointer', opacity: accepting ? 0.7 : 1 }}>
                   {accepting ? '...' : t('accept')} →
                 </button>
               </div>

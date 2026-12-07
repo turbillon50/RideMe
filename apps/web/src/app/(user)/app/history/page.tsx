@@ -41,7 +41,7 @@ export default function HistoryPage() {
             <p style={{ fontSize:40,margin:'0 0 12px' }}>🚗</p>
             <p style={{ fontSize:16,color:C.text,fontWeight:600 }}>Sin viajes aún</p>
             <p style={{ fontSize:13,color:C.muted }}>Tus viajes aparecerán aquí</p>
-            <button onClick={()=>router.push('/app')} style={{ marginTop:20,padding:'12px 28px',borderRadius:12,border:'none',background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`,color:'white',fontWeight:700,cursor:'pointer' }}>
+            <button onClick={()=>router.push('/app')} style={{ marginTop:20,padding:'12px 28px',borderRadius:12,border:'none',background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`,color: '#0B1100',fontWeight:700,cursor:'pointer' }}>
               Solicitar un viaje
             </button>
           </div>

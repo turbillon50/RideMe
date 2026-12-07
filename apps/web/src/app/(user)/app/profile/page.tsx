@@ -248,7 +248,7 @@ export default function ProfilePage() {
 
         {/* Guardar */}
         <button onClick={handleSave} disabled={saving}
-          style={{ width:'100%',padding:'14px',borderRadius:12,border:'none',background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`,color:'white',fontWeight:700,fontSize:15,cursor:'pointer',opacity:saving?0.7:1,marginBottom:12 }}>
+          style={{ width:'100%',padding:'14px',borderRadius:12,border:'none',background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`,color: '#0B1100',fontWeight:700,fontSize:15,cursor:'pointer',opacity:saving?0.7:1,marginBottom:12 }}>
           {saving ? 'Guardando...' : t('save_changes')}
         </button>
 

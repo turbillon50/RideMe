@@ -219,3 +219,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .rm-pin { display: grid; place-items: center; }
 .rm-me { width: 18px; height: 18px; border-radius: 50%; background: #0B1100; border: 4px solid #fff; box-shadow: 0 0 0 8px rgba(11,17,0,.15), 0 4px 10px rgba(0,0,0,.3); }
 .mapboxgl-ctrl-logo, .mapboxgl-ctrl-attrib { display: none !important; }
+
+/* Texto sobre degradado lima siempre en tinta oscura (salvo texto recortado con degradado) */
+[class*="from-[#C6F432]"]:not(.bg-clip-text), [class*="from-[#E4F53A]"]:not(.bg-clip-text),
+[class*="from-[#C6F432]"]:not(.bg-clip-text) *, [class*="from-[#E4F53A]"]:not(.bg-clip-text) * { color: #0B1100 !important; }

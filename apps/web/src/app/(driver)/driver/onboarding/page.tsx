@@ -231,7 +231,7 @@ export default function DriverOnboarding() {
         <button
           onClick={step < 4 ? () => setStep(s => s + 1) : submit}
           disabled={!canNext || submitting}
-          style={{ flex: 2, padding: '13px 0', borderRadius: 12, border: 'none', background: canNext ? `linear-gradient(135deg, ${C.violet}, ${C.cyan})` : C.border, color: '#fff', fontSize: 14, fontWeight: 700, cursor: canNext ? 'pointer' : 'not-allowed', opacity: submitting ? 0.7 : 1, transition: 'all 0.2s' }}>
+          style={{ flex: 2, padding: '13px 0', borderRadius: 12, border: 'none', background: canNext ? `linear-gradient(135deg, ${C.violet}, ${C.cyan})` : C.border, color: '#0B1100', fontSize: 14, fontWeight: 700, cursor: canNext ? 'pointer' : 'not-allowed', opacity: submitting ? 0.7 : 1, transition: 'all 0.2s' }}>
           {submitting ? 'Enviando…' : step < 4 ? 'Continuar →' : '¡Enviar solicitud!'}
         </button>
       </div>
