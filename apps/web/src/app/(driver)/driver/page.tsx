@@ -9,8 +9,8 @@ import { useDriverStore } from "@/store/driverStore";
 import { useI18n } from "@/lib/i18n";
 import { useUser } from "@clerk/nextjs";
 
-const C = { bg:'#0a0814',surface:'#0d0b1a',surface2:'#12102a',border:'rgba(124,58,237,0.18)',
-  violet:'#7c3aed',cyan:'#22d3ee',gold:'#fbbf24',green:'#10b981',red:'#ef4444',text:'#f8f7ff',muted:'#9891c4' };
+const C = { bg:'#0B0E0A',surface:'#10140E',surface2:'#161B13',border:'rgba(198,244,50,0.18)',
+  violet:'#C6F432',cyan:'#E4F53A',gold:'#E4F53A',green:'#10b981',red:'#ef4444',text:'#F6F9F2',muted:'#9DA898' };
 
 interface PendingRide {
   id: string; origin_address: string; destination_address: string;
@@ -88,7 +88,7 @@ export default function DriverDashboard() {
     setAccepting(false);
   };
 
-  const center = location ? { lat: location.latitude, lng: location.longitude } : { lat: 19.4326, lng: -99.1332 };
+  const center = location ? { lat: location.latitude, lng: location.longitude } : { lat: 20.9674, lng: -89.5926 };
   const mxn = (v: number) => `$${Number(v).toLocaleString('es-MX', { maximumFractionDigits: 0 })}`;
 
   return (

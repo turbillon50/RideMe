@@ -9,9 +9,9 @@ import { BottomNav } from '@/components/layout/BottomNav';
 import { useI18n } from '@/lib/i18n';
 
 const C = {
-  bg:'#0a0814',surface:'#0d0b1a',surface2:'#12102a',border:'rgba(124,58,237,0.18)',
-  violet:'#7c3aed',cyan:'#22d3ee',gold:'#fbbf24',green:'#10b981',red:'#ef4444',
-  text:'#f8f7ff',muted:'#9891c4',
+  bg:'#0B0E0A',surface:'#10140E',surface2:'#161B13',border:'rgba(198,244,50,0.18)',
+  violet:'#C6F432',cyan:'#E4F53A',gold:'#E4F53A',green:'#10b981',red:'#ef4444',
+  text:'#F6F9F2',muted:'#9DA898',
 };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -146,7 +146,7 @@ export default function ProfilePage() {
           <p style={{ fontSize:16,fontWeight:700,margin:'10px 0 2px' }}>{name || user?.fullName || 'Usuario'}</p>
           <p style={{ fontSize:12,color:C.muted,margin:0 }}>{user?.primaryEmailAddress?.emailAddress}</p>
           {dbUser?.referral_code && (
-            <div style={{ marginTop:8,display:'inline-flex',alignItems:'center',gap:6,padding:'4px 12px',background:'rgba(34,211,238,0.1)',borderRadius:99,border:`1px solid rgba(34,211,238,0.2)` }}>
+            <div style={{ marginTop:8,display:'inline-flex',alignItems:'center',gap:6,padding:'4px 12px',background:'rgba(228,245,58,0.1)',borderRadius:99,border:`1px solid rgba(228,245,58,0.2)` }}>
               <span style={{ fontSize:11,color:C.cyan,fontWeight:700 }}>Código de referido: {dbUser.referral_code}</span>
             </div>
           )}

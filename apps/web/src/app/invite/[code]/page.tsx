@@ -36,7 +36,7 @@ export default function InvitePage({ params }: { params: { code: string } }) {
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl border border-white/5 bg-surface p-8">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-lg font-black text-white">R</div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-lg font-black text-[#0B1100]">R</div>
           <span className="text-xl font-bold text-primary">RideMe</span>
         </div>
 
@@ -64,7 +64,7 @@ export default function InvitePage({ params }: { params: { code: string } }) {
 
               {isLoaded && isSignedIn && (
                 <button onClick={accept} disabled={accepting}
-                  className="w-full rounded-xl bg-primary px-4 py-3 font-semibold text-white hover:bg-accent-hover disabled:opacity-50">
+                  className="w-full rounded-xl bg-primary px-4 py-3 font-semibold text-[#0B1100] hover:bg-accent-hover disabled:opacity-50">
                   {accepting ? 'Aceptando…' : 'Aceptar invitación'}
                 </button>
               )}
@@ -73,7 +73,7 @@ export default function InvitePage({ params }: { params: { code: string } }) {
                 <div className="space-y-3">
                   <p className="text-xs text-muted-foreground">Crea tu cuenta o inicia sesión para aceptar:</p>
                   <SignUpButton mode="modal" forceRedirectUrl={`/invite/${code}`}>
-                    <button className="w-full rounded-xl bg-primary px-4 py-3 font-semibold text-white hover:bg-accent-hover">Crear cuenta</button>
+                    <button className="w-full rounded-xl bg-primary px-4 py-3 font-semibold text-[#0B1100] hover:bg-accent-hover">Crear cuenta</button>
                   </SignUpButton>
                   <SignInButton mode="modal" forceRedirectUrl={`/invite/${code}`}>
                     <button className="w-full rounded-xl border border-white/10 px-4 py-3 font-semibold text-foreground hover:bg-surface-2">Ya tengo cuenta</button>

@@ -18,8 +18,8 @@ type Branding = {
 const DEFAULT_BRANDING: Branding = {
   project: 'rideme',
   app_name: 'RideMe',
-  primary_color: '#6C63FF',
-  accent_color: '#00D4AA',
+  primary_color: '#C6F432',
+  accent_color: '#E4F53A',
   logo_url: '/brand/hero.jpg',
   icon_url: '/brand/icon-192.png',
   theme: 'dark',

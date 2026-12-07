@@ -6,8 +6,8 @@ import { useTripStore } from "@/store/tripStore";
 import { useI18n } from "@/lib/i18n";
 import { BottomNav } from "@/components/layout/BottomNav";
 
-const C = { bg: '#0a0814', surface: '#0d0b1a', border: 'rgba(124,58,237,0.18)',
-  violet: '#7c3aed', cyan: '#22d3ee', text: '#f8f7ff', muted: '#9891c4' };
+const C = { bg: '#0B0E0A', surface: '#10140E', border: 'rgba(198,244,50,0.18)',
+  violet: '#C6F432', cyan: '#E4F53A', text: '#F6F9F2', muted: '#9DA898' };
 
 const STEPS = [
   "Publicando tu solicitud...",

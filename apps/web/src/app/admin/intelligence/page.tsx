@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 
 const C = {
-  void: '#03020a', bg: '#0a0814', surface: '#0d0b1a', surface2: '#12102a',
-  border: 'rgba(124,58,237,0.18)', violet: '#7c3aed', cyan: '#22d3ee',
-  gold: '#fbbf24', text: '#f8f7ff', muted: '#9891c4',
+  void: '#060705', bg: '#0B0E0A', surface: '#10140E', surface2: '#161B13',
+  border: 'rgba(198,244,50,0.18)', violet: '#C6F432', cyan: '#E4F53A',
+  gold: '#E4F53A', text: '#F6F9F2', muted: '#9DA898',
   green: '#10b981', red: '#ef4444', orange: '#f97316',
 };
 
-// Predicción de demanda por hora basada en patrones CDMX
+// Predicción de demanda por hora basada en patrones Mérida
 const DEMAND_CURVE = [
   { h: 0, v: 10 }, { h: 1, v: 5 }, { h: 2, v: 3 }, { h: 3, v: 2 },
   { h: 4, v: 4 }, { h: 5, v: 12 }, { h: 6, v: 28 }, { h: 7, v: 65 },
@@ -19,15 +19,15 @@ const DEMAND_CURVE = [
   { h: 20, v: 88 }, { h: 21, v: 72 }, { h: 22, v: 48 }, { h: 23, v: 25 },
 ];
 
-// Zonas de demanda CDMX
+// Zonas de demanda Mérida
 const ZONES = [
-  { name: 'Polanco',         score: 94, revenue_est: 4200, drivers_needed: 8 },
-  { name: 'Santa Fe',        score: 88, revenue_est: 3800, drivers_needed: 7 },
-  { name: 'Roma / Condesa',  score: 85, revenue_est: 3500, drivers_needed: 6 },
-  { name: 'Centro Histórico',score: 79, revenue_est: 2900, drivers_needed: 5 },
-  { name: 'Insurgentes Sur', score: 76, revenue_est: 2600, drivers_needed: 5 },
-  { name: 'Del Valle',       score: 71, revenue_est: 2200, drivers_needed: 4 },
-  { name: 'Tepito / Buenavista', score: 45, revenue_est: 1100, drivers_needed: 2 },
+  { name: 'Paseo de Montejo',  score: 94, revenue_est: 4200, drivers_needed: 8 },
+  { name: 'Altabrisa',         score: 89, revenue_est: 3800, drivers_needed: 7 },
+  { name: 'Centro Histórico',  score: 85, revenue_est: 3500, drivers_needed: 6 },
+  { name: 'Aeropuerto MID',    score: 81, revenue_est: 3100, drivers_needed: 5 },
+  { name: 'Francisco de Montejo', score: 74, revenue_est: 2500, drivers_needed: 4 },
+  { name: 'Montebello',        score: 70, revenue_est: 2200, drivers_needed: 4 },
+  { name: 'Ciudad Caucel',     score: 52, revenue_est: 1300, drivers_needed: 3 },
 ];
 
 function GoalBar({ label, current, target, unit = '' }: { label: string; current: number; target: number; unit?: string }) {
@@ -150,7 +150,7 @@ export default function VulcanoIntelligence() {
           <div style={{ marginTop: 16, padding: '10px 14px', borderRadius: 10, background: C.violet + '15', border: `1px solid ${C.violet}33` }}>
             <p style={{ fontSize: 12, color: C.violet, fontWeight: 600, margin: '0 0 4px' }}>⚡ Siguiente objetivo</p>
             <p style={{ fontSize: 12, color: C.muted, margin: 0 }}>
-              {drivers_so_far < 10 ? `Necesitas ${10 - drivers_so_far} choferes más para escalar zona Polanco` :
+              {drivers_so_far < 10 ? `Necesitas ${10 - drivers_so_far} choferes más para escalar zona Paseo de Montejo` :
                rides_so_far < 50 ? `${50 - rides_so_far} viajes para alcanzar volumen mínimo de analytics` :
                'Activa surge pricing en horas pico 18-20h para +30% revenue'}
             </p>
@@ -201,7 +201,7 @@ export default function VulcanoIntelligence() {
               { icon: '🎯', title: 'Precio óptimo estimado', body: 'Con los viajes actuales el precio de aceptación más alto sería $95-$110 MXN en horario pico', color: C.gold },
               { icon: '📍', title: 'Zona sin cubrir', body: 'Satélite y Pedregal no tienen cobertura activa. Potencial de $8,000 MXN/semana sin explotar', color: C.violet },
               { icon: '⏰', title: 'Ventana de oro', body: 'Vie-Sáb 19-22h es el período de mayor demanda. Activa incentivos para choferes esta franja', color: C.cyan },
-              { icon: '🚀', title: 'Escalabilidad', body: 'Con 20 choferes activos puedes cubrir el 80% de CDMX en horas pico. Te faltan solo 12 más', color: C.green },
+              { icon: '🚀', title: 'Escalabilidad', body: 'Con 20 choferes activos puedes cubrir el 80% de Mérida en horas pico. Te faltan solo 12 más', color: C.green },
             ].map(({ icon, title, body, color }) => (
               <div key={title} style={{ padding: '14px 16px', borderRadius: 10, background: C.surface2, border: `1px solid ${color}22` }}>
                 <p style={{ fontSize: 16, margin: '0 0 6px' }}>{icon}</p>

@@ -5,7 +5,7 @@ export interface PriceBreakdown {
   base: number;          // Precio base del viaje
   dynamicSurcharge: number; // Cargo por tiempo extra
   subtotal: number;      // Lo que paga el pasajero
-  commission: number;    // 10% → RideMe
+  commission: number;    // cuota fija por servicio captado por la app
   driverEarns: number;   // Lo que recibe el chofer
   rideType: string;
 }
@@ -16,7 +16,10 @@ export interface CancellationFee {
   pct?: number;
 }
 
-const COMMISSION_RATE = 0.10;          // 10% RideMe
+// Modelo Mérida (Luis 7-dic-2026): el conductor paga una cuota semanal fija
+// más una cuota fija por cada servicio captado por la app, sin importar el monto del viaje.
+export const CUOTA_SEMANAL_CONDUCTOR = 200;   // MXN por semana por conductor
+export const CUOTA_POR_SERVICIO = 10;         // MXN por servicio captado por la app
 const BASE_RATE_MXN = 150;             // $150 por 30min/20km
 const BASE_MINUTES = 30;
 const BASE_KM = 20;
@@ -25,7 +28,6 @@ const DYNAMIC_RATE = 1.50;             // $1.50/min adicional
 const CANCEL_FLAT_FEE = 20;            // $20 cancelación inmediata
 const AIRPORT_MINIMUM = 800;           // $800 mínimo aeropuerto
 const AIRPORT_MAX_KM = 40;
-const PROMO_FREE_RIDES = 100;          // Primeros 100 viajes sin comisión
 
 export function calculatePrice({
   distanceKm,
@@ -57,9 +59,8 @@ export function calculatePrice({
 
   const subtotal = Math.round((base + dynamicSurcharge) * 100) / 100;
 
-  // Comisión (0 si el chofer tiene viajes promo restantes)
-  const commissionRate = driverFreeRidesRemaining > 0 ? 0 : COMMISSION_RATE;
-  const commission = Math.round(subtotal * commissionRate * 100) / 100;
+  // Cuota fija por servicio (0 si el conductor tiene viajes promo restantes)
+  const commission = driverFreeRidesRemaining > 0 ? 0 : CUOTA_POR_SERVICIO;
   const driverEarns = subtotal - commission;
 
   return { base, dynamicSurcharge, subtotal, commission, driverEarns, rideType };
@@ -111,12 +112,12 @@ export function validateAirportRide(distanceKm: number, estimatedMinutes: number
 }
 
 export const PRICING_CONFIG = {
-  COMMISSION_RATE,
+  CUOTA_SEMANAL_CONDUCTOR,
+  CUOTA_POR_SERVICIO,
   BASE_RATE_MXN,
   DYNAMIC_RATE,
   DYNAMIC_TRIGGER_MINUTES,
   CANCEL_FLAT_FEE,
   AIRPORT_MINIMUM,
   AIRPORT_MAX_KM,
-  PROMO_FREE_RIDES,
 };

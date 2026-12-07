@@ -21,7 +21,7 @@ export function BottomSheet({ nearbyDriversCount = 0 }: { nearbyDriversCount?: n
   const { t } = useI18n();
   const center = location
     ? { lat: location.latitude, lng: location.longitude }
-    : { lat: 19.4326, lng: -99.1332 };
+    : { lat: 20.9674, lng: -89.5926 };
 
   const [pickup, setPickup] = useState("");
   const [destination, setDestination] = useState("");
@@ -87,16 +87,16 @@ export function BottomSheet({ nearbyDriversCount = 0 }: { nearbyDriversCount?: n
           onPickupChange={setPickup} onDestinationChange={setDestination} onSwap={handleSwap} />
         {/* Tipo de viaje */}
         <div>
-          <p style={{ fontSize:11, color:'#9891c4', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Tipo de viaje</p>
+          <p style={{ fontSize:11, color:'#9DA898', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Tipo de viaje</p>
           <div style={{ display:'flex', gap:6 }}>
             {([['standard','Estándar'],['airport','Aeropuerto 🛫'],['shared','Compartido 👥']] as const).map(([t,lbl]) => (
               <button key={t} onClick={() => { setRideType(t);  }}
-                style={{ flex:1, padding:'7px 0', borderRadius:8, border:`1.5px solid ${rideType===t ? '#7c3aed' : 'rgba(124,58,237,0.2)'}`, background: rideType===t ? 'rgba(124,58,237,0.15)' : 'transparent', color: rideType===t ? '#7c3aed' : '#9891c4', fontSize:11, fontWeight:700, cursor:'pointer', transition:'all 0.2s' }}>
+                style={{ flex:1, padding:'7px 0', borderRadius:8, border:`1.5px solid ${rideType===t ? '#C6F432' : 'rgba(198,244,50,0.2)'}`, background: rideType===t ? 'rgba(198,244,50,0.15)' : 'transparent', color: rideType===t ? '#C6F432' : '#9DA898', fontSize:11, fontWeight:700, cursor:'pointer', transition:'all 0.2s' }}>
                 {lbl}
               </button>
             ))}
           </div>
-          {rideType === 'airport' && <p style={{ fontSize:11, color:'#fbbf24', marginTop:6 }}>⚠️ Aeropuerto: mínimo $800 MXN · solo por reservación</p>}
+          {rideType === 'airport' && <p style={{ fontSize:11, color:'#E4F53A', marginTop:6 }}>⚠️ Aeropuerto: mínimo $800 MXN · solo por reservación</p>}
         </div>
 
         <VehicleSelector selected={vehicleType} onSelect={setVehicleType} />
@@ -105,14 +105,14 @@ export function BottomSheet({ nearbyDriversCount = 0 }: { nearbyDriversCount?: n
         {/* Solicitar factura */}
         <label style={{ display:'flex', alignItems:'center', gap:8, cursor:'pointer' }}>
           <input type="checkbox" checked={invoiceRequested} onChange={e => setInvoiceRequested(e.target.checked)} />
-          <span style={{ fontSize:12, color:'#9891c4' }}>Necesito factura (CFDI)</span>
+          <span style={{ fontSize:12, color:'#9DA898' }}>Necesito factura (CFDI)</span>
         </label>
 
         {error && <p style={{ color: '#ef4444', fontSize: 13, textAlign: 'center' }}>{error}</p>}
         <motion.button onClick={handleSearch}
           disabled={isSearching || !pickup || !destination}
           className="w-full rounded-xl py-4 text-base font-semibold text-white disabled:opacity-50"
-          style={{ background: 'linear-gradient(135deg, #7c3aed, #22d3ee)' }}
+          style={{ background: 'linear-gradient(135deg, #C6F432, #E4F53A)' }}
           whileTap={{ scale: 0.98 }}
         >
           {isSearching ? (

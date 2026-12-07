@@ -11,7 +11,7 @@ export default function TerminosPage() {
       </p>
       <p className="mt-4 text-[var(--muted)] leading-relaxed">
         Quien conduce debe tener licencia vigente y vehículo en regla. Quien viaja paga la tarifa acordada.
-        La comisión de la casa se informa antes de confirmar. Hoy la plataforma está en apertura; los cobros reales se activan cuando existan las llaves de Connect y Mercado Pago.
+        Los conductores pagan una cuota semanal de $200 MXN y $10 MXN por cada servicio captado por la app, sin importar el monto del viaje. Hoy la plataforma está en apertura; los cobros reales se activan cuando existan las llaves de Connect y Mercado Pago.
       </p>
     </main>
   );

@@ -5,8 +5,8 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const lat  = parseFloat(searchParams.get('lat')    ?? '19.4326');
-  const lng  = parseFloat(searchParams.get('lng')    ?? '-99.1332');
+  const lat  = parseFloat(searchParams.get('lat')    ?? '20.9674');
+  const lng  = parseFloat(searchParams.get('lng')    ?? '-89.5926');
   const rad  = parseFloat(searchParams.get('radius') ?? '5000'); // metros
 
   try {

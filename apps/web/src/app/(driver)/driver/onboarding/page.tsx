@@ -5,9 +5,9 @@ import { useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 
 const C = {
-  bg: '#0a0814', surface: '#0d0b1a', surface2: '#12102a',
-  border: 'rgba(124,58,237,0.2)', violet: '#7c3aed', cyan: '#22d3ee',
-  text: '#f8f7ff', muted: '#9891c4', green: '#10b981', red: '#ef4444',
+  bg: '#0B0E0A', surface: '#10140E', surface2: '#161B13',
+  border: 'rgba(198,244,50,0.2)', violet: '#C6F432', cyan: '#E4F53A',
+  text: '#F6F9F2', muted: '#9DA898', green: '#10b981', red: '#ef4444',
 };
 
 const STEPS = [
@@ -79,7 +79,7 @@ Al registrarte como conductor en RideMe aceptas:
 1. Proporcionar información veraz y documentos vigentes.
 2. Mantener tu vehículo en condiciones óptimas de seguridad.
 3. Cumplir con la normativa vial y de transporte vigente.
-4. Pagar la comisión de plataforma acordada por cada viaje completado.
+4. Pagar la cuota semanal de $200 MXN y $10 MXN por cada servicio captado por la app, sin importar el monto del viaje.
 5. No discriminar a ningún pasajero por motivo alguno.
 6. Mantener una calificación mínima de 4.0 estrellas.
 7. RideMe puede suspender tu cuenta ante incumplimiento de estos términos.

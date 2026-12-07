@@ -20,11 +20,11 @@ interface Stats { kpis: Kpis; recentRides: Ride[]; ridesByDay: DayRide[]; }
 
 // ─── paleta HUD (inline styles — Tailwind v4 arbitrary classes no generan en prod) ─
 const C = {
-  void: '#03020a', bg: '#0a0814', surface: '#0d0b1a', surface2: '#12102a',
-  border: 'rgba(124,58,237,0.18)', borderCyan: 'rgba(34,211,238,0.18)',
-  violet: '#7c3aed', cyan: '#22d3ee', gold: '#fbbf24',
+  void: '#060705', bg: '#0B0E0A', surface: '#10140E', surface2: '#161B13',
+  border: 'rgba(198,244,50,0.18)', borderCyan: 'rgba(228,245,58,0.18)',
+  violet: '#C6F432', cyan: '#E4F53A', gold: '#E4F53A',
   red: '#ef4444', green: '#10b981',
-  textPrimary: '#f8f7ff', textMuted: '#9891c4',
+  textPrimary: '#F6F9F2', textMuted: '#9DA898',
 };
 
 // ─── utilidades ───────────────────────────────────────────────────────────────
@@ -51,7 +51,7 @@ function CommandMap({ drivers }: { drivers: Driver[] }) {
     ...online.slice(0, 10).map((d) => `pin-s+10b981(${f(d.current_longitude)},${f(d.current_latitude)})`),
     ...offline.slice(0, 4).map((d) => `pin-s+6b7280(${f(d.current_longitude)},${f(d.current_latitude)})`),
   ];
-  const overlay = pins.join(',') || 'pin-s+7c3aed(-99.1332,19.4326)';
+  const overlay = pins.join(',') || 'pin-s+c6f432(-89.5926,20.9674)';
   const src = `https://api.mapbox.com/styles/v1/mapbox/dark-v11/static/${overlay}/auto/900x420@2x?padding=60&access_token=${TOKEN}&logo=false&attribution=false`;
   return (
     <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: `1px solid ${C.border}` }}>
@@ -207,7 +207,7 @@ export default function AdminC4() {
         {/* ── Mapa + Broadcast ── */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 260px', gap: 16 }}>
           <div>
-            <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: C.textMuted, margin: '0 0 8px' }}>Cobertura en tiempo real — CDMX</p>
+            <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: C.textMuted, margin: '0 0 8px' }}>Cobertura en tiempo real — Mérida</p>
             <CommandMap drivers={drivers} />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

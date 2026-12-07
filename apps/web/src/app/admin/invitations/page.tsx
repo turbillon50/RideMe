@@ -120,7 +120,7 @@ export default function AdminInvitations() {
           </div>
           <div className="flex items-end">
             <button onClick={create} disabled={creating || !role}
-              className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50">
+              className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-[#0B1100] hover:bg-accent-hover disabled:opacity-50">
               {creating ? 'Generando…' : 'Generar invitación'}
             </button>
           </div>

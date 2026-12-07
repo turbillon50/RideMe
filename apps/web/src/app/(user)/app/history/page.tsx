@@ -4,13 +4,13 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { BottomNav } from '@/components/layout/BottomNav';
 
-const C = { bg:'#0a0814',surface:'#0d0b1a',border:'rgba(124,58,237,0.18)',violet:'#7c3aed',cyan:'#22d3ee',green:'#10b981',red:'#ef4444',text:'#f8f7ff',muted:'#9891c4' };
+const C = { bg:'#0B0E0A',surface:'#10140E',border:'rgba(198,244,50,0.18)',violet:'#C6F432',cyan:'#E4F53A',green:'#10b981',red:'#ef4444',text:'#F6F9F2',muted:'#9DA898' };
 
 const STATUS_LABEL: Record<string,{l:string;c:string}> = {
   completed: { l:'Completado', c:'#10b981' },
   cancelled: { l:'Cancelado', c:'#ef4444' },
-  in_progress: { l:'En curso', c:'#22d3ee' },
-  searching: { l:'Buscando chofer', c:'#7c3aed' },
+  in_progress: { l:'En curso', c:'#E4F53A' },
+  searching: { l:'Buscando chofer', c:'#C6F432' },
 };
 
 export default function HistoryPage() {
@@ -64,7 +64,7 @@ export default function HistoryPage() {
                 <p style={{ fontSize:13,color:C.muted,margin:0 }}>🏁 {ride.destination_address||'Destino'}</p>
                 {ride.driver_name && <p style={{ fontSize:11,color:C.muted,marginTop:6 }}>Chofer: {ride.driver_name}</p>}
                 {ride.rating_by_passenger && (
-                  <p style={{ fontSize:11,color:'#fbbf24',marginTop:4 }}>{'⭐'.repeat(ride.rating_by_passenger)} Tu calificación</p>
+                  <p style={{ fontSize:11,color:'#E4F53A',marginTop:4 }}>{'⭐'.repeat(ride.rating_by_passenger)} Tu calificación</p>
                 )}
               </motion.div>
             );

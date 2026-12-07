@@ -19,9 +19,15 @@ interface SubStatus {
   subscription_period_end: string | null;
 }
 
+// Plan del conductor (Luis 7-dic-2026): $200 MXN a la semana + $10 MXN por servicio captado por la app.
+const PLAN_CONDUCTOR = {
+  name: 'Plan Conductor', amount: 200, currency: 'MXN', interval: 'semana',
+  features: ['Recibe viajes de la app toda la semana', '$10 MXN por servicio captado, sin importar el monto del viaje', 'El resto del viaje es 100% tuyo', 'Sin porcentajes ni comisiones escondidas'],
+} as unknown as Plan;
+
 export default function SubscriptionPage() {
   const { subscriptionStatus, setSubscriptionStatus } = useDriverStore();
-  const [plan, setPlan] = useState<Plan | null>(null);
+  const [plan, setPlan] = useState<Plan | null>(PLAN_CONDUCTOR);
   const [sub, setSub] = useState<SubStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [portalLoading, setPortalLoading] = useState(false);
@@ -31,7 +37,7 @@ export default function SubscriptionPage() {
       api.get('/subscriptions/plans'),
       api.get('/subscriptions/me'),
     ]).then(([plansRes, subRes]) => {
-      setPlan(plansRes.data?.data?.[0] ?? null);
+      setPlan(plansRes.data?.data?.[0] ?? PLAN_CONDUCTOR);
       setSub(subRes.data?.data ?? null);
       if (subRes.data?.data?.subscription_status) {
         setSubscriptionStatus(subRes.data.data.subscription_status);
@@ -102,16 +108,16 @@ export default function SubscriptionPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-[#111118] border border-[rgba(108,99,255,0.2)] rounded-3xl overflow-hidden"
+            className="bg-[#111118] border border-[rgba(198,244,50,0.2)] rounded-3xl overflow-hidden"
           >
-            <div className="bg-gradient-to-r from-[rgba(108,99,255,0.15)] to-[rgba(0,212,170,0.08)] px-5 py-4">
+            <div className="bg-gradient-to-r from-[rgba(198,244,50,0.15)] to-[rgba(228,245,58,0.08)] px-5 py-4">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="font-bold text-lg">{plan.name}</div>
                   <div className="text-xs text-[#8B8B9E]">por {plan.interval}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-black font-mono bg-gradient-to-r from-[#6C63FF] to-[#00D4AA] bg-clip-text text-transparent">
+                  <div className="text-3xl font-black font-mono bg-gradient-to-r from-[#C6F432] to-[#E4F53A] bg-clip-text text-transparent">
                     ${plan.amount}
                   </div>
                   <div className="text-xs text-[#8B8B9E]">{plan.currency}</div>
@@ -121,8 +127,8 @@ export default function SubscriptionPage() {
             <div className="px-5 py-4 space-y-2.5">
               {plan.features.map((f) => (
                 <div key={f} className="flex items-center gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[rgba(0,212,170,0.15)] flex items-center justify-center flex-shrink-0">
-                    <div className="w-2 h-2 rounded-full bg-[#00D4AA]" />
+                  <div className="w-5 h-5 rounded-full bg-[rgba(228,245,58,0.15)] flex items-center justify-center flex-shrink-0">
+                    <div className="w-2 h-2 rounded-full bg-[#E4F53A]" />
                   </div>
                   <span className="text-sm">{f}</span>
                 </div>
@@ -136,7 +142,7 @@ export default function SubscriptionPage() {
           <button
             onClick={handlePortal}
             disabled={portalLoading}
-            className="w-full py-4 rounded-2xl border border-[rgba(255,255,255,0.1)] font-semibold flex items-center justify-center gap-2 hover:border-[rgba(108,99,255,0.3)] transition-colors disabled:opacity-50"
+            className="w-full py-4 rounded-2xl border border-[rgba(255,255,255,0.1)] font-semibold flex items-center justify-center gap-2 hover:border-[rgba(198,244,50,0.3)] transition-colors disabled:opacity-50"
           >
             {portalLoading ? (
               <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
@@ -147,7 +153,7 @@ export default function SubscriptionPage() {
         ) : (
           <Link
             href="/driver/subscription/checkout"
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#6C63FF] to-[#00D4AA] font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
+            className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#C6F432] to-[#E4F53A] text-[#0B1100] font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
           >
             <Zap size={18} /> Activar suscripción
           </Link>

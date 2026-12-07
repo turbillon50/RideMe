@@ -13,7 +13,7 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: 'cover',
-  themeColor: '#070A14',
+  themeColor: '#0A0C09',
 };
 
 const pk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || '';
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="RideMe" />
-        <meta name="theme-color" content="#070A14" />
+        <meta name="theme-color" content="#0A0C09" />
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/brand/icon-192.png" />
         <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />

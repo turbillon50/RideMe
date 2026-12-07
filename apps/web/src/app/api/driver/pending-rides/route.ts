@@ -20,8 +20,8 @@ export async function GET() {
 
   if (!driver?.is_online || !driver?.is_approved) return NextResponse.json({ data: [] });
 
-  const lat = Number(driver.current_latitude ?? 19.4326);
-  const lng = Number(driver.current_longitude ?? -99.1332);
+  const lat = Number(driver.current_latitude ?? 20.9674);
+  const lng = Number(driver.current_longitude ?? -89.5926);
 
   const rides = await sql.query(
     `SELECT r.*, u.name AS passenger_name, u.phone AS passenger_phone,

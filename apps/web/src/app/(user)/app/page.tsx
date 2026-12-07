@@ -22,7 +22,7 @@ export default function PassengerMapPage() {
 
   const center = location
     ? { lat: location.latitude, lng: location.longitude }
-    : { lat: 19.4326, lng: -99.1332 };
+    : { lat: 20.9674, lng: -89.5926 };
 
   useEffect(() => {
     if (activeRide?.status === 'accepted' || activeRide?.status === 'driver_en_route') {

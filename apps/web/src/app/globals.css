@@ -5,35 +5,35 @@
 @tailwind utilities;
 
 :root {
-  --bg: #070A14;
-  --surface: #101526;
-  --surface-2: #161C2C;
-  --surface-3: #1C2436;
+  --bg: #0A0C09;
+  --surface: #11150F;
+  --surface-2: #171C14;
+  --surface-3: #1D2319;
   --ink: #E8EDF4;
   --muted: #8A94A6;
-  --steel: #93AECE;
-  --gold: #C4A574;
+  --steel: #C6F432;
+  --gold: #C6F432;
   --line: rgba(232, 237, 244, 0.08);
-  --glow: rgba(147, 174, 206, 0.18);
-  --porcelain: #E8E4DA;
-  --porcelain-ink: #141820;
-  --sage: #7E9C86;
-  --sand: #B9A176;
-  --terra: #B87C74;
-  --brand-primary: #93AECE;
-  --brand-accent: #93AECE;
-  --accent: #93AECE;
-  --accent-hover: #B7C9DE;
-  --secondary: #93AECE;
-  --secondary-hover: #B7C9DE;
+  --glow: rgba(198, 244, 50, 0.18);
+  --porcelain: #C6F432;
+  --porcelain-ink: #0B1100;
+  --sage: #4ADE80;
+  --sand: #FACC15;
+  --terra: #F87171;
+  --brand-primary: #C6F432;
+  --brand-accent: #C6F432;
+  --accent: #C6F432;
+  --accent-hover: #D9FF66;
+  --secondary: #C6F432;
+  --secondary-hover: #D9FF66;
   --border: rgba(232, 237, 244, 0.08);
   --border-hover: rgba(232, 237, 244, 0.16);
   --text-primary: #E8EDF4;
   --text-secondary: rgba(232, 237, 244, 0.62);
   --text-muted: rgba(232, 237, 244, 0.38);
-  --success: #7E9C86;
-  --warning: #B9A176;
-  --error: #B87C74;
+  --success: #4ADE80;
+  --warning: #FACC15;
+  --error: #F87171;
   --radius: 0.75rem;
   --radius-lg: 0.94rem;
   --radius-xl: 1.25rem;
@@ -49,16 +49,16 @@
 }
 
 html.light {
-  --bg: #EDE8DE;
-  --surface: #F6F2EA;
-  --surface-2: #E8E2D6;
+  --bg: #EEF2EA;
+  --surface: #FFFFFF;
+  --surface-2: #E9EDE4;
   --surface-3: #DDD6C8;
   --ink: #141820;
   --muted: #5C6573;
   --steel: #3C5478;
   --line: rgba(20, 24, 32, 0.1);
-  --porcelain: #141820;
-  --porcelain-ink: #F6F2EA;
+  --porcelain: #C6F432;
+  --porcelain-ink: #0B1100;
   --border: rgba(20, 24, 32, 0.1);
   --border-hover: rgba(20, 24, 32, 0.18);
   --text-primary: #141820;
@@ -92,7 +92,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(1200px 600px at 12% -10%, rgba(147, 174, 206, 0.07), transparent 55%);
+  background: radial-gradient(1200px 600px at 12% -10%, rgba(198, 244, 50, 0.07), transparent 55%);
 }
 
 h1, h2, h3 {
@@ -130,7 +130,7 @@ h1, h2, h3 {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition: border-color 0.16s ease, background 0.16s ease;
 }
-.btn-steel:hover { border-color: rgba(147, 174, 206, 0.35); background: rgba(147, 174, 206, 0.06); }
+.btn-steel:hover { border-color: rgba(198, 244, 50, 0.35); background: rgba(198, 244, 50, 0.06); }
 
 .btn-gradient {
   background: var(--porcelain);
@@ -160,7 +160,7 @@ h1, h2, h3 {
 }
 
 .card-interactive { transition: transform 0.2s ease, border-color 0.2s ease; }
-.card-interactive:hover { transform: translateY(-2px); border-color: rgba(147, 174, 206, 0.22); }
+.card-interactive:hover { transform: translateY(-2px); border-color: rgba(198, 244, 50, 0.22); }
 
 .gradient-text { color: var(--steel); background: none; -webkit-text-fill-color: unset; }
 
@@ -185,3 +185,9 @@ h1, h2, h3 {
 @media (min-width: 768px) {
   .hero-mob { display: none; }
 }
+
+/* Lima RideMe (Luis 7-dic-2026): todo lo que va sobre lima lleva tinta oscura para leerse. */
+.bg-primary, .bg-accent, .bg-secondary, .bg-\[\#C6F432\], .bg-\[\#E4F53A\] { color: #0B1100; }
+.bg-primary.text-white, .bg-accent.text-white, .bg-secondary.text-white, .bg-\[\#C6F432\].text-white, .bg-\[\#E4F53A\].text-white,
+.bg-primary .text-white, .bg-accent .text-white { color: #0B1100 !important; }
+::selection { background: rgba(198,244,50,.35); }

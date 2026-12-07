@@ -57,7 +57,7 @@ export function AddressInput({ value, onChange, onSelect, placeholder, icon = 'ğ
     onSelect?.(s);
   };
 
-  const C = { surface2:'#12102a', border:'rgba(124,58,237,0.2)', text:'#f8f7ff', muted:'#9891c4', violet:'#7c3aed', cyan:'#22d3ee' };
+  const C = { surface2:'#161B13', border:'rgba(198,244,50,0.2)', text:'#F6F9F2', muted:'#9DA898', violet:'#C6F432', cyan:'#E4F53A' };
 
   return (
     <div style={{ position:'relative' }}>
@@ -73,7 +73,7 @@ export function AddressInput({ value, onChange, onSelect, placeholder, icon = 'ğ
         <div style={{ marginTop:6, display:'flex', gap:6 }}>
           {savedAddresses.map(sa => (
             <button key={sa.label} onClick={() => { onChange(sa.address); onSelect?.({ id:sa.label, name:sa.label, full_address:sa.address, lat:sa.lat||0, lng:sa.lng||0 }); }}
-              style={{ display:'flex',alignItems:'center',gap:5,padding:'5px 10px',borderRadius:8,background:'rgba(124,58,237,0.1)',border:`1px solid rgba(124,58,237,0.25)`,color:C.muted,fontSize:12,cursor:'pointer',fontWeight:600 }}>
+              style={{ display:'flex',alignItems:'center',gap:5,padding:'5px 10px',borderRadius:8,background:'rgba(198,244,50,0.1)',border:`1px solid rgba(198,244,50,0.25)`,color:C.muted,fontSize:12,cursor:'pointer',fontWeight:600 }}>
               {sa.label === 'Casa' ? 'ğŸ ' : sa.label === 'Trabajo' ? 'ğŸ’¼' : 'â­'} {sa.label}
             </button>
           ))}
@@ -83,7 +83,7 @@ export function AddressInput({ value, onChange, onSelect, placeholder, icon = 'ğ
       <AnimatePresence>
         {open && suggestions.length > 0 && (
           <motion.div initial={{ opacity:0,y:-4 }} animate={{ opacity:1,y:0 }} exit={{ opacity:0,y:-4 }}
-            style={{ position:'absolute',top:'calc(100% + 4px)',left:0,right:0,background:'#0d0b1a',border:`1px solid ${C.border}`,borderRadius:12,overflow:'hidden',zIndex:50,boxShadow:'0 8px 32px rgba(0,0,0,0.5)' }}>
+            style={{ position:'absolute',top:'calc(100% + 4px)',left:0,right:0,background:'#10140E',border:`1px solid ${C.border}`,borderRadius:12,overflow:'hidden',zIndex:50,boxShadow:'0 8px 32px rgba(0,0,0,0.5)' }}>
             {suggestions.map(s => (
               <button key={s.id} onClick={() => handleSelect(s)}
                 style={{ width:'100%',padding:'12px 14px',background:'none',border:'none',borderBottom:`1px solid ${C.border}`,color:C.text,textAlign:'left',cursor:'pointer',display:'block',fontSize:13,lineHeight:1.4 }}>

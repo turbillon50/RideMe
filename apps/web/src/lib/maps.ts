@@ -55,7 +55,7 @@ export const DARK_MAP_STYLE: google.maps.MapTypeStyle[] = [
   {
     featureType: 'road',
     elementType: 'geometry',
-    stylers: [{ color: '#1A1A2E' }],
+    stylers: [{ color: '#181D15' }],
   },
   {
     featureType: 'road',
@@ -75,7 +75,7 @@ export const DARK_MAP_STYLE: google.maps.MapTypeStyle[] = [
   {
     featureType: 'road.highway',
     elementType: 'geometry.stroke',
-    stylers: [{ color: '#1A1A2E' }],
+    stylers: [{ color: '#181D15' }],
   },
   {
     featureType: 'road.highway',
@@ -95,7 +95,7 @@ export const DARK_MAP_STYLE: google.maps.MapTypeStyle[] = [
   {
     featureType: 'water',
     elementType: 'geometry',
-    stylers: [{ color: '#060612' }],
+    stylers: [{ color: '#070906' }],
   },
   {
     featureType: 'water',
@@ -105,7 +105,7 @@ export const DARK_MAP_STYLE: google.maps.MapTypeStyle[] = [
   {
     featureType: 'water',
     elementType: 'labels.text.stroke',
-    stylers: [{ color: '#060612' }],
+    stylers: [{ color: '#070906' }],
   },
 ];
 

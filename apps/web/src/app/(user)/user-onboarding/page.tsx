@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n";
 
 const C = {
-  bg:'#0a0814',surface:'#0d0b1a',surface2:'#12102a',
-  border:'rgba(124,58,237,0.18)',violet:'#7c3aed',cyan:'#22d3ee',
-  text:'#f8f7ff',muted:'#9891c4',green:'#10b981',
+  bg:'#0B0E0A',surface:'#10140E',surface2:'#161B13',
+  border:'rgba(198,244,50,0.18)',violet:'#C6F432',cyan:'#E4F53A',
+  text:'#F6F9F2',muted:'#9DA898',green:'#10b981',
 };
 
 const STEPS = ['Tu perfil','Teléfono','Método de pago','Listo'];

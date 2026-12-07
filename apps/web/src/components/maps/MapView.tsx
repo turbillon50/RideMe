@@ -21,7 +21,7 @@ const STYLE = 'mapbox/dark-v11';
 const f = (n: number) => n.toFixed(5);
 
 export function MapView({
-  center = { lat: 19.4326, lng: -99.1332 },
+  center = { lat: 20.9674, lng: -89.5926 },
   zoom = 14,
   drivers = [],
   userLocation,
@@ -52,7 +52,7 @@ export function MapView({
     : null;
 
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: '#0a0814' }}>
+    <div className={`relative overflow-hidden ${className}`} style={{ background: '#0B0E0A' }}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="Mapa" onError={() => setImgError(true)}
@@ -67,18 +67,18 @@ export function MapView({
       {showGpsButton && (
         <button onClick={requestPermission}
           style={{ position:'absolute',bottom:80,right:14,width:40,height:40,borderRadius:10,
-            background: gpsLoc ? 'rgba(34,211,238,0.9)' : 'rgba(10,8,20,0.85)',
-            border:`1.5px solid ${gpsLoc ? '#22d3ee' : 'rgba(255,255,255,0.2)'}`,
+            background: gpsLoc ? 'rgba(228,245,58,0.9)' : 'rgba(10,8,20,0.85)',
+            border:`1.5px solid ${gpsLoc ? '#E4F53A' : 'rgba(255,255,255,0.2)'}`,
             backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'center',
             cursor:'pointer',transition:'all 0.2s',boxShadow:'0 2px 12px rgba(0,0,0,0.4)' }}>
           {isLoading ? (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={gpsLoc ? '#0a0814' : 'white'} strokeWidth="2"
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={gpsLoc ? '#0B0E0A' : 'white'} strokeWidth="2"
               style={{ animation:'spin 1s linear infinite' }}>
               <circle cx="12" cy="12" r="10" strokeOpacity="0.3"/>
               <path d="M12 2 a10 10 0 0 1 10 10"/>
             </svg>
           ) : (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={gpsLoc ? '#0a0814' : 'white'} strokeWidth="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={gpsLoc ? '#0B0E0A' : 'white'} strokeWidth="2">
               <circle cx="12" cy="12" r="3"/>
               <path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>
             </svg>
@@ -96,7 +96,7 @@ export function MapView({
 
       {/* Fade inferior */}
       <div style={{ position:'absolute',bottom:0,left:0,right:0,height:60,
-        background:'linear-gradient(to top, #0a0814, transparent)',pointerEvents:'none' }} />
+        background:'linear-gradient(to top, #0B0E0A, transparent)',pointerEvents:'none' }} />
 
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>

@@ -8,9 +8,9 @@ import { useGeolocation } from "@/hooks/useGeolocation";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { useI18n } from "@/lib/i18n";
 
-const C = { bg: '#0a0814', surface: '#0d0b1a', surface2: '#12102a',
-  border: 'rgba(124,58,237,0.18)', violet: '#7c3aed', cyan: '#22d3ee',
-  gold: '#fbbf24', green: '#10b981', text: '#f8f7ff', muted: '#9891c4' };
+const C = { bg: '#0B0E0A', surface: '#10140E', surface2: '#161B13',
+  border: 'rgba(198,244,50,0.18)', violet: '#C6F432', cyan: '#E4F53A',
+  gold: '#E4F53A', green: '#10b981', text: '#F6F9F2', muted: '#9DA898' };
 
 const STATUS_LABEL: Record<string, string> = {
   accepted: '✓ Chofer confirmado – en camino a ti',
@@ -20,8 +20,8 @@ const STATUS_LABEL: Record<string, string> = {
   completed: '✅ ¡Llegaste!',
 };
 const STATUS_COLOR: Record<string, string> = {
-  accepted: '#7c3aed', driver_en_route: '#22d3ee',
-  arrived: '#fbbf24', in_progress: '#10b981', completed: '#10b981',
+  accepted: '#C6F432', driver_en_route: '#E4F53A',
+  arrived: '#E4F53A', in_progress: '#10b981', completed: '#10b981',
 };
 
 function StarRow({ value, onRate }: { value: number; onRate: (n: number) => void }) {
@@ -43,7 +43,7 @@ export default function TripTrackingPage() {
   const [rating, setRating] = useState(5);
   const [ratingSent, setRatingSent] = useState(false);
 
-  const center = location ? { lat: location.latitude, lng: location.longitude } : { lat: 19.4326, lng: -99.1332 };
+  const center = location ? { lat: location.latitude, lng: location.longitude } : { lat: 20.9674, lng: -89.5926 };
 
   const poll = useCallback(async () => {
     if (!activeRide?.id) return;
@@ -162,7 +162,7 @@ export default function TripTrackingPage() {
             onClick={async () => {
               await fetch(`/api/rides/${ride?.id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action: 'start' }) });
             }}
-            style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, #fbbf24, #22d3ee)`, color:'#fff', fontWeight:700, fontSize:16, cursor:'pointer', marginBottom:12 }}>
+            style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, #E4F53A, #E4F53A)`, color:'#fff', fontWeight:700, fontSize:16, cursor:'pointer', marginBottom:12 }}>
             🚗 Estoy en el auto — Iniciar viaje
           </motion.button>
         )}
@@ -170,13 +170,13 @@ export default function TripTrackingPage() {
         {/* Popup de pertenencias al completar */}
         {status === 'completed' && ride?.belongings_confirmed_at === null && !ratingSent && (
           <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }}
-            style={{ background:'rgba(251,191,36,0.1)', border:`1.5px solid #fbbf24`, borderRadius:14, padding:'16px', marginBottom:14, textAlign:'center' }}>
+            style={{ background:'rgba(251,191,36,0.1)', border:`1.5px solid #E4F53A`, borderRadius:14, padding:'16px', marginBottom:14, textAlign:'center' }}>
             <p style={{ fontSize:20, margin:'0 0 8px' }}>🎒</p>
-            <p style={{ fontSize:15, fontWeight:700, color:'#fbbf24', margin:'0 0 6px' }}>¡No olvides tus pertenencias!</p>
-            <p style={{ fontSize:12, color:'#9891c4', margin:'0 0 14px' }}>Revisa que no dejaste nada en el auto antes de salir</p>
+            <p style={{ fontSize:15, fontWeight:700, color:'#E4F53A', margin:'0 0 6px' }}>¡No olvides tus pertenencias!</p>
+            <p style={{ fontSize:12, color:'#9DA898', margin:'0 0 14px' }}>Revisa que no dejaste nada en el auto antes de salir</p>
             <button onClick={async () => {
               await fetch(`/api/rides/${ride?.id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action: 'confirm_belongings' }) });
-            }} style={{ width:'100%', padding:'11px 0', borderRadius:10, border:'none', background:'#fbbf24', color:'#03020a', fontWeight:700, cursor:'pointer' }}>
+            }} style={{ width:'100%', padding:'11px 0', borderRadius:10, border:'none', background:'#E4F53A', color:'#060705', fontWeight:700, cursor:'pointer' }}>
               ✓ Confirmado, ya revisé
             </button>
           </motion.div>
