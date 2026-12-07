@@ -1,165 +1,80 @@
 'use client';
-
+// Plan y estado de cuenta del conductor (Luis 7-dic-2026): $200 MXN a la semana + $10 MXN por servicio captado por la app.
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { CreditCard, CheckCircle, AlertCircle, ArrowLeft, ExternalLink, Zap } from '@/components/icons';
-import { BottomNav } from '@/components/layout/BottomNav';
-import { useDriverStore } from '@/store/driverStore';
-import { api } from '@/lib/api';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { ArrowLeft } from '@/components/icons';
+import { BottomNav } from '@/components/layout/BottomNav';
 
-interface Plan {
-  id: string; name: string; amount: number; currency: string;
-  interval: string; tripFeeAmount: number; features: string[];
-}
+type Cargo = { id: string; tipo: string; concepto: string; monto: string; estado: string; created_at: string };
+type Cuenta = { aprobado: boolean; estado_alta: string; saldo: number; pagado: number; servicios_semana: number; cuota_semanal: number; cuota_servicio: number; cargos: Cargo[] };
 
-interface SubStatus {
-  stripe_subscription_id: string | null;
-  subscription_status: string;
-  subscription_period_end: string | null;
-}
+const mxn = (n: number) => `$${Number(n).toLocaleString('es-MX', { maximumFractionDigits: 2 })}`;
 
-// Plan del conductor (Luis 7-dic-2026): $200 MXN a la semana + $10 MXN por servicio captado por la app.
-const PLAN_CONDUCTOR = {
-  name: 'Plan Conductor', amount: 200, currency: 'MXN', interval: 'semana',
-  features: ['Recibe viajes de la app toda la semana', '$10 MXN por servicio captado, sin importar el monto del viaje', 'El resto del viaje es 100% tuyo', 'Sin porcentajes ni comisiones escondidas'],
-} as unknown as Plan;
-
-export default function SubscriptionPage() {
-  const { subscriptionStatus, setSubscriptionStatus } = useDriverStore();
-  const [plan, setPlan] = useState<Plan | null>(PLAN_CONDUCTOR);
-  const [sub, setSub] = useState<SubStatus | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [portalLoading, setPortalLoading] = useState(false);
-
+export default function PlanConductor() {
+  const [c, setC] = useState<Cuenta | null>(null);
+  const [cargando, setCargando] = useState(true);
   useEffect(() => {
-    Promise.all([
-      api.get('/subscriptions/plans'),
-      api.get('/subscriptions/me'),
-    ]).then(([plansRes, subRes]) => {
-      setPlan(plansRes.data?.data?.[0] ?? PLAN_CONDUCTOR);
-      setSub(subRes.data?.data ?? null);
-      if (subRes.data?.data?.subscription_status) {
-        setSubscriptionStatus(subRes.data.data.subscription_status);
-      }
-    }).catch(() => {}).finally(() => setLoading(false));
+    fetch('/api/driver/cuenta').then(r => r.json()).then(d => { if (d.ok) setC(d.data); }).catch(() => {}).finally(() => setCargando(false));
   }, []);
-
-  const handlePortal = async () => {
-    setPortalLoading(true);
-    try {
-      const res = await api.post('/subscriptions/portal');
-      window.location.href = res.data?.data?.url;
-    } catch {
-      alert('No se pudo abrir el portal de pagos');
-    } finally {
-      setPortalLoading(false);
-    }
-  };
-
-  const isActive = subscriptionStatus === 'active' || subscriptionStatus === 'trialing';
-  const isPastDue = subscriptionStatus === 'past_due';
 
   return (
     <div className="min-h-screen bg-background pb-24 md:pl-20">
-      <div className="safe-top px-4 pt-4 pb-4 border-b border-[rgba(255,255,255,0.06)]">
-        <div className="flex items-center gap-3">
-          <Link href="/driver" className="text-[#8B8B9E] hover:text-white transition-colors">
-            <ArrowLeft size={22} />
-          </Link>
-          <h1 className="font-black text-xl">Mi Suscripción</h1>
-        </div>
+      <div className="safe-top px-4 pt-4 pb-4 border-b border-[rgba(255,255,255,0.06)] flex items-center gap-3">
+        <Link href="/driver" className="text-[#8B8B9E] hover:text-white transition-colors" aria-label="Volver"><ArrowLeft size={22} /></Link>
+        <h1 className="font-black text-xl">Mi plan</h1>
       </div>
 
-      <div className="px-4 py-6 space-y-4">
-        {/* Status banner */}
-        {!loading && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`flex items-center gap-3 p-4 rounded-2xl border ${
-              isActive
-                ? 'bg-[rgba(46,213,115,0.08)] border-[rgba(46,213,115,0.25)]'
-                : isPastDue
-                ? 'bg-[rgba(255,71,87,0.08)] border-[rgba(255,71,87,0.25)]'
-                : 'bg-[rgba(255,165,2,0.08)] border-[rgba(255,165,2,0.25)]'
-            }`}
-          >
-            {isActive ? (
-              <CheckCircle size={20} className="text-[#2ED573]" />
-            ) : (
-              <AlertCircle size={20} className={isPastDue ? 'text-[#FF4757]' : 'text-[#FFA502]'} />
-            )}
-            <div>
-              <div className={`font-semibold text-sm ${isActive ? 'text-[#2ED573]' : isPastDue ? 'text-[#FF4757]' : 'text-[#FFA502]'}`}>
-                {isActive ? 'Suscripción activa' : isPastDue ? 'Pago fallido' : 'Sin suscripción activa'}
-              </div>
-              {sub?.subscription_period_end && isActive && (
-                <div className="text-xs text-[#8B8B9E] mt-0.5">
-                  Renueva: {new Date(sub.subscription_period_end).toLocaleDateString('es')}
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
+      <div className="px-4 py-6 space-y-4 max-w-xl">
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+          className="bg-[#111118] border border-[rgba(198,244,50,0.2)] rounded-3xl overflow-hidden">
+          <div className="bg-gradient-to-r from-[rgba(198,244,50,0.15)] to-[rgba(228,245,58,0.06)] px-5 py-4 flex items-center justify-between">
+            <div><div className="font-bold text-lg">Plan Conductor</div><div className="text-xs text-[#8B8B9E]">por semana</div></div>
+            <div className="text-3xl font-black font-mono text-[#C6F432]">{mxn(c?.cuota_semanal ?? 200)}</div>
+          </div>
+          <div className="px-5 py-4 space-y-2.5 text-sm">
+            <p>• Recibes viajes de la app toda la semana.</p>
+            <p>• {mxn(c?.cuota_servicio ?? 10)} por cada servicio captado por la app, sin importar el monto del viaje.</p>
+            <p>• El resto del viaje es 100 % tuyo. Sin porcentajes.</p>
+          </div>
+        </motion.div>
 
-        {/* Plan card */}
-        {plan && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-[#111118] border border-[rgba(198,244,50,0.2)] rounded-3xl overflow-hidden"
-          >
-            <div className="bg-gradient-to-r from-[rgba(198,244,50,0.15)] to-[rgba(228,245,58,0.08)] px-5 py-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="font-bold text-lg">{plan.name}</div>
-                  <div className="text-xs text-[#8B8B9E]">por {plan.interval}</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-3xl font-black font-mono bg-gradient-to-r from-[#C6F432] to-[#E4F53A] bg-clip-text text-transparent">
-                    ${plan.amount}
-                  </div>
-                  <div className="text-xs text-[#8B8B9E]">{plan.currency}</div>
-                </div>
+        {cargando ? (
+          <div className="h-28 rounded-3xl bg-[#111118] animate-pulse" />
+        ) : c && !c.aprobado ? (
+          <div className="rounded-2xl border border-[rgba(250,204,21,.35)] bg-[rgba(250,204,21,.08)] px-4 py-3 text-sm text-[#FACC15]">
+            Tu cuenta está en revisión. Las cuotas empiezan a correr cuando te aprueben.
+          </div>
+        ) : c ? (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-[#111118] border border-[rgba(255,255,255,0.06)] p-4">
+                <div className="text-xs text-[#8B8B9E]">Por pagar</div>
+                <div className="text-2xl font-black font-mono text-[#C6F432] mt-1">{mxn(c.saldo)}</div>
+              </div>
+              <div className="rounded-2xl bg-[#111118] border border-[rgba(255,255,255,0.06)] p-4">
+                <div className="text-xs text-[#8B8B9E]">Servicios esta semana</div>
+                <div className="text-2xl font-black font-mono mt-1">{c.servicios_semana}</div>
               </div>
             </div>
-            <div className="px-5 py-4 space-y-2.5">
-              {plan.features.map((f) => (
-                <div key={f} className="flex items-center gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[rgba(228,245,58,0.15)] flex items-center justify-center flex-shrink-0">
-                    <div className="w-2 h-2 rounded-full bg-[#E4F53A]" />
+            <p className="text-xs text-[#8B8B9E] px-1">Paga a tu operador por transferencia o en efectivo; en cuanto lo registra, tu saldo se actualiza aquí.</p>
+            <div className="rounded-2xl bg-[#111118] border border-[rgba(255,255,255,0.06)] divide-y divide-[rgba(255,255,255,0.05)]">
+              {c.cargos.length === 0 && <p className="px-4 py-4 text-sm text-[#8B8B9E]">Aún no tienes movimientos.</p>}
+              {c.cargos.map(x => (
+                <div key={x.id} className="px-4 py-3 flex items-center justify-between text-sm">
+                  <div>
+                    <div className="font-medium">{x.concepto}</div>
+                    <div className="text-xs text-[#8B8B9E]">{new Date(x.created_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })} · {x.estado === 'pendiente' ? 'Por pagar' : x.estado === 'pagado' ? 'Pagado' : 'Condonado'}</div>
                   </div>
-                  <span className="text-sm">{f}</span>
+                  <div className={`font-mono font-bold ${x.estado === 'pendiente' ? 'text-[#C6F432]' : 'text-[#8B8B9E] line-through'}`}>{mxn(Number(x.monto))}</div>
                 </div>
               ))}
             </div>
-          </motion.div>
-        )}
-
-        {/* Actions */}
-        {isActive ? (
-          <button
-            onClick={handlePortal}
-            disabled={portalLoading}
-            className="w-full py-4 rounded-2xl border border-[rgba(255,255,255,0.1)] font-semibold flex items-center justify-center gap-2 hover:border-[rgba(198,244,50,0.3)] transition-colors disabled:opacity-50"
-          >
-            {portalLoading ? (
-              <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-            ) : (
-              <><CreditCard size={18} /> Gestionar suscripción <ExternalLink size={14} className="text-[#8B8B9E]" /></>
-            )}
-          </button>
+          </>
         ) : (
-          <Link
-            href="/driver/subscription/checkout"
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#C6F432] to-[#E4F53A] text-[#0B1100] font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-          >
-            <Zap size={18} /> Activar suscripción
-          </Link>
+          <p className="text-sm text-[#8B8B9E]">No pudimos cargar tu estado de cuenta.</p>
         )}
       </div>
-
       <BottomNav role="driver" />
     </div>
   );

@@ -16,6 +16,7 @@ const C = { bg:'#0B0E0A',surface:'#10140E',surface2:'#161B13',border:'rgba(198,2
 interface PendingRide {
   id: string; origin_address: string; destination_address: string;
   proposed_price: number; distance_m: number; passenger_name: string;
+  mi_oferta?: number | null; mi_oferta_estado?: string | null;
 }
 
 export default function DriverDashboard() {
@@ -27,6 +28,10 @@ export default function DriverDashboard() {
   const [earnings, setEarnings] = useState({ today_gross: 0, week_gross: 0, total_trips: 0 });
   const [pendingRide, setPendingRide] = useState<PendingRide | null>(null);
   const [accepting, setAccepting] = useState(false);
+  const [contra, setContra] = useState<string | null>(null);   // precio que escribe el conductor
+  const [enviando, setEnviando] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const [cuenta, setCuenta] = useState<{ aprobado: boolean; estado_alta: string; saldo: number } | null>(null);
   const [toggling, setToggling] = useState(false);
   const locationRef = useRef(location);
   locationRef.current = location;
@@ -49,21 +54,31 @@ export default function DriverDashboard() {
     return () => clearInterval(id);
   }, [isOnline, location?.latitude, location?.longitude]);
 
-  // Poll for pending rides
+  // Estado del conductor: aprobación y saldo de cuotas
+  useEffect(() => {
+    fetch('/api/driver/cuenta').then(r => r.json()).then(d => { if (d.ok) setCuenta(d.data); }).catch(() => {});
+  }, []);
+
+  // Viajes cercanos + si el pasajero ya aceptó su contraoferta, ir directo al viaje
   const pollRides = useCallback(async () => {
     if (!isOnline) return;
     try {
+      const act = await fetch('/api/driver/active').then(r => r.json());
+      if (act?.data?.id) { router.push('/driver/trip?id=' + act.data.id); return; }
       const res = await fetch('/api/driver/pending-rides');
       const data = await res.json();
-      const rides = data.data ?? [];
-      if (rides.length > 0 && !pendingRide) setPendingRide(rides[0]);
+      const rides: PendingRide[] = data.data ?? [];
+      setPendingRide(prev => {
+        if (prev) { const igual = rides.find(r => r.id === prev.id); if (igual) return igual; if (contra !== null) return prev; }
+        return rides[0] ?? null;
+      });
     } catch {}
-  }, [isOnline, pendingRide]);
+  }, [isOnline, contra, router]);
 
   useEffect(() => {
     if (!isOnline) { setPendingRide(null); return; }
     pollRides();
-    const id = setInterval(pollRides, 8000);
+    const id = setInterval(pollRides, 5000);
     return () => clearInterval(id);
   }, [isOnline, pollRides]);
 
@@ -84,9 +99,27 @@ export default function DriverDashboard() {
       const res = await fetch(`/api/driver/rides/${rideId}/accept`, { method:'POST' });
       const data = await res.json();
       if (data.ok) { router.push('/driver/trip?id=' + rideId); }
-      else { alert(data.error || 'Viaje ya tomado'); setPendingRide(null); }
+      else { setAviso(data.error || 'Otro conductor ya tomó este viaje'); setPendingRide(null); }
     } catch {}
     setAccepting(false);
+  };
+
+  const handleReject = async (rideId: string) => {
+    setPendingRide(null); setContra(null);
+    try { await fetch(`/api/driver/rides/${rideId}/reject`, { method: 'POST' }); } catch {}
+  };
+
+  const handleCounter = async (rideId: string) => {
+    const precio = Number(contra);
+    if (!Number.isFinite(precio) || precio < 20) { setAviso('Escribe un precio válido'); return; }
+    setEnviando(true); setAviso('');
+    try {
+      const res = await fetch(`/api/driver/rides/${rideId}/counter`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ price: precio }) });
+      const data = await res.json();
+      if (data.ok) { setContra(null); setAviso('Oferta enviada. Te avisamos si el pasajero la acepta.'); pollRides(); }
+      else setAviso(data.error || 'No se pudo enviar');
+    } catch { setAviso('Sin conexión'); }
+    setEnviando(false);
   };
 
   const center = location ? { lat: location.latitude, lng: location.longitude } : { lat: 20.9674, lng: -89.5926 };
@@ -126,6 +159,17 @@ export default function DriverDashboard() {
 
       {/* Status / incoming ride */}
       <div style={{ flex:1, padding:'20px 16px' }}>
+        {cuenta && !cuenta.aprobado && (
+          <div style={{ marginBottom:14, padding:'12px 14px', borderRadius:12, border:'1px solid rgba(250,204,21,.35)', background:'rgba(250,204,21,.08)', color:'#FACC15', fontSize:13, fontWeight:600 }}>
+            Tu cuenta está en revisión. Te avisamos en cuanto la aprueben para que empieces a recibir viajes.
+          </div>
+        )}
+        {cuenta && cuenta.aprobado && cuenta.saldo > 0 && (
+          <button onClick={() => router.push('/driver/subscription')} style={{ width:'100%', marginBottom:14, padding:'12px 14px', borderRadius:12, border:`1px solid ${C.border}`, background:C.surface, color:C.text, fontSize:13, fontWeight:600, textAlign:'left', cursor:'pointer' }}>
+            Saldo de tus cuotas: <span style={{ color:C.violet, fontWeight:800 }}>${cuenta.saldo.toLocaleString('es-MX')} MXN</span> · Ver detalle ›
+          </button>
+        )}
+        {aviso && <p style={{ fontSize:13, color:C.violet, margin:'0 0 12px', fontWeight:600 }}>{aviso}</p>}
         <AnimatePresence>
           {pendingRide ? (
             <motion.div key="offer" initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-20 }}
@@ -144,10 +188,26 @@ export default function DriverDashboard() {
                   <p style={{ fontSize:11, color:C.muted, margin:'2px 0 0' }}>{Math.round(pendingRide.distance_m / 100) / 10} km · {pendingRide.passenger_name}</p>
                 </div>
               </div>
+              {pendingRide.mi_oferta_estado === 'pendiente' && contra === null && (
+                <p style={{ fontSize:13, color:C.violet, margin:'0 0 12px', fontWeight:600 }}>Ofreciste ${pendingRide.mi_oferta} MXN · esperando al pasajero</p>
+              )}
+              {contra !== null && (
+                <div style={{ display:'flex', gap:8, alignItems:'center', marginBottom:12 }}>
+                  <span style={{ color:C.muted, fontWeight:700 }}>$</span>
+                  <input type="number" inputMode="numeric" value={contra} onChange={e => setContra(e.target.value)} autoFocus
+                    style={{ flex:1, padding:'12px 14px', borderRadius:12, border:`1.5px solid ${C.violet}`, background:C.surface2, color:C.text, fontSize:18, fontWeight:800, fontFamily:'JetBrains Mono, monospace' }} />
+                  <button onClick={() => handleCounter(pendingRide.id)} disabled={enviando}
+                    style={{ padding:'12px 16px', borderRadius:12, border:'none', background:C.violet, color:'#0B1100', fontWeight:800, cursor:'pointer' }}>{enviando ? '...' : 'Enviar'}</button>
+                </div>
+              )}
               <div style={{ display:'flex', gap:10 }}>
-                <button onClick={() => setPendingRide(null)}
+                <button onClick={() => handleReject(pendingRide.id)}
                   style={{ flex:1, padding:'13px 0', borderRadius:12, border:`1px solid ${C.border}`, background:'transparent', color:C.muted, fontWeight:600, fontSize:14, cursor:'pointer' }}>
                   {t('reject')}
+                </button>
+                <button onClick={() => setContra(contra === null ? String(Math.round(Number(pendingRide.proposed_price) * 1.15)) : null)}
+                  style={{ flex:1, padding:'13px 0', borderRadius:12, border:`1px solid ${C.violet}`, background:'transparent', color:C.violet, fontWeight:700, fontSize:14, cursor:'pointer' }}>
+                  {contra === null ? 'Contraofertar' : 'Cerrar'}
                 </button>
                 <button onClick={() => handleAccept(pendingRide.id)} disabled={accepting}
                   style={{ flex:2, padding:'13px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`, color: '#0B1100', fontWeight:700, fontSize:14, cursor:'pointer', opacity: accepting ? 0.7 : 1 }}>

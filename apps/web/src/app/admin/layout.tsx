@@ -8,6 +8,7 @@ const nav = [
   { href: '/admin',             label: 'C4 Centro',       emoji: '⚡' },
   { href: '/admin/rides',        label: 'Viajes',          emoji: '🚗' },
   { href: '/admin/drivers',      label: 'Choferes',        emoji: '👨‍✈️' },
+  { href: '/admin/cuotas',       label: 'Cuotas',          emoji: '💵' },
   { href: '/admin/users',        label: 'Usuarios',        emoji: '👥' },
   { href: '/admin/invitations',  label: 'Invitaciones',    emoji: '✉️' },
   { href: '/admin/support',      label: 'Soporte',         emoji: '💬' },

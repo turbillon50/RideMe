@@ -36,7 +36,7 @@ export default function EarningsPage() {
 
   useEffect(() => {
     api.get('/drivers/me/earnings').then(res => {
-      setEarnings(res.data?.data);
+      setEarnings(res?.data);
     }).catch(() => {}).finally(() => setLoading(false));
   }, []);
 

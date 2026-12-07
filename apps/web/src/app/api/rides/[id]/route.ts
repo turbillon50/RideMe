@@ -24,36 +24,59 @@ export async function GET(_: NextRequest, { params }: { params: { id: string } }
   return NextResponse.json({ ok: true, data: ride });
 }
 
-// PATCH /api/rides/:id — actualizar estado (cancelar, completar, aceptar)
+// PATCH /api/rides/:id — cambia el estado del viaje. Solo el pasajero o el conductor asignado.
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const { userId } = auth();
   if (!userId) return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
   const dbUser = await getOrCreateDbUser();
-  const { action, cancelReason } = await req.json();
+  if (!dbUser) return NextResponse.json({ error: 'Usuario no encontrado' }, { status: 404 });
+  const body = await req.json().catch(() => ({}));
+  const { action, cancelReason } = body;
   const sql = getDb();
+  const [r] = await sql.query(
+    `SELECT r.id, r.status, r.passenger_id, d.user_id AS driver_user_id, r.driver_id
+     FROM rides r LEFT JOIN drivers d ON d.id = r.driver_id WHERE r.id=$1`, [params.id]) as any[];
+  if (!r) return NextResponse.json({ error: 'No encontrado' }, { status: 404 });
+  const esPasajero = r.passenger_id === dbUser.id;
+  const esConductor = !!r.driver_user_id && r.driver_user_id === dbUser.id;
+  if (!esPasajero && !esConductor) return NextResponse.json({ error: 'Este viaje no es tuyo' }, { status: 403 });
+
   let q = '';
   const vals: any[] = [params.id];
   if (action === 'cancel') {
-    q = `UPDATE rides SET status='cancelled', cancelled_at=NOW(), cancel_reason=$2, updated_at=NOW() WHERE id=$1 RETURNING *`;
-    vals.push(cancelReason ?? 'Cancelado por usuario');
+    if (['completed', 'cancelled'].includes(r.status)) return NextResponse.json({ error: 'El viaje ya terminó' }, { status: 409 });
+    q = `UPDATE rides SET status='cancelled', cancelled_at=NOW(), cancel_reason=$2, cancelled_by=$3, updated_at=NOW() WHERE id=$1 RETURNING *`;
+    vals.push(cancelReason ?? 'Cancelado', esPasajero ? 'passenger' : 'driver');
+    await sql.query(`UPDATE ride_offers SET status='descartada', updated_at=NOW() WHERE ride_id=$1 AND status='pendiente'`, [params.id]);
   } else if (action === 'arrived') {
-    // Chofer llegó al punto de encuentro
+    if (!esConductor) return NextResponse.json({ error: 'Solo el conductor' }, { status: 403 });
     q = `UPDATE rides SET status='arrived', driver_arrived_at=NOW(), updated_at=NOW() WHERE id=$1 RETURNING *`;
   } else if (action === 'start') {
-    // Pasajero confirmó "Estoy en el auto"
-    q = `UPDATE rides SET status='in_progress', boarding_confirmed_at=NOW(), updated_at=NOW() WHERE id=$1 RETURNING *`;
+    q = `UPDATE rides SET status='in_progress', boarding_confirmed_at=NOW(), started_at=COALESCE(started_at,NOW()), updated_at=NOW() WHERE id=$1 RETURNING *`;
   } else if (action === 'confirm_belongings') {
-    // Pasajero confirmó que no olvidó pertenencias → deslinde legal
     q = `UPDATE rides SET belongings_confirmed_at=NOW(), updated_at=NOW() WHERE id=$1 RETURNING *`;
   } else if (action === 'rate') {
-    const { rating } = await req.json().catch(() => ({ rating: 5 }));
-    q = `UPDATE rides SET rating_by_passenger=$2, updated_at=NOW() WHERE id=$1 RETURNING *`;
-    vals.push(Math.min(5, Math.max(1, Number(rating) || 5)));
+    const estrellas = Math.min(5, Math.max(1, Math.round(Number(body.rating) || 5)));
+    if (esPasajero) {
+      q = `UPDATE rides SET rating_by_passenger=$2, updated_at=NOW() WHERE id=$1 RETURNING *`;
+      vals.push(estrellas);
+      if (r.driver_id) await sql.query(
+        `UPDATE drivers SET rating_average = ROUND(((rating_average*rating_count)+$2)::numeric/(rating_count+1),2), rating_count=rating_count+1 WHERE id=$1`,
+        [r.driver_id, estrellas]);
+    } else {
+      q = `UPDATE rides SET rating_by_driver=$2, updated_at=NOW() WHERE id=$1 RETURNING *`;
+      vals.push(estrellas);
+    }
   } else if (action === 'complete') {
+    if (r.status === 'completed') return NextResponse.json({ ok: true, data: r });
     q = `UPDATE rides SET status='completed', completed_at=NOW(), updated_at=NOW() WHERE id=$1 RETURNING *`;
   } else {
     return NextResponse.json({ error: 'Acción inválida' }, { status: 400 });
   }
   const [ride] = await sql.query(q, vals) as any[];
+  if (action === 'complete' && ride?.driver_id) {
+    await sql.query(`UPDATE drivers SET total_trips=total_trips+1, total_earnings=total_earnings+COALESCE($2,0) WHERE id=$1`,
+      [ride.driver_id, ride.final_price ?? ride.proposed_price]);
+  }
   return NextResponse.json({ ok: true, data: ride });
 }

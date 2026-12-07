@@ -22,6 +22,9 @@ export default function OffersPage() {
   const { t } = useI18n();
   const [stepIdx, setStepIdx] = useState(0);
   const [elapsed, setElapsed] = useState(0);
+  const [ofertas, setOfertas] = useState<any[]>([]);
+  const [eligiendo, setEligiendo] = useState<string | null>(null);
+  const [aviso, setAviso] = useState('');
 
   const poll = useCallback(async () => {
     if (!activeRide?.id) return;
@@ -32,18 +35,35 @@ export default function OffersPage() {
       if (!ride) return;
       setActiveRide(ride);
       if (ride.status === 'accepted' || ride.status === 'driver_en_route') {
-        router.push('/app/trip');
+        router.push('/app/trip'); return;
       }
+      if (ride.status === 'cancelled') { setActiveRide(null); router.push('/app'); return; }
+      const o = await fetch(`/api/rides/${activeRide.id}/offers`).then(r => r.json());
+      if (o.ok) setOfertas(o.data ?? []);
     } catch {}
   }, [activeRide?.id]);
 
   useEffect(() => {
     if (!activeRide?.id) { router.push('/app'); return; }
-    const pollId = setInterval(poll, 6000);
+    poll();
+    const pollId = setInterval(poll, 4000);
     const stepId = setInterval(() => setStepIdx(i => Math.min(i + 1, STEPS.length - 1)), 4000);
     const elId   = setInterval(() => setElapsed(e => e + 1), 1000);
     return () => { clearInterval(pollId); clearInterval(stepId); clearInterval(elId); };
   }, [activeRide?.id, poll]);
+
+  const responder = async (offerId: string, action: 'accept' | 'reject') => {
+    if (!activeRide?.id) return;
+    setEligiendo(offerId); setAviso('');
+    try {
+      const res = await fetch(`/api/rides/${activeRide.id}/offers/${offerId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
+      const data = await res.json();
+      if (!data.ok) setAviso(data.error || 'No se pudo');
+      if (action === 'accept' && data.ok) { setActiveRide(data.data); router.push('/app/trip'); return; }
+      setOfertas(prev => prev.filter(x => x.id !== offerId));
+    } catch { setAviso('Sin conexión'); }
+    setEligiendo(null);
+  };
 
   const handleCancel = async () => {
     if (!activeRide?.id) return;
@@ -89,6 +109,33 @@ export default function OffersPage() {
           </p>
         </div>
       )}
+
+      {ofertas.length > 0 && (
+        <div style={{ width: '100%', maxWidth: 340, marginBottom: 20 }}>
+          <p style={{ fontSize: 12, color: C.muted, margin: '0 0 8px', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>Conductores que te ofrecen otro precio</p>
+          <AnimatePresence>
+            {ofertas.map(o => (
+              <motion.div key={o.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -40 }}
+                style={{ background: C.surface, border: `1.5px solid ${C.violet}`, borderRadius: 14, padding: '14px 16px', marginBottom: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div>
+                    <p style={{ fontSize: 14, fontWeight: 700, color: C.text, margin: 0 }}>{o.driver_name || 'Conductor'} · ★ {Number(o.rating_average || 5).toFixed(1)}</p>
+                    <p style={{ fontSize: 12, color: C.muted, margin: '2px 0 0' }}>{[o.make, o.model, o.color].filter(Boolean).join(' ') || 'Vehículo verificado'}{o.plate_number ? ` · ${o.plate_number}` : ''}</p>
+                  </div>
+                  <p style={{ fontSize: 22, fontWeight: 800, color: C.violet, margin: 0, fontFamily: 'JetBrains Mono, monospace' }}>${Number(o.price).toLocaleString('es-MX')}</p>
+                </div>
+                <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                  <button onClick={() => responder(o.id, 'reject')} disabled={!!eligiendo}
+                    style={{ flex: 1, padding: '10px 0', borderRadius: 10, border: `1px solid ${C.border}`, background: 'transparent', color: C.muted, fontWeight: 600, cursor: 'pointer' }}>No</button>
+                  <button onClick={() => responder(o.id, 'accept')} disabled={!!eligiendo}
+                    style={{ flex: 2, padding: '10px 0', borderRadius: 10, border: 'none', background: C.violet, color: '#0B1100', fontWeight: 800, cursor: 'pointer' }}>{eligiendo === o.id ? '...' : 'Aceptar'}</button>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
+      {aviso && <p style={{ fontSize: 13, color: '#F87171', margin: '0 0 12px' }}>{aviso}</p>}
 
       <AnimatePresence mode="wait">
         <motion.p key={stepIdx} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}

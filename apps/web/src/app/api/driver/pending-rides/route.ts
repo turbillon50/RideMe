@@ -23,15 +23,22 @@ export async function GET() {
   const lat = Number(driver.current_latitude ?? 20.9674);
   const lng = Number(driver.current_longitude ?? -89.5926);
 
+  // Viajes buscando conductor a 15 km o menos; sin los que este conductor ya pasó. Incluye su contraoferta si la hizo.
   const rides = await sql.query(
-    `SELECT r.*, u.name AS passenger_name, u.phone AS passenger_phone,
-      (6371000 * acos(cos(radians($1))*cos(radians(r.origin_latitude))*cos(radians(r.origin_longitude)-radians($2))+sin(radians($1))*sin(radians(r.origin_latitude)))) AS distance_m
-     FROM rides r
-     JOIN users u ON u.id = r.passenger_id
-     WHERE r.status = 'searching' AND r.driver_id IS NULL
-     HAVING (6371000 * acos(cos(radians($1))*cos(radians(r.origin_latitude))*cos(radians(r.origin_longitude)-radians($2))+sin(radians($1))*sin(radians(r.origin_latitude)))) <= 15000
+    `SELECT * FROM (
+       SELECT r.*, u.name AS passenger_name,
+         (6371000 * acos(LEAST(1, cos(radians($1))*cos(radians(r.origin_latitude))*cos(radians(r.origin_longitude)-radians($2))+sin(radians($1))*sin(radians(r.origin_latitude))))) AS distance_m,
+         o.price AS mi_oferta, o.status AS mi_oferta_estado
+       FROM rides r
+       JOIN users u ON u.id = r.passenger_id
+       LEFT JOIN ride_offers o ON o.ride_id = r.id AND o.driver_id = $3
+       WHERE r.status = 'searching' AND r.driver_id IS NULL
+         AND r.created_at > NOW() - INTERVAL '30 minutes'
+         AND r.origin_latitude IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM ride_skips s WHERE s.ride_id = r.id AND s.driver_id = $3)
+     ) x WHERE distance_m <= 15000
      ORDER BY distance_m LIMIT 3`,
-    [lat, lng]
+    [lat, lng, driver.id]
   ) as any[];
 
   return NextResponse.json({ ok: true, data: rides });

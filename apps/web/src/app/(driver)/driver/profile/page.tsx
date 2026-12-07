@@ -39,7 +39,7 @@ export default function DriverProfilePage() {
 
   useEffect(() => {
     api.get('/drivers/me').then(res => {
-      const d = res.data?.data;
+      const d = res?.data;
       setProfile(d);
       setForm({ vehicle_color: d?.vehicle_color ?? '', plate_number: d?.plate_number ?? '' });
     }).catch(() => {}).finally(() => setLoading(false));
