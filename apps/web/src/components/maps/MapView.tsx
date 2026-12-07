@@ -111,7 +111,7 @@ export function MapView({
       const linea = r?.linea ?? [[origin.lng, origin.lat], [destination.lng, destination.lat]];
       src?.setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: linea } });
       const b = linea.reduce((acc: number[], [x, y]) => [Math.min(acc[0], x), Math.min(acc[1], y), Math.max(acc[2], x), Math.max(acc[3], y)], [180, 90, -180, -90]);
-      m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: { top: 90, bottom: 120, left: 50, right: 50 }, duration: 800, maxZoom: 15.5 });
+      m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: { top: 140, bottom: 110, left: 56, right: 56 }, duration: 800, maxZoom: 15.5 });
       onRuta?.(r ? { km: r.km, min: r.min } : null);
     });
     return () => { vivo = false; };

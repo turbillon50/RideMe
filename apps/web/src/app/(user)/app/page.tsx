@@ -60,7 +60,7 @@ export default function PassengerMapPage() {
           className="w-full h-full"
         />
         {ruta && (
-          <div className="absolute left-1/2 top-20 z-10 -translate-x-1/2 rounded-full bg-[#0B1100] px-4 py-2 text-[13px] font-semibold text-white shadow-lg">
+          <div className="absolute left-1/2 top-[76px] z-10 -translate-x-1/2 rounded-full bg-[#0B1100] px-4 py-2 text-[13px] font-semibold text-white shadow-lg">
             <span className="text-[#C6F432]">{ruta.km.toFixed(1)} km</span> · {Math.max(1, Math.round(ruta.min))} min
           </div>
         )}
