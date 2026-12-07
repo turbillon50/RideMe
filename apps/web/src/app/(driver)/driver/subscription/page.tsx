@@ -7,13 +7,30 @@ import { ArrowLeft } from '@/components/icons';
 import { BottomNav } from '@/components/layout/BottomNav';
 
 type Cargo = { id: string; tipo: string; concepto: string; monto: string; estado: string; created_at: string };
-type Cuenta = { aprobado: boolean; estado_alta: string; saldo: number; pagado: number; servicios_semana: number; cuota_semanal: number; cuota_servicio: number; cargos: Cargo[] };
+type Cuenta = { pago_en_linea?: boolean; aprobado: boolean; estado_alta: string; saldo: number; pagado: number; servicios_semana: number; cuota_semanal: number; cuota_servicio: number; cargos: Cargo[] };
 
 const mxn = (n: number) => `$${Number(n).toLocaleString('es-MX', { maximumFractionDigits: 2 })}`;
 
 export default function PlanConductor() {
   const [c, setC] = useState<Cuenta | null>(null);
   const [cargando, setCargando] = useState(true);
+  const [pagando, setPagando] = useState(false);
+  const [aviso, setAviso] = useState('');
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('pago');
+    if (q === 'ok') setAviso('Pago recibido. Tu saldo se actualiza en cuanto Mercado Pago lo confirma.');
+    else if (q === 'pendiente') setAviso('Tu pago está en proceso. Lo verás reflejado al confirmarse.');
+    else if (q === 'error') setAviso('El pago no se completó. Puedes intentarlo de nuevo.');
+  }, []);
+  const pagar = async () => {
+    setPagando(true); setAviso('');
+    try {
+      const r = await fetch('/api/driver/cuenta/pagar', { method: 'POST' }).then(x => x.json());
+      if (r.ok && r.url) { window.location.href = r.url; return; }
+      setAviso(r.error || 'No se pudo iniciar el pago');
+    } catch { setAviso('Sin conexión'); }
+    setPagando(false);
+  };
   useEffect(() => {
     fetch('/api/driver/cuenta').then(r => r.json()).then(d => { if (d.ok) setC(d.data); }).catch(() => {}).finally(() => setCargando(false));
   }, []);
@@ -57,7 +74,14 @@ export default function PlanConductor() {
                 <div className="text-2xl font-black font-mono mt-1">{c.servicios_semana}</div>
               </div>
             </div>
-            <p className="text-xs text-[#8B8B9E] px-1">Paga a tu operador por transferencia o en efectivo; en cuanto lo registra, tu saldo se actualiza aquí.</p>
+            {aviso && <p className="text-sm text-[#C6F432] px-1">{aviso}</p>}
+            {c.saldo > 0 && c.pago_en_linea && (
+              <button onClick={pagar} disabled={pagando}
+                className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#C6F432] to-[#E4F53A] text-[#0B1100] font-bold disabled:opacity-60">
+                {pagando ? 'Abriendo Mercado Pago…' : `Pagar ${mxn(c.saldo)} con Mercado Pago`}
+              </button>
+            )}
+            <p className="text-xs text-[#8B8B9E] px-1">{c.pago_en_linea ? 'Pagas con tarjeta, transferencia o en tienda con Mercado Pago. También puedes pagar a tu operador y él lo registra.' : 'Paga a tu operador por transferencia o en efectivo; en cuanto lo registra, tu saldo se actualiza aquí.'}</p>
             <div className="rounded-2xl bg-[#111118] border border-[rgba(255,255,255,0.06)] divide-y divide-[rgba(255,255,255,0.05)]">
               {c.cargos.length === 0 && <p className="px-4 py-4 text-sm text-[#8B8B9E]">Aún no tienes movimientos.</p>}
               {c.cargos.map(x => (

@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
 import { getOrCreateDbUser } from '@/lib/db-user';
 import { asegurarCuotaSemanal, estadoDeCuenta } from '@/lib/cuotas';
+import { mpActivo } from '@/lib/mercadopago';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,5 +17,5 @@ export async function GET() {
   const [d] = await sql.query(`SELECT id, is_approved, approval_status FROM drivers WHERE user_id=$1 LIMIT 1`, [dbUser.id]) as any[];
   if (!d) return NextResponse.json({ error: 'No eres conductor' }, { status: 403 });
   await asegurarCuotaSemanal(sql, d.id);
-  return NextResponse.json({ ok: true, data: { aprobado: d.is_approved, estado_alta: d.approval_status, ...(await estadoDeCuenta(sql, d.id)) } });
+  return NextResponse.json({ ok: true, data: { aprobado: d.is_approved, estado_alta: d.approval_status, pago_en_linea: mpActivo(), ...(await estadoDeCuenta(sql, d.id)) } });
 }
