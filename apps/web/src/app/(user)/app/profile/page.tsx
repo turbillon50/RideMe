@@ -1,5 +1,6 @@
 "use client";
 
+import { SupportButton } from '@/components/SupportButton';
 import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUser, useClerk } from '@clerk/nextjs';
@@ -218,6 +219,8 @@ export default function ProfilePage() {
           <Row icon="🚗" label="Historial de viajes" value={`${dbUser?.total_rides||0} viajes`} action="Ver →" onClick={()=>router.push('/app/history')} />
           <Row icon="⭐" label="Mi calificación promedio" value="Próximamente" />
         </Section>
+
+        <SupportButton variante="renglon" />
 
         {/* Apariencia e idioma */}
         <Section title={t('appearance')}>

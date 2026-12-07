@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { MapView } from "@/components/maps/MapView";
+import { Logo } from "@/components/Logo";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useDriverStore } from "@/store/driverStore";
@@ -99,8 +100,7 @@ export default function DriverDashboard() {
         {/* Online toggle overlay */}
         <div style={{ position:'absolute', top:14, left:0, right:0, padding:'0 16px', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
           <div style={{ background:'rgba(10,8,20,0.9)', backdropFilter:'blur(12px)', borderRadius:14, padding:'8px 14px', border:`1px solid ${C.border}` }}>
-            <span style={{ fontSize:12, fontWeight:700, color:C.muted, letterSpacing:'0.08em' }}>RIDEME</span>
-            <span style={{ fontSize:10, color:C.muted, letterSpacing:'0.12em', display:'block' }}>CONDUCTOR</span>
+            <span style={{ display:'flex', alignItems:'center', gap:8 }}><Logo size={22} tono="oscuro" /><span style={{ fontSize:10, color:C.muted, letterSpacing:'0.12em', fontWeight:700 }}>CONDUCTOR</span></span>
           </div>
           <button onClick={handleToggle} disabled={toggling}
             style={{ background: isOnline ? C.green+'33' : C.surface2, border:`1.5px solid ${isOnline ? C.green : C.border}`, borderRadius:12, padding:'10px 18px', display:'flex', alignItems:'center', gap:8, cursor:'pointer', transition:'all 0.2s' }}>

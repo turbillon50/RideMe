@@ -1,6 +1,7 @@
 import { AddressInput } from '@/components/maps/AddressInput';
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { geocodificar, type LngLat } from "@/lib/mapbox";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { LocationInputs } from "./LocationInputs";
@@ -15,7 +16,7 @@ import { useI18n } from "@/lib/i18n";
 type VehicleType = "standard" | "comfort" | "xl";
 type PaymentMethod = "cash" | "card";
 
-export function BottomSheet({ nearbyDriversCount = 0 }: { nearbyDriversCount?: number }) {
+export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriversCount?: number; onPuntos?: (p: { origen?: LngLat; destino?: LngLat }) => void }) {
   const router = useRouter();
   const { location } = useGeolocation({ watch: true });
   const { t } = useI18n();
@@ -33,6 +34,21 @@ export function BottomSheet({ nearbyDriversCount = 0 }: { nearbyDriversCount?: n
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState("");
 
+  // Ubica en el mapa lo que escribe el pasajero (Mérida como referencia) y traza la ruta.
+  const [puntos, setPuntos] = useState<{ origen?: LngLat; destino?: LngLat }>({});
+  useEffect(() => {
+    const t = setTimeout(async () => {
+      const [o, d] = await Promise.all([
+        pickup.trim().length >= 3 ? geocodificar(pickup, center) : Promise.resolve(null),
+        destination.trim().length >= 3 ? geocodificar(destination, center) : Promise.resolve(null),
+      ]);
+      const p = { origen: o ?? (d ? center : undefined), destino: d ?? undefined };
+      setPuntos(p); onPuntos?.(p);
+    }, 650);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickup, destination]);
+
   const handleSwap = () => { const tmp = pickup; setPickup(destination); setDestination(tmp); };
 
   const handleSearch = async () => {
@@ -45,11 +61,11 @@ export function BottomSheet({ nearbyDriversCount = 0 }: { nearbyDriversCount?: n
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           originAddress: pickup,
-          originLatitude: center.lat,
-          originLongitude: center.lng,
+          originLatitude: puntos.origen?.lat ?? center.lat,
+          originLongitude: puntos.origen?.lng ?? center.lng,
           destinationAddress: destination,
-          destinationLatitude: center.lat + 0.012,
-          destinationLongitude: center.lng + 0.008,
+          destinationLatitude: puntos.destino?.lat ?? center.lat + 0.012,
+          destinationLongitude: puntos.destino?.lng ?? center.lng + 0.008,
           proposedPrice: price,
           paymentMethod,
           vehicleType,

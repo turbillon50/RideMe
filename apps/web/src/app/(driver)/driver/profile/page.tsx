@@ -1,5 +1,6 @@
 'use client';
 
+import { SupportButton } from '@/components/SupportButton';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Car, FileText, User, Upload, LogOut, Check, Shield } from '@/components/icons';
@@ -218,6 +219,8 @@ export default function DriverProfilePage() {
                 </div>
               ))}
             </motion.div>
+
+            <SupportButton variante="renglon" />
 
             {/* Logout */}
             <motion.button

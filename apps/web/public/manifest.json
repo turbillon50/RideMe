@@ -1,11 +1,11 @@
 {
   "name": "RideMe",
   "short_name": "RideMe",
-  "description": "Premium rideshare app - name your price",
+  "description": "Viajes en Mérida: tú pones la tarifa",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0A0A0F",
-  "theme_color": "#6C63FF",
+  "background_color": "#0A0C09",
+  "theme_color": "#0A0C09",
   "orientation": "portrait",
   "icons": [
     {
@@ -25,9 +25,9 @@
   "screenshots": [],
   "shortcuts": [
     {
-      "name": "Request a Ride",
+      "name": "Pedir un viaje",
       "url": "/app",
-      "description": "Quickly request a new ride"
+      "description": "Pide un viaje rápido"
     },
     {
       "name": "Driver Dashboard",

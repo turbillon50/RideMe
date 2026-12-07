@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -43,7 +43,7 @@
   --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.075), 0 1px 1px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28), 0 24px 48px rgba(0, 0, 0, 0.18);
   --shadow-modal: 0 25px 80px rgba(0, 0, 0, 0.72);
   --gradient-cta: none;
-  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-display: 'Sora', 'Figtree', system-ui, sans-serif;
   --font-body: 'Figtree', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
@@ -191,3 +191,31 @@ h1, h2, h3 {
 .bg-primary.text-white, .bg-accent.text-white, .bg-secondary.text-white, .bg-\[\#C6F432\].text-white, .bg-\[\#E4F53A\].text-white,
 .bg-primary .text-white, .bg-accent .text-white { color: #0B1100 !important; }
 ::selection { background: rgba(198,244,50,.35); }
+
+/* Tipografía (Luis 7-dic-2026): Sora para títulos, firme y geométrica; Figtree para texto. */
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.035em; font-weight: 700; }
+h1 { line-height: 1.02; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-feature-settings: "ss01", "cv11"; }
+
+/* Splash de carga */
+.rm-splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 38%, rgba(198,244,50,.16), transparent 58%), #0A0C09;
+  transition: opacity .45s ease, visibility .45s; }
+.rm-splash[data-fase="saliendo"] { opacity: 0; visibility: hidden; }
+.rm-splash-in { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.rm-splash-mark { animation: rm-pop .7s cubic-bezier(.2,.9,.25,1.2) both; filter: drop-shadow(0 18px 40px rgba(198,244,50,.35)); }
+.rm-splash-word { font-family: var(--font-display); font-weight: 800; font-size: 30px; letter-spacing: -.04em; color: #F6F9F2;
+  animation: rm-up .6s .15s ease both; }
+.rm-splash-word span { color: #C6F432; }
+.rm-splash-bar { width: 120px; height: 3px; border-radius: 99px; background: rgba(246,249,242,.1); overflow: hidden; animation: rm-up .6s .25s ease both; }
+.rm-splash-bar i { display: block; height: 100%; width: 40%; border-radius: 99px; background: #C6F432; animation: rm-run 1s ease-in-out infinite; }
+@keyframes rm-pop { from { transform: scale(.6) rotate(-8deg); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes rm-up { from { transform: translateY(10px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes rm-run { 0% { transform: translateX(-110%) } 100% { transform: translateX(260%) } }
+
+/* Autos del mapa */
+.rm-car { width: 34px; height: 34px; transition: transform .9s linear; will-change: transform; }
+.rm-car svg { filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.rm-pin { display: grid; place-items: center; }
+.rm-me { width: 18px; height: 18px; border-radius: 50%; background: #0B1100; border: 4px solid #fff; box-shadow: 0 0 0 8px rgba(11,17,0,.15), 0 4px 10px rgba(0,0,0,.3); }
+.mapboxgl-ctrl-logo, .mapboxgl-ctrl-attrib { display: none !important; }

@@ -2,6 +2,7 @@ import './globals.css';
 import { ReactNode } from 'react';
 import { ClerkProvider } from '@clerk/nextjs';
 import { Providers } from './providers';
+import { Splash } from '@/components/Splash';
 
 export const metadata = {
   title: 'RideMe — Tú pones la tarifa',
@@ -41,10 +42,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta name="apple-mobile-web-app-title" content="RideMe" />
         <meta name="theme-color" content="#0A0C09" />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/brand/icon-192.png" />
+        <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/brand/icon-192.png" sizes="192x192" />
         <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
       </head>
       <body className="min-h-screen bg-background text-foreground">
+        <Splash />
         <Providers>{children}</Providers>
       </body>
     </html>

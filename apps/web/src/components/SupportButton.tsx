@@ -4,7 +4,7 @@ import { FormEvent, useMemo, useState } from 'react';
 import { AlertCircle, Send, X } from '@/components/icons';
 import { useAuthStore } from '@/store/authStore';
 
-export function SupportButton() {
+export function SupportButton({ variante = 'flotante' }: { variante?: 'flotante' | 'renglon' }) {
   const { user } = useAuthStore();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
@@ -44,6 +44,15 @@ export function SupportButton() {
 
   return (
     <>
+      {variante === 'renglon' ? (
+        <button type="button" onClick={() => setOpen(true)}
+          className="flex w-full items-center justify-between rounded-2xl border border-border bg-surface px-4 py-3.5 text-left transition hover:border-primary/40">
+          <span className="flex items-center gap-3"><AlertCircle size={18} className="text-primary" />
+            <span><span className="block text-sm font-semibold">Ayuda y soporte</span><span className="block text-xs text-text-secondary">Reporta un problema o escríbenos</span></span>
+          </span>
+          <span className="text-text-muted">›</span>
+        </button>
+      ) : (
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -53,6 +62,7 @@ export function SupportButton() {
       >
         <AlertCircle size={18} />
       </button>
+      )}
 
       {open && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/65 px-4 pb-4 pt-20 backdrop-blur-sm md:items-center md:pb-0">

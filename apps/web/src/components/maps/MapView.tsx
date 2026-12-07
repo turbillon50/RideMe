@@ -1,103 +1,177 @@
 "use client";
-
-import { useState } from 'react';
+// Mapa claro interactivo (Luis 7-dic-2026): autos bien definidos, ruta trazada y modo claro.
+// Mapbox GL con su token público; si el navegador no tiene WebGL cae a la imagen estática clara.
+import { useEffect, useRef, useState } from 'react';
+import 'mapbox-gl/dist/mapbox-gl.css';
 import { useGeolocation } from '@/hooks/useGeolocation';
+import { trazarRuta, type LngLat } from '@/lib/mapbox';
 
-interface Driver { id: string; latitude: number; longitude: number; }
+interface Driver { id: string; latitude: number; longitude: number; heading?: number }
 interface MapViewProps {
-  center?: { lat: number; lng: number };
+  center?: LngLat;
   zoom?: number;
   drivers?: Driver[];
-  userLocation?: { lat: number; lng: number };
-  driverLocation?: { lat: number; lng: number };
-  origin?: { lat: number; lng: number };
-  destination?: { lat: number; lng: number };
+  userLocation?: LngLat;
+  driverLocation?: LngLat;
+  origin?: LngLat;
+  destination?: LngLat;
   className?: string;
   showGpsButton?: boolean;
+  onRuta?: (r: { km: number; min: number } | null) => void;
 }
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
-const STYLE = 'mapbox/dark-v11';
-const f = (n: number) => n.toFixed(5);
+const ESTILO = 'mapbox://styles/mapbox/light-v11';
+const LIMA = '#9BD10F';
+
+// Auto visto desde arriba: carrocería lima, cristales oscuros, faros.
+const AUTO = (color = '#C6F432') => `
+<svg viewBox="0 0 40 40" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+  <rect x="11" y="4" width="18" height="32" rx="7" fill="${color}" stroke="#0B1100" stroke-width="1.6"/>
+  <path d="M13.5 12.5c2.2-2 10.8-2 13 0l-1.2 4.3h-10.6z" fill="#0B1100" opacity=".88"/>
+  <path d="M14.6 29.2h10.8l1-3.6c-2.2 1.3-10.6 1.3-12.8 0z" fill="#0B1100" opacity=".78"/>
+  <rect x="14.3" y="17.6" width="11.4" height="7.6" rx="2" fill="${color}" stroke="#0B1100" stroke-opacity=".25"/>
+  <rect x="12.6" y="5.2" width="3.6" height="1.8" rx=".9" fill="#FFFDE6"/><rect x="23.8" y="5.2" width="3.6" height="1.8" rx=".9" fill="#FFFDE6"/>
+  <rect x="12.6" y="33.2" width="3.2" height="1.6" rx=".8" fill="#E5484D"/><rect x="24.2" y="33.2" width="3.2" height="1.6" rx=".8" fill="#E5484D"/>
+</svg>`;
+const PIN = (letra: string, fondo: string, tinta: string) => `
+<div style="display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:${fondo};color:${tinta};
+ font:800 13px/1 Sora,system-ui;box-shadow:0 6px 14px rgba(0,0,0,.28);border:2px solid #fff">${letra}</div>`;
+
+function esDemo() { try { return document.cookie.split('; ').some((c) => c === 'rideme_demo=1'); } catch { return false; } }
 
 export function MapView({
-  center = { lat: 20.9674, lng: -89.5926 },
-  zoom = 14,
-  drivers = [],
-  userLocation,
-  driverLocation,
-  origin,
-  destination,
-  className = 'w-full h-full',
-  showGpsButton = true,
+  center = { lat: 20.9674, lng: -89.5926 }, zoom = 14, drivers = [], userLocation, driverLocation,
+  origin, destination, className = 'w-full h-full', showGpsButton = true, onRuta,
 }: MapViewProps) {
-  const { location, requestPermission, isLoading, error, hasPermission } = useGeolocation({ watch: true });
-  const [imgError, setImgError] = useState(false);
+  const { location, requestPermission, isLoading } = useGeolocation({ watch: true });
+  const caja = useRef<HTMLDivElement>(null);
+  const mapa = useRef<any>(null);
+  const gl = useRef<any>(null);
+  const marcas = useRef<any[]>([]);
+  const fantasmas = useRef<{ m: any; lng: number; lat: number; rumbo: number }[]>([]);
+  const [listo, setListo] = useState(false);
+  const [sinGL, setSinGL] = useState(false);
 
-  // Prioridad: GPS real > userLocation prop > center default
-  const gpsLoc = location ? { lat: location.latitude, lng: location.longitude } : null;
-  const focus = gpsLoc || userLocation || origin || center;
+  const gps = location ? { lat: location.latitude, lng: location.longitude } : null;
+  const foco = gps || userLocation || origin || center;
 
-  const pins: string[] = [];
-  drivers.slice(0, 10).forEach(d => pins.push(`pin-s+e4f53a(${f(d.longitude)},${f(d.latitude)})`));
-  if (driverLocation) pins.push(`pin-l+e4f53a(${f(driverLocation.lng)},${f(driverLocation.lat)})`);
-  if (origin) pins.push(`pin-l+c6f432(${f(origin.lng)},${f(origin.lat)})`);
-  if (destination) pins.push(`pin-l+e4f53a(${f(destination.lng)},${f(destination.lat)})`);
-  pins.push(`pin-l+c6f432(${f(focus.lng)},${f(focus.lat)})`);
+  // Arranque del mapa
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      if (!TOKEN || !caja.current) { setSinGL(true); return; }
+      try {
+        const mod = await import('mapbox-gl'); const mapboxgl: any = (mod as any).default ?? mod;
+        if (!vivo || !caja.current) return;
+        if (typeof mapboxgl.supported === 'function' && !mapboxgl.supported()) { setSinGL(true); return; }
+        mapboxgl.accessToken = TOKEN; gl.current = mapboxgl;
+        const m = new mapboxgl.Map({ container: caja.current, style: ESTILO, center: [foco.lng, foco.lat], zoom, attributionControl: false, pitchWithRotate: false });
+        mapa.current = m;
+        m.on('load', () => {
+          if (!vivo) return;
+          m.addSource('ruta', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+          m.addLayer({ id: 'ruta-borde', type: 'line', source: 'ruta', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0B1100', 'line-width': 9, 'line-opacity': 0.9 } });
+          m.addLayer({ id: 'ruta-linea', type: 'line', source: 'ruta', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#C6F432', 'line-width': 5 } });
+          setListo(true);
+        });
+        m.on('error', () => {});
+      } catch { setSinGL(true); }
+    })();
+    return () => { vivo = false; try { mapa.current?.remove(); } catch {} mapa.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const overlay = pins.join(',');
-  const centerStr = origin && destination ? 'auto' : `${f(focus.lng)},${f(focus.lat)},${zoom},0`;
-  const src = TOKEN && !imgError
-    ? `https://api.mapbox.com/styles/v1/${STYLE}/static/${overlay}/${centerStr}/600x500@2x?access_token=${TOKEN}&logo=false&attribution=false`
+  // Marcas: yo, origen, destino, conductor asignado y autos cercanos
+  useEffect(() => {
+    const m = mapa.current, mb = gl.current;
+    if (!listo || !m || !mb) return;
+    marcas.current.forEach((x) => x.remove()); marcas.current = [];
+    const poner = (html: string, p: LngLat, rot = 0) => {
+      const el = document.createElement('div'); el.innerHTML = html; el.style.transform = `rotate(${rot}deg)`;
+      const mk = new mb.Marker({ element: el, rotationAlignment: 'map' }).setLngLat([p.lng, p.lat]).addTo(m); marcas.current.push(mk); return mk;
+    };
+    if (!origin) { const el = document.createElement('div'); el.className = 'rm-me'; marcas.current.push(new mb.Marker({ element: el }).setLngLat([foco.lng, foco.lat]).addTo(m)); }
+    if (origin) poner(PIN('A', '#0B1100', '#C6F432'), origin);
+    if (destination) poner(PIN('B', '#C6F432', '#0B1100'), destination);
+    if (driverLocation) poner(`<div class="rm-car">${AUTO()}</div>`, driverLocation);
+    drivers.slice(0, 25).forEach((d) => poner(`<div class="rm-car">${AUTO()}</div>`, { lat: d.latitude, lng: d.longitude }, d.heading ?? 0));
+    if (!origin && !destination) m.easeTo({ center: [foco.lng, foco.lat], duration: 600 });
+  }, [listo, foco.lat, foco.lng, origin?.lat, origin?.lng, destination?.lat, destination?.lng, driverLocation?.lat, driverLocation?.lng, drivers]);
+
+  // Ruta A → B
+  useEffect(() => {
+    const m = mapa.current;
+    if (!listo || !m) return;
+    const src = m.getSource('ruta');
+    if (!origin || !destination) { src?.setData({ type: 'FeatureCollection', features: [] }); onRuta?.(null); return; }
+    let vivo = true;
+    trazarRuta(origin, destination).then((r) => {
+      if (!vivo) return;
+      const linea = r?.linea ?? [[origin.lng, origin.lat], [destination.lng, destination.lat]];
+      src?.setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: linea } });
+      const b = linea.reduce((acc: number[], [x, y]) => [Math.min(acc[0], x), Math.min(acc[1], y), Math.max(acc[2], x), Math.max(acc[3], y)], [180, 90, -180, -90]);
+      m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: { top: 90, bottom: 120, left: 50, right: 50 }, duration: 800, maxZoom: 15.5 });
+      onRuta?.(r ? { km: r.km, min: r.min } : null);
+    });
+    return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listo, origin?.lat, origin?.lng, destination?.lat, destination?.lng]);
+
+  // Demostración: autos circulando cerca cuando no hay conductores reales
+  useEffect(() => {
+    const m = mapa.current, mb = gl.current;
+    fantasmas.current.forEach((f) => f.m.remove()); fantasmas.current = [];
+    if (!listo || !m || !mb || drivers.length || driverLocation || !esDemo()) return;
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2, r = 0.004 + (i % 3) * 0.0028;
+      const p = { lng: foco.lng + Math.cos(a) * r, lat: foco.lat + Math.sin(a) * r * 0.9 };
+      const rumbo = Math.floor(Math.random() * 4) * 90;
+      const el = document.createElement('div'); el.className = 'rm-car'; el.innerHTML = AUTO();
+      const mk = new mb.Marker({ element: el, rotation: rumbo, rotationAlignment: 'map' }).setLngLat([p.lng, p.lat]).addTo(m);
+      fantasmas.current.push({ m: mk, ...p, rumbo });
+    }
+    const t = setInterval(() => {
+      fantasmas.current.forEach((f) => {
+        if (Math.random() < 0.12) f.rumbo = (f.rumbo + (Math.random() < 0.5 ? 90 : -90) + 360) % 360;
+        const rad = (f.rumbo * Math.PI) / 180, paso = 0.00018;
+        f.lng += Math.sin(rad) * paso; f.lat += Math.cos(rad) * paso * 0.9;
+        f.m.setLngLat([f.lng, f.lat]); f.m.setRotation(f.rumbo);
+      });
+    }, 900);
+    return () => clearInterval(t);
+  }, [listo, foco.lat, foco.lng, drivers.length, driverLocation?.lat]);
+
+  const estatica = sinGL && TOKEN
+    ? `https://api.mapbox.com/styles/v1/mapbox/light-v11/static/${[
+        origin && `pin-l-a+0b1100(${origin.lng.toFixed(5)},${origin.lat.toFixed(5)})`,
+        destination && `pin-l-b+c6f432(${destination.lng.toFixed(5)},${destination.lat.toFixed(5)})`,
+        ...drivers.slice(0, 10).map((d) => `pin-s-car+c6f432(${d.longitude.toFixed(5)},${d.latitude.toFixed(5)})`),
+        !origin && `pin-s+0b1100(${foco.lng.toFixed(5)},${foco.lat.toFixed(5)})`,
+      ].filter(Boolean).join(',')}/${origin && destination ? 'auto' : `${foco.lng.toFixed(5)},${foco.lat.toFixed(5)},${zoom},0`}/600x500@2x?access_token=${TOKEN}&logo=false&attribution=false&padding=60`
     : null;
 
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: '#0B0E0A' }}>
-      {src ? (
+    <div className={`relative overflow-hidden ${className}`} style={{ background: '#EEF1EA' }}>
+      {estatica
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="Mapa" onError={() => setImgError(true)}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-      ) : (
-        <div style={{ width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',color:'rgba(255,255,255,0.3)',fontSize:13 }}>
-          Mapa no disponible
-        </div>
-      )}
+        ? <img src={estatica} alt="Mapa" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        : <div ref={caja} style={{ position: 'absolute', inset: 0 }} />}
 
-      {/* Botón GPS */}
       {showGpsButton && (
-        <button onClick={requestPermission}
-          style={{ position:'absolute',bottom:80,right:14,width:40,height:40,borderRadius:10,
-            background: gpsLoc ? 'rgba(228,245,58,0.9)' : 'rgba(10,8,20,0.85)',
-            border:`1.5px solid ${gpsLoc ? '#E4F53A' : 'rgba(255,255,255,0.2)'}`,
-            backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'center',
-            cursor:'pointer',transition:'all 0.2s',boxShadow:'0 2px 12px rgba(0,0,0,0.4)' }}>
-          {isLoading ? (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={gpsLoc ? '#0B0E0A' : 'white'} strokeWidth="2"
-              style={{ animation:'spin 1s linear infinite' }}>
-              <circle cx="12" cy="12" r="10" strokeOpacity="0.3"/>
-              <path d="M12 2 a10 10 0 0 1 10 10"/>
-            </svg>
-          ) : (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={gpsLoc ? '#0B0E0A' : 'white'} strokeWidth="2">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>
-            </svg>
-          )}
+        <button onClick={requestPermission} aria-label="Centrar en mi ubicación"
+          style={{ position: 'absolute', bottom: 80, right: 14, width: 40, height: 40, borderRadius: 12, zIndex: 2,
+            background: '#fff', border: '1px solid rgba(11,17,0,.12)', display: 'grid', placeItems: 'center',
+            cursor: 'pointer', boxShadow: '0 6px 16px rgba(0,0,0,.18)' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={gps ? LIMA : '#0B1100'} strokeWidth="2.2"
+            style={isLoading ? { animation: 'spin 1s linear infinite' } : undefined}>
+            <circle cx="12" cy="12" r="3.2" /><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" />
+          </svg>
         </button>
       )}
 
-      {/* Error de GPS */}
-      {error && hasPermission === false && (
-        <div style={{ position:'absolute',top:10,left:10,right:10,background:'rgba(239,68,68,0.9)',
-          backdropFilter:'blur(8px)',borderRadius:10,padding:'8px 12px',fontSize:12,color:'white',fontWeight:600 }}>
-          📍 {error}
-        </div>
-      )}
-
-      {/* Fade inferior */}
-      <div style={{ position:'absolute',bottom:0,left:0,right:0,height:60,
-        background:'linear-gradient(to top, #0B0E0A, transparent)',pointerEvents:'none' }} />
-
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 56, zIndex: 1,
+        background: 'linear-gradient(to top, var(--bg, #0A0C09), transparent)', pointerEvents: 'none' }} />
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { Logo } from '@/components/Logo';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MapPin, Clock } from '@/components/icons';
@@ -18,6 +19,8 @@ export default function PassengerMapPage() {
 
   const [nearbyDrivers, setNearbyDrivers] = useState<Array<{ id: string; latitude: number; longitude: number }>>([]);
   const [mounted, setMounted] = useState(false);
+  const [puntos, setPuntos] = useState<{ origen?: { lat: number; lng: number }; destino?: { lat: number; lng: number } }>({});
+  const [ruta, setRuta] = useState<{ km: number; min: number } | null>(null);
   useEffect(() => { setMounted(true); }, []);
 
   const center = location
@@ -51,15 +54,22 @@ export default function PassengerMapPage() {
           center={center}
           userLocation={location ? { lat: location.latitude, lng: location.longitude } : undefined}
           drivers={nearbyDrivers}
+          origin={puntos.destino ? puntos.origen : undefined}
+          destination={puntos.destino}
+          onRuta={setRuta}
           className="w-full h-full"
         />
+        {ruta && (
+          <div className="absolute left-1/2 top-20 z-10 -translate-x-1/2 rounded-full bg-[#0B1100] px-4 py-2 text-[13px] font-semibold text-white shadow-lg">
+            <span className="text-[#C6F432]">{ruta.km.toFixed(1)} km</span> · {Math.max(1, Math.round(ruta.min))} min
+          </div>
+        )}
 
         {/* Top bar */}
         <div className="absolute top-0 left-0 right-0 px-4 pt-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 surface-glass backdrop-blur-xl rounded-2xl px-3 py-2 border border-[rgba(255,255,255,0.08)]">
-              <img src="/brand/app.jpg" alt="" className="h-7 w-7 rounded-lg object-cover" />
-              <span className="font-bold text-sm">RideMe</span>
+              <Logo size={26} />
             </div>
             <button
               onClick={() => router.push('/app/schedule')}
@@ -76,7 +86,7 @@ export default function PassengerMapPage() {
       </div>
 
       {/* Bottom sheet — always visible */}
-      <BottomSheet nearbyDriversCount={nearbyDrivers.length} />
+      <BottomSheet nearbyDriversCount={nearbyDrivers.length} onPuntos={setPuntos} />
 
       <BottomNav role="passenger" />
     </div>

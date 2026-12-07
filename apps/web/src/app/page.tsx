@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Car, Shield, MapPin, Clock, Banknote, Calendar } from "@/components/icons";
-import { SupportButton } from "@/components/SupportButton";
+import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useI18n } from "@/lib/i18n";
 
@@ -148,12 +148,7 @@ export default function LandingPage() {
     <div className="relative min-h-screen overflow-x-hidden bg-[var(--bg)] text-[var(--ink)]">
       <nav className="safe-top sticky top-0 z-50 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:h-16 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[var(--surface-2)] shadow-[inset_0_1px_0_rgba(255,255,255,.08)]">
-              <Car size={15} className="text-[var(--gold)]" />
-            </span>
-            <span className="font-[family-name:var(--font-display)] text-[22px] leading-none">RideMe</span>
-          </Link>
+          <Link href="/" className="flex items-center" aria-label="RideMe"><Logo size={30} /></Link>
           <div className="hidden items-center gap-7 text-[13px] text-[var(--muted)] md:flex">
             <a href="#regla" className="hover:text-[var(--ink)]">{t.nav_feat}</a>
             <a href="#como" className="hover:text-[var(--ink)]">{t.nav_how}</a>
@@ -173,7 +168,7 @@ export default function LandingPage() {
                 </button>
               ))}
             </div>
-            <ThemeToggle className="hidden sm:inline-flex" />
+            <ThemeToggle />
             <Link href="/sign-in" className="hidden px-3 py-2 text-[13px] text-[var(--muted)] hover:text-[var(--ink)] sm:inline-flex">
               {t.signin}
             </Link>
@@ -277,8 +272,7 @@ export default function LandingPage() {
       <footer className="border-t border-[var(--line)] py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:px-6 md:flex-row">
           <div className="flex items-center gap-2">
-            <Car size={14} className="text-[var(--gold)]" />
-            <span className="font-[family-name:var(--font-display)] text-lg">RideMe</span>
+            <Logo size={24} />
           </div>
           <div className="text-sm text-[var(--muted)]">{t.footer_copy}</div>
           <div className="flex items-center gap-6 text-sm text-[var(--muted)]">
@@ -289,8 +283,6 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      <ThemeToggle className="fixed bottom-24 left-4 z-[70] sm:hidden" />
-      <SupportButton />
     </div>
   );
 }
