@@ -65,7 +65,12 @@ export async function GET() {
       ['rideme']
     )) as Branding[];
 
-    return NextResponse.json({ branding: rows[0] ?? DEFAULT_BRANDING });
+    const row = rows[0];
+    // Paleta vieja (violeta/teal) se trata como no configurada: manda la lima de la casa (Luis 7-dic-2026).
+    const viejo = (c?: string) => !c || ['#6C63FF', '#00D4AA', '#7C3AED', '#22D3EE'].includes(c.toUpperCase());
+    if (row && viejo(row.primary_color)) { row.primary_color = DEFAULT_BRANDING.primary_color; row.accent_color = DEFAULT_BRANDING.accent_color; }
+    else if (row && viejo(row.accent_color)) row.accent_color = DEFAULT_BRANDING.accent_color;
+    return NextResponse.json({ branding: row ?? DEFAULT_BRANDING });
   } catch {
     return NextResponse.json({ branding: DEFAULT_BRANDING });
   }
