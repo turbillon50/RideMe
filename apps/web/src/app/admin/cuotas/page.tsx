@@ -13,8 +13,11 @@ export default function AdminCuotas() {
   const [ocupado, setOcupado] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    fetch('/api/admin/cuotas').then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error); setRows(j.data.conductores); setTotal(j.data.por_cobrar); setError(null); })
-      .catch(e => setError(e.message));
+    fetch('/api/admin/cuotas').then(async r => {
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j?.ok) throw new Error(r.status === 403 || r.status === 401 || r.status === 404 || !j ? 'Entra con tu cuenta de administrador para ver y cobrar las cuotas.' : (j.error || 'No se pudo cargar'));
+      setRows(j.data.conductores); setTotal(j.data.por_cobrar); setError(null);
+    }).catch(e => setError(e.message));
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -34,7 +37,7 @@ export default function AdminCuotas() {
         <div className="text-xs text-muted-foreground">Por cobrar</div>
         <div className="text-3xl font-black font-mono text-primary">{mxn(total)}</div>
       </div>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-muted-foreground">{error}</p>}
       <TableShell>
         <thead><tr><Th>Conductor</Th><Th>Servicios</Th><Th>Pagado</Th><Th>Por pagar</Th><Th>Registrar pago</Th></tr></thead>
         <tbody>

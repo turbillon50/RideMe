@@ -72,7 +72,7 @@ export default function PlanConductor() {
             </div>
           </>
         ) : (
-          <p className="text-sm text-[#8B8B9E]">No pudimos cargar tu estado de cuenta.</p>
+          <p className="text-sm text-[#8B8B9E]">Entra con tu cuenta de conductor para ver tu estado de cuenta.</p>
         )}
       </div>
       <BottomNav role="driver" />
