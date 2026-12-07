@@ -39,11 +39,11 @@ export function MapView({
   const focus = gpsLoc || userLocation || origin || center;
 
   const pins: string[] = [];
-  drivers.slice(0, 10).forEach(d => pins.push(`pin-s+22d3ee(${f(d.longitude)},${f(d.latitude)})`));
-  if (driverLocation) pins.push(`pin-l+22d3ee(${f(driverLocation.lng)},${f(driverLocation.lat)})`);
-  if (origin) pins.push(`pin-l+7c3aed(${f(origin.lng)},${f(origin.lat)})`);
-  if (destination) pins.push(`pin-l+22d3ee(${f(destination.lng)},${f(destination.lat)})`);
-  pins.push(`pin-l+7c3aed(${f(focus.lng)},${f(focus.lat)})`);
+  drivers.slice(0, 10).forEach(d => pins.push(`pin-s+e4f53a(${f(d.longitude)},${f(d.latitude)})`));
+  if (driverLocation) pins.push(`pin-l+e4f53a(${f(driverLocation.lng)},${f(driverLocation.lat)})`);
+  if (origin) pins.push(`pin-l+c6f432(${f(origin.lng)},${f(origin.lat)})`);
+  if (destination) pins.push(`pin-l+e4f53a(${f(destination.lng)},${f(destination.lat)})`);
+  pins.push(`pin-l+c6f432(${f(focus.lng)},${f(focus.lat)})`);
 
   const overlay = pins.join(',');
   const centerStr = origin && destination ? 'auto' : `${f(focus.lng)},${f(focus.lat)},${zoom},0`;
