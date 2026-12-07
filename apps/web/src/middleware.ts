@@ -6,7 +6,7 @@ const pk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || '';
 const clerkEnabled = /^pk_(test|live)_/.test(pk) && !/placeholder|REPLACE|xxx|^pk_test_demo\$/i.test(pk);
 
 const isPublicRoute = createRouteMatcher([
-  '/', '/login(.*)', '/sign-in(.*)', '/sign-up(.*)', '/invite(.*)',
+  '/', '/demo', '/login(.*)', '/sign-in(.*)', '/sign-up(.*)', '/invite(.*)',
   '/driver/onboarding', '/user-onboarding',
   '/api/webhooks(.*)', '/api/health', '/api/branding(.*)', '/api/support(.*)',
   '/api/invitations/validate',
@@ -17,8 +17,13 @@ const isPublicRoute = createRouteMatcher([
   '/api/user/(.*)',
 ]);
 
+// Modo demostración (Luis 7-dic-2026): con la cookie rideme_demo=1 se recorre la app sin cuenta.
+// Las APIs de administración siguen protegidas.
+const isDemoPage = createRouteMatcher(['/app(.*)', '/driver(.*)', '/admin(.*)', '/schedule(.*)', '/history(.*)']);
 const clerkHandler = clerkMiddleware((auth, req) => {
-  if (!isPublicRoute(req)) auth().protect();
+  if (isPublicRoute(req)) return;
+  if (req.cookies.get('rideme_demo')?.value === '1' && isDemoPage(req)) return;
+  auth().protect();
 });
 
 export default function middleware(req: NextRequest, ev: any) {
