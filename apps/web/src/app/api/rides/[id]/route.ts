@@ -21,6 +21,11 @@ export async function GET(_: NextRequest, { params }: { params: { id: string } }
      WHERE r.id = $1`, [params.id]
   ) as any[];
   if (!ride) return NextResponse.json({ error: 'No encontrado' }, { status: 404 });
+  // Solo lo ven el pasajero y el conductor asignado (o el admin).
+  const dbUser = await getOrCreateDbUser();
+  const [yo] = dbUser ? await sql.query(`SELECT d.id FROM drivers d WHERE d.user_id=$1 LIMIT 1`, [dbUser.id]) as any[] : [];
+  const esDueno = dbUser && (ride.passenger_id === dbUser.id || (yo && ride.driver_id === yo.id) || ['admin', 'owner'].includes(String(dbUser.role)));
+  if (!esDueno) return NextResponse.json({ error: 'Este viaje no es tuyo' }, { status: 403 });
   return NextResponse.json({ ok: true, data: ride });
 }
 
