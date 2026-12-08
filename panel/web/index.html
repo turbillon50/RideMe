@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0E0A">
+  <meta name="description" content="Centro de control del negocio.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <base href="$FLUTTER_BASE_HREF">
+  <title>RideMe · Centro de control</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="icons/icono-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Centro de control">
+
+  <style>
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: #0B0E0A;
+      /* nada de brillo azul ni rebote raro al llegar al final */
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Splash de arranque: la marca al centro y una barra que SE VE cargando.
+       Lo quita el propio Flutter cuando ya puede dibujar. */
+    #arranque {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      background: linear-gradient(160deg, #131910 0%, #0B0E0A 100%);
+      z-index: 9999; transition: opacity .3s cubic-bezier(.16,1,.3,1);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #arranque.fuera { opacity: 0; pointer-events: none; }
+    .marca {
+      width: 64px; height: 64px; border-radius: 20px;
+      background: linear-gradient(180deg, #D6FA52 0%, #B4E61A 100%);
+      display: grid; place-items: center;
+      color: #0B1100; font-weight: 800; font-size: 21px; letter-spacing: -.5px;
+      box-shadow: 0 1px 2px rgba(0,8,20,.34), 0 8px 24px rgba(46,224,174,.22);
+    }
+    .centro { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .nombre { color: #F4F1EA; font-size: 20px; font-weight: 700; margin-top: 18px; letter-spacing: -.2px; }
+    .sub { color: #8E9886; font-size: 13px; margin-top: 4px; }
+    .barra { width: 148px; height: 3px; background: #1E2619; border-radius: 2px; margin-top: 22px; overflow: hidden; }
+    .barra i {
+      display: block; width: 42%; height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, rgba(198,244,50,.15), #C6F432, rgba(198,244,50,.15));
+      animation: corre 1.25s cubic-bezier(.16,1,.3,1) infinite;
+    }
+    @keyframes corre { 0% { transform: translateX(-100%); } 100% { transform: translateX(240%); } }
+    @media (prefers-reduced-motion: reduce) { .barra i { animation: none; width: 100%; } }
+  </style>
+</head>
+<body>
+  <div id="arranque">
+    <div class="centro">
+      <img class="marca" src="icons/icono-192.png" alt="RideMe" style="padding:0;background:none">
+      <div class="nombre">RideMe</div>
+      <div class="sub">Centro de control</div>
+      <div class="barra"><i></i></div>
+    </div>
+  </div>
+
+  <script>
+    // Flutter web se queda con la dirección y se come el #ancla al arrancar.
+    // Se guarda la sección ANTES de que cargue, para que /#pedidos y
+    // /?seccion=pedidos abran Pedidos y no Inicio.
+    (function () {
+      var q = '';
+      try { q = new URLSearchParams(location.search).get('seccion') || ''; } catch (e) {}
+      var h = (location.hash || '').replace(/^#/, '').split('&')[0].trim();
+      var m = q || h;
+      try {
+        if (m) sessionStorage.setItem('panel_maestro_modulo', m);
+        else sessionStorage.removeItem('panel_maestro_modulo');
+      } catch (e) {}
+    })();
+    // La llave pública de los avisos la da el propio panel: nunca va escrita aquí.
+    window.quitaArranque = function () {
+      var a = document.getElementById('arranque');
+      if (!a) return;
+      a.classList.add('fuera');
+      setTimeout(function () { if (a && a.parentNode) a.parentNode.removeChild(a); }, 320);
+    };
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

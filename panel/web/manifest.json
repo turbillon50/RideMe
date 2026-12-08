@@ -1,0 +1,17 @@
+{
+  "name": "RideMe · Centro de control",
+  "short_name": "Centro de control",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0E0A",
+  "theme_color": "#0B0E0A",
+  "orientation": "any",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "description": "Centro de control de RideMe: conductores, viajes, cuotas y el negocio de cada chofer.",
+  "icons": [
+    { "src": "icons/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icono-512-recortable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

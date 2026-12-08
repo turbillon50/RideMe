@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-02T01:06:22.144Z",
+        "reason": "LEY-DE-LA-CASA.md §8 DIALES obliga sombra de 2 capas (0,1,2,12%)+(0,8,24,18%) TEÑIDAS del color de la marca, no grises (decision de Luis, 30-nov-2026). Es sombra de elevacion con offset, no halo de offset cero."
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-02T06:07:34.346Z",
+        "reason": "Agent: the 3px splash bar is a loading indicator, not scrolling content. Flutter removes it when it can paint, and prefers-reduced-motion stops the animation."
+      }
+    ]
+  }
+}

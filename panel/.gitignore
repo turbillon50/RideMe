@@ -1,0 +1,24 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# Node
+node_modules/
+
+# Vercel
+.vercel/
+
+# Secretos: NUNCA en el repo
+.env
+.env.*
+*.env
+.secretos*
+
+# Capturas y temporales de trabajo
+capturas/
+*.log
+.vercel

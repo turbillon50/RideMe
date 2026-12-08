@@ -1,0 +1,16 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    avoid_print: true
+    use_super_parameters: true
+
+analyzer:
+  errors:
+    # La casa no usa iconos de biblioteca: si alguien mete Material Icons, truena.
+    deprecated_member_use: warning
+  exclude:
+    - build/**
+    - web/**

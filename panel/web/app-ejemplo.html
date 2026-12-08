@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1622">
+  <title>Negocio de ejemplo</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Esta es la APP DE USUARIOS del negocio de ejemplo.
+       Sirve para dos cosas: prender los avisos y comprobar que el Canvas
+       de verdad cambia lo que ve el cliente.
+       NO lleva liga ni botón al panel (Ley del Panel §3 punto 13). -->
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #0B1622; color: #F4F1EA;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px; line-height: 1.45;
+    }
+    .caja { max-width: 560px; margin: 0 auto; padding: 20px 16px 60px; }
+    .barra { display: flex; align-items: center; gap: 9px; padding: 12px 0 20px; }
+    .logo {
+      width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+      background: linear-gradient(180deg, #43E7BA 0%, #2BDCA8 100%);
+      color: #07231B; font-weight: 800; font-size: 12px;
+    }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -.2px; margin: 0 0 4px; }
+    h2 { font-size: 15px; font-weight: 600; margin: 24px 0 8px; }
+    p { margin: 0 0 10px; color: #B7C2CF; }
+    .nota { font-size: 12px; color: #8795A6; }
+    .tarjeta {
+      background: #122032; border: 1px solid rgba(244,241,234,.14);
+      border-radius: 18px; padding: 16px; margin-bottom: 12px;
+    }
+    .boton {
+      height: 40px; padding: 0 14px; border: 1px solid #2EE0AE; border-radius: 12px;
+      background: linear-gradient(180deg, #43E7BA 0%, #2BDCA8 100%);
+      color: #07231B; font-size: 14px; font-weight: 600; cursor: pointer;
+      font-family: inherit;
+    }
+    .boton:disabled { opacity: .55; cursor: default; }
+    .boton.callado {
+      background: #1B2A3A; color: #F4F1EA; border-color: rgba(244,241,234,.18);
+    }
+    .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .prod img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; display: block; }
+    .prod b { display: block; font-size: 13px; font-weight: 600; margin-top: 7px; }
+    .prod span { font-size: 12px; color: #8795A6; }
+    .hero img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 16px; display: block; }
+    .estado { font-size: 12px; padding: 8px 11px; border-radius: 10px; margin-top: 10px; }
+    .ok { background: rgba(46,224,174,.13); border: 1px solid rgba(46,224,174,.42); }
+    .mal { background: rgba(255,107,107,.13); border: 1px solid rgba(255,107,107,.42); }
+  </style>
+</head>
+<body>
+<div class="caja">
+  <div class="barra">
+    <div class="logo" id="logo">NE</div>
+    <div>
+      <h1 id="nombre">Negocio de ejemplo</h1>
+      <div class="nota">Datos de prueba</div>
+    </div>
+  </div>
+
+  <div id="portada"></div>
+
+  <h2>Avisos en este celular</h2>
+  <div class="tarjeta">
+    <p>Préndelos y te avisamos cuando tu pedido esté listo.</p>
+    <div class="fila">
+      <button class="boton" id="prender">Prender los avisos</button>
+      <button class="boton callado" id="apagar">Apagarlos</button>
+    </div>
+    <div id="estadoPush" class="nota" style="margin-top:10px"></div>
+  </div>
+
+  <h2>Lo que vendemos</h2>
+  <div class="rejilla" id="catalogo"></div>
+
+  <p class="nota" style="margin-top:28px">
+    Todo lo que ves aquí lo controla el dueño desde su centro de control.
+  </p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const diga = (txt, bien) => {
+  const e = $('estadoPush');
+  e.className = 'estado ' + (bien ? 'ok' : 'mal');
+  e.textContent = txt;
+};
+
+function aBytes(base64) {
+  const relleno = '='.repeat((4 - (base64.length % 4)) % 4);
+  const b64 = (base64 + relleno).replace(/-/g, '+').replace(/_/g, '/');
+  const crudo = atob(b64);
+  return Uint8Array.from([...crudo].map((c) => c.charCodeAt(0)));
+}
+
+async function pintaPagina() {
+  try {
+    const r = await fetch('/api/app/pantallas');
+    const d = await r.json();
+    const marca = d.marca || {};
+    if (marca.logo_texto) $('logo').textContent = marca.logo_texto;
+    if (marca.acento) {
+      document.documentElement.style.setProperty('--acento', marca.acento);
+      for (const b of document.querySelectorAll('.boton:not(.callado)')) {
+        b.style.background = marca.acento;
+        b.style.borderColor = marca.acento;
+      }
+    }
+    if (marca.oscuro_fondo) document.body.style.background = marca.oscuro_fondo;
+
+    const portada = (d.pantallas || []).find((p) => p.id === 'portada');
+    if (portada) {
+      const partes = [];
+      for (const b of portada.bloques || []) {
+        const c = b.contenido || {};
+        if (b.tipo === 'imagen' && c.url) {
+          partes.push(`<div class="hero"><img src="${c.url}" alt="${c.texto_alt || ''}"></div>`);
+        }
+        if (b.tipo === 'texto') {
+          partes.push(
+            `<h1 style="margin-top:14px">${c.titulo || ''}</h1><p>${c.cuerpo || ''}</p>`
+          );
+        }
+      }
+      $('portada').innerHTML = partes.join('');
+    }
+  } catch (e) {
+    /* si no contesta, la página se queda con lo de fábrica */
+  }
+}
+
+async function pintaCatalogo() {
+  try {
+    const r = await fetch('/api/app/pantallas');
+    const d = await r.json();
+    if (d.secciones && d.secciones.catalogo === false) {
+      $('catalogo').innerHTML = '<p class="nota">Por ahora no mostramos el catálogo.</p>';
+      return;
+    }
+  } catch (e) { /* sigue */ }
+  $('catalogo').innerHTML =
+    '<p class="nota">El catálogo lo publica el dueño desde su centro de control.</p>';
+}
+
+$('prender').onclick = async () => {
+  $('prender').disabled = true;
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      diga('Este navegador no trae avisos web.', false);
+      return;
+    }
+    const permiso = await Notification.requestPermission();
+    if (permiso !== 'granted') {
+      diga('No diste permiso para los avisos.', false);
+      return;
+    }
+    const reg = await navigator.serviceWorker.register('/sw-app.js', { scope: '/' });
+    await navigator.serviceWorker.ready;
+
+    const r = await fetch('/api/push/llave');
+    const { llave } = await r.json();
+    if (!llave) {
+      diga('El negocio todavía no tiene los avisos configurados.', false);
+      return;
+    }
+
+    const sus = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: aBytes(llave),
+    });
+
+    const j = sus.toJSON();
+    const alta = await fetch('/api/push/suscribir', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        endpoint: j.endpoint,
+        keys: j.keys,
+        grupo: 'todos',
+        usuario_ref: localStorage.getItem('quien') || null,
+      }),
+    });
+    if (!alta.ok) {
+      diga('No se pudo guardar tu suscripción.', false);
+      return;
+    }
+    diga('Listo: los avisos están prendidos en este aparato.', true);
+  } catch (e) {
+    diga('No se pudieron prender los avisos: ' + e.message, false);
+  } finally {
+    $('prender').disabled = false;
+  }
+};
+
+$('apagar').onclick = async () => {
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('/');
+    const sus = reg && (await reg.pushManager.getSubscription());
+    if (sus) await sus.unsubscribe();
+    diga('Avisos apagados en este aparato.', true);
+  } catch (e) {
+    diga('No se pudieron apagar.', false);
+  }
+};
+
+pintaPagina();
+pintaCatalogo();
+</script>
+</body>
+</html>

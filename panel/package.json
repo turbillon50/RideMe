@@ -1,0 +1,24 @@
+{
+  "name": "panel-maestro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Panel Maestro de la casa: base de control para las apps de VForge / Momentum",
+  "engines": {
+    "node": "24.x"
+  },
+  "type": "commonjs",
+  "scripts": {
+    "migrar": "node ops/migrar.js",
+    "sembrar": "node ops/sembrar.js",
+    "pruebas:api": "node pruebas/api.test.js",
+    "pruebas:tamanos": "node pruebas/tamanos.test.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^0.27.0",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
