@@ -113,7 +113,7 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
 
   return (
     <motion.div
-      className="flex-1 rounded-t-3xl bg-card px-5 pb-8 pt-6"
+      className="flex-1 rounded-t-3xl bg-card px-5 pb-28 pt-6"
       initial={{ y: 100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ type: "spring", stiffness: 100, damping: 20 }}

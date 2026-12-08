@@ -1,6 +1,7 @@
 import './globals.css';
 import { ReactNode } from 'react';
 import { ClerkProvider } from '@clerk/nextjs';
+import { esMX } from '@clerk/localizations';
 import { Providers } from './providers';
 import { Splash } from '@/components/Splash';
 import { Hapticos } from '@/components/Hapticos';
@@ -54,5 +55,5 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </body>
     </html>
   );
-  return clerkEnabled ? <ClerkProvider>{tree}</ClerkProvider> : tree;
+  return clerkEnabled ? <ClerkProvider localization={esMX} signInUrl="/sign-in" signUpUrl="/sign-up" signInFallbackRedirectUrl="/app" signUpFallbackRedirectUrl="/bienvenida">{tree}</ClerkProvider> : tree;
 }

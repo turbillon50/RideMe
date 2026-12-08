@@ -45,7 +45,7 @@ export function MenuApp() {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
       </button>
       {abierto && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 80 }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 300 }}>
           <div onClick={() => setAbierto(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.55)', animation: 'rmFade .2s ease' }} />
           <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '82%', maxWidth: 320, background: C.bg, borderRight: `1px solid ${C.line}`, display: 'flex', flexDirection: 'column', paddingTop: 'env(safe-area-inset-top)', animation: 'rmCajon .24s cubic-bezier(.2,.8,.2,1)', overflowY: 'auto' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '20px 18px 16px', borderBottom: `1px solid ${C.line}` }}>
