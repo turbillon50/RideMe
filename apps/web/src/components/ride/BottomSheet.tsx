@@ -2,6 +2,7 @@ import { AddressInput } from '@/components/maps/AddressInput';
 "use client";
 import { useEffect, useState } from "react";
 import { geocodificar, type LngLat } from "@/lib/mapbox";
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { LocationInputs } from "./LocationInputs";
@@ -36,12 +37,11 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
 
   // Ubica en el mapa lo que escribe el pasajero (Mérida como referencia) y traza la ruta.
   const [puntos, setPuntos] = useState<{ origen?: LngLat; destino?: LngLat }>({});
+  const fijados = useRef<Record<string, LngLat>>({}); // lugares elegidos de la lista: no se vuelven a buscar
+  const ubicar = (txt: string) => fijados.current[txt] ? Promise.resolve(fijados.current[txt]) : txt.trim().length >= 3 ? geocodificar(txt, center) : Promise.resolve(null);
   useEffect(() => {
     const t = setTimeout(async () => {
-      const [o, d] = await Promise.all([
-        pickup.trim().length >= 3 ? geocodificar(pickup, center) : Promise.resolve(null),
-        destination.trim().length >= 3 ? geocodificar(destination, center) : Promise.resolve(null),
-      ]);
+      const [o, d] = await Promise.all([ubicar(pickup), ubicar(destination)]);
       const p = { origen: o ?? (d ? center : undefined), destino: d ?? undefined };
       setPuntos(p); onPuntos?.(p);
     }, 650);
@@ -100,7 +100,8 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
       </div>
       <div className="flex flex-col gap-5">
         <LocationInputs pickup={pickup} destination={destination}
-          onPickupChange={setPickup} onDestinationChange={setDestination} onSwap={handleSwap} />
+          onPickupChange={setPickup} onDestinationChange={setDestination} onSwap={handleSwap}
+          cerca={center} onElegir={(_, s) => { fijados.current[s.nombre] = { lat: s.lat, lng: s.lng }; }} />
         {/* Tipo de viaje */}
         <div>
           <p style={{ fontSize:11, color:'#9DA898', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Tipo de viaje</p>
