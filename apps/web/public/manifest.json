@@ -2,7 +2,7 @@
   "name": "RideMe",
   "short_name": "RideMe",
   "description": "Viajes en Mérida: tú pones la tarifa",
-  "start_url": "/",
+  "start_url": "/app",
   "display": "standalone",
   "background_color": "#0A0C09",
   "theme_color": "#0A0C09",

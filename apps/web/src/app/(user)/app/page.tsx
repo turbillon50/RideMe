@@ -1,9 +1,10 @@
 'use client';
 
 import { Logo } from '@/components/Logo';
+import { MenuApp, BotonUsuario } from '@/components/layout/MenuApp';
+import { useAuth } from '@clerk/nextjs';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { MapPin, Clock } from '@/components/icons';
 import { MapView } from '@/components/maps/MapView';
 import { BottomSheet } from '@/components/ride/BottomSheet';
 import { BottomNav } from '@/components/layout/BottomNav';
@@ -22,6 +23,15 @@ export default function PassengerMapPage() {
   const [puntos, setPuntos] = useState<{ origen?: { lat: number; lng: number }; destino?: { lat: number; lng: number } }>({});
   const [ruta, setRuta] = useState<{ km: number; min: number } | null>(null);
   useEffect(() => { setMounted(true); }, []);
+  // Cuenta nueva sin sus datos (entró por "Entrar" y se registró ahí): primero la bienvenida corta.
+  const { isSignedIn } = useAuth();
+  useEffect(() => {
+    if (!isSignedIn) return;
+    fetch('/api/user/profile').then(r => r.json()).then(d => {
+      const u = d?.user;
+      if (u && !u.onboarding_completado_at && u.role === 'passenger' && !Number(u.total_rides)) router.replace('/bienvenida');
+    }).catch(() => {});
+  }, [isSignedIn, router]);
 
   const center = location
     ? { lat: location.latitude, lng: location.longitude }
@@ -65,19 +75,16 @@ export default function PassengerMapPage() {
           </div>
         )}
 
-        {/* Top bar */}
-        <div className="absolute top-0 left-0 right-0 px-4 pt-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 surface-glass backdrop-blur-xl rounded-2xl px-3 py-2 border border-[rgba(255,255,255,0.08)]">
-              <Logo size={26} />
+        {/* Top bar: menú en una esquina, usuario en la otra */}
+        <div className="absolute top-0 left-0 right-0 z-20 px-4" style={{ paddingTop: 'calc(14px + env(safe-area-inset-top))' }}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <MenuApp />
+              <div className="flex items-center surface-glass backdrop-blur-xl rounded-2xl px-3 py-1.5 border border-[rgba(255,255,255,0.08)]">
+                <Logo size={24} />
+              </div>
             </div>
-            <button
-              onClick={() => router.push('/app/schedule')}
-              className="flex items-center gap-1.5 surface-glass backdrop-blur-xl rounded-2xl px-3 py-2 border border-[rgba(255,255,255,0.08)] text-sm text-[#8B8B9E] hover:text-white transition-colors"
-            >
-              <Clock size={14} />
-              Programar
-            </button>
+            <BotonUsuario />
           </div>
         </div>
 

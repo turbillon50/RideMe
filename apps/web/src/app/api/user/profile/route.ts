@@ -10,8 +10,8 @@ export async function GET() {
   if (!userId) return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
   const sql = getDb();
   const [user] = await sql.query(
-    `SELECT id, name, phone, avatar_url, home_address, work_address, preferred_vehicle, preferred_payment,
-     notifications_enabled, referral_code, total_rides, total_spent, contacto_confianza_nombre, contacto_confianza_telefono
+    `SELECT id, name, phone, avatar_url, role, home_address, work_address, preferred_vehicle, preferred_payment,
+     notifications_enabled, referral_code, total_rides, total_spent, contacto_confianza_nombre, contacto_confianza_telefono, onboarding_completado_at
      FROM users WHERE clerk_id=$1 LIMIT 1`, [userId]
   ) as any[];
   if (!user) return NextResponse.json({ error: 'Usuario no encontrado' }, { status: 404 });

@@ -3,6 +3,8 @@ import { AddressInput } from '@/components/maps/AddressInput';
 import { useEffect, useState } from "react";
 import { geocodificar, type LngLat } from "@/lib/mapbox";
 import { useRef } from "react";
+import { useAuth } from "@clerk/nextjs";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { LocationInputs } from "./LocationInputs";
@@ -49,10 +51,31 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickup, destination]);
 
+  // Si no tiene cuenta: guardamos el viaje que armó, crea su cuenta y regresa a confirmarlo (no pierde nada).
+  const { isSignedIn } = useAuth();
+  const BORRADOR = 'rideme-borrador';
+  useEffect(() => {
+    try {
+      const b = JSON.parse(sessionStorage.getItem(BORRADOR) || 'null');
+      if (!b) return;
+      sessionStorage.removeItem(BORRADOR);
+      if (b.puntos?.origen) fijados.current[b.pickup] = b.puntos.origen;
+      if (b.puntos?.destino) fijados.current[b.destination] = b.puntos.destino;
+      setPickup(b.pickup || ''); setDestination(b.destination || ''); if (b.price) setPrice(b.price);
+      if (b.vehicleType) setVehicleType(b.vehicleType); if (b.paymentMethod) setPaymentMethod(b.paymentMethod);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleSwap = () => { const tmp = pickup; setPickup(destination); setDestination(tmp); };
 
   const handleSearch = async () => {
     if (!pickup || !destination) return;
+    if (!isSignedIn) {
+      try { sessionStorage.setItem(BORRADOR, JSON.stringify({ pickup, destination, puntos, price, vehicleType, paymentMethod })); } catch {}
+      router.push('/sign-up?redirect_url=' + encodeURIComponent('/bienvenida'));
+      return;
+    }
     setIsSearching(true);
     setError("");
     try {
@@ -142,8 +165,9 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
         </motion.button>
         {nearbyDriversCount > 0 && <DriversNearby count={nearbyDriversCount} />}
         <p style={{ fontSize: 11, color: '#9DA898', textAlign: 'center', margin: 0, lineHeight: 1.5 }}>
-          Al pedir aceptas los <a href="/terminos" target="_blank" style={{ color: '#C6F432' }}>Términos</a> y el <a href="/privacidad" target="_blank" style={{ color: '#C6F432' }}>Aviso de privacidad</a>.
+          {!isSignedIn && <>Te pedimos crear tu cuenta al confirmar. </>}Al pedir aceptas los <a href="/terminos" target="_blank" style={{ color: '#C6F432' }}>Términos</a> y el <a href="/privacidad" target="_blank" style={{ color: '#C6F432' }}>Aviso de privacidad</a>.
         </p>
+        <Link href="/driver/onboarding" className="mx-auto text-[13px] font-semibold text-[#C6F432]">¿Tienes auto? Maneja con nosotros</Link>
       </div>
     </motion.div>
   );
