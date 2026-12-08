@@ -90,7 +90,7 @@ async function actor(req) {
 
   // Sesion del panel
   const s = await uno(
-    `select s.*, p.nombre, p.es_dueno, p.estado, p.sesiones_validas_desde, p.borrado
+    `select s.*, p.nombre, p.es_dueno, p.estado, p.sesiones_validas_desde, p.borrado, p.driver_id
        from sesiones s join personas p on p.id = s.persona_id
       where s.token_hash = $1`, [hashToken(token)]);
   if (!s) return null;
