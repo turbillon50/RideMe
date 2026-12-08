@@ -1,20 +1,20 @@
 // Geocodificación y rutas con Mapbox (token público). Vulcano, 7-dic-2026.
 export type LngLat = { lat: number; lng: number };
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
-// Zona de operación: Mérida y alrededores (Progreso, Umán, Kanasí, aeropuerto). Cambiar aquí para otra ciudad.
+// Zona de operación (referencia): Mérida y alrededores. La búsqueda cubre todo México con prioridad a lo cercano (Progreso, Umán, Kanasí, aeropuerto). Cambiar aquí para otra ciudad.
 const ZONA = '-90.05,20.70,-89.35,21.35';
 
 export async function geocodificar(texto: string, cerca: LngLat): Promise<LngLat | null> {
   const q = texto.trim();
   if (q.length < 3 || !TOKEN) return null;
   // Search Box API (8-dic-2026): encuentra lugares por nombre (aeropuerto, plazas, hospitales) mucho mejor que el geocoder clásico.
-  const sb = `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(q)}&country=mx&language=es&limit=1&bbox=${ZONA}&proximity=${cerca.lng},${cerca.lat}&access_token=${TOKEN}`;
+  const sb = `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(q)}&country=mx&language=es&limit=1&proximity=${cerca.lng},${cerca.lat}&access_token=${TOKEN}`;
   try {
     const d = await fetch(sb).then(r => r.json());
     const c = d?.features?.[0]?.geometry?.coordinates;
     if (Array.isArray(c)) return { lng: c[0], lat: c[1] };
   } catch {}
-  const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json?country=mx&language=es&limit=1&bbox=${ZONA}&types=poi,address,neighborhood,locality,place&proximity=${cerca.lng},${cerca.lat}&access_token=${TOKEN}`;
+  const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json?country=mx&language=es&limit=1&types=poi,address,neighborhood,locality,place&proximity=${cerca.lng},${cerca.lat}&access_token=${TOKEN}`;
   try {
     const r = await fetch(url); const d = await r.json();
     const c = d?.features?.[0]?.center;
@@ -39,7 +39,7 @@ export type Sugerencia = { id: string; nombre: string; direccion: string; lat: n
 export async function sugerir(texto: string, cerca: LngLat): Promise<Sugerencia[]> {
   const q = texto.trim();
   if (q.length < 3 || !TOKEN) return [];
-  const url = `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(q)}&country=mx&language=es&limit=5&bbox=${ZONA}&proximity=${cerca.lng},${cerca.lat}&access_token=${TOKEN}`;
+  const url = `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(q)}&country=mx&language=es&limit=6&proximity=${cerca.lng},${cerca.lat}&access_token=${TOKEN}`;
   try {
     const d = await fetch(url).then(r => r.json());
     return (d?.features || []).map((f: any, i: number) => ({
