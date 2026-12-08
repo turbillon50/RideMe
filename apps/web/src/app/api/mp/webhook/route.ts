@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { firmaValida, leerPago, mpActivo } from '@/lib/mercadopago';
+import { avisarPago } from '@/lib/correo-pagos';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,9 +26,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, aviso: 'monto distinto' });
     }
     await sql.query(`UPDATE driver_pagos SET estado='aprobado', mp_payment_id=$2, updated_at=NOW() WHERE id=$1`, [p.id, String(pago.id)]);
-    await sql.query(
-      `UPDATE driver_cargos SET estado='pagado', pagado_at=NOW(), referencia=$2 WHERE id = ANY($1::uuid[]) AND estado='pendiente'`,
-      [p.cargo_ids, `Mercado Pago ${pago.id}`]);
+    const liquidados = await sql.query(
+      `UPDATE driver_cargos SET estado='pagado', pagado_at=NOW(), referencia=$2 WHERE id = ANY($1::uuid[]) AND estado='pendiente' RETURNING monto`,
+      [p.cargo_ids, `Mercado Pago ${pago.id}`]) as any[];
+    if (liquidados.length) {
+      await avisarPago(sql, p.driver_id, { monto: Number(pago.transaction_amount), cargos: liquidados.length,
+        medio: 'Mercado Pago', referencia: String(pago.id), clave: `mp-${pago.id}` });
+    }
   } else if (['rejected', 'cancelled'].includes(pago.status)) {
     await sql.query(`UPDATE driver_pagos SET estado='rechazado', mp_payment_id=$2, updated_at=NOW() WHERE id=$1`, [p.id, String(pago.id)]);
   }

@@ -1,5 +1,6 @@
 // Cuotas del conductor (Luis 7-dic-2026): $200 MXN por semana + $10 MXN por cada servicio captado por la app.
 import { CUOTA_POR_SERVICIO, CUOTA_SEMANAL_CONDUCTOR } from './pricing';
+import { avisarCuotaSemanal } from './correo-pagos';
 
 type Sql = { query: (q: string, v?: any[]) => Promise<any> };
 
@@ -13,13 +14,14 @@ export function lunesDe(d = new Date()): string {
 /** Cargo de la semana en curso; una sola vez por semana y solo a conductores aprobados. */
 export async function asegurarCuotaSemanal(sql: Sql, driverId: string) {
   const semana = lunesDe();
-  await sql.query(
+  const nuevos = await sql.query(
     `INSERT INTO driver_cargos(driver_id, tipo, concepto, monto, semana)
      SELECT $1, 'semana', 'Cuota semanal (semana del ' || to_char($2::date, 'DD/MM/YYYY') || ')', $3, $2::date
      FROM drivers WHERE id=$1 AND is_approved=true
-     ON CONFLICT DO NOTHING`,
+     ON CONFLICT DO NOTHING RETURNING id`,
     [driverId, semana, CUOTA_SEMANAL_CONDUCTOR]
   );
+  if (Array.isArray(nuevos) && nuevos.length) await avisarCuotaSemanal(sql, driverId, semana, CUOTA_SEMANAL_CONDUCTOR);
 }
 
 /** $10 por servicio captado por la app, sin importar el monto del viaje. */

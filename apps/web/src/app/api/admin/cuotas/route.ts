@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isAdmin } from '@/lib/admin-auth';
 import { getDb } from '@/lib/db';
 import { asegurarCuotaSemanal } from '@/lib/cuotas';
+import { avisarPago } from '@/lib/correo-pagos';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,5 +39,9 @@ export async function POST(req: NextRequest) {
      WHERE driver_id=$1 AND estado='pendiente' RETURNING monto`,
     [driverId, estado, String(referencia ?? '').slice(0, 120) || null]) as any[];
   const monto = rows.reduce((a: number, r: any) => a + Number(r.monto), 0);
+  if (estado === 'pagado' && rows.length) {
+    await avisarPago(sql, driverId, { monto, cargos: rows.length, medio: 'Registrado por RideMe',
+      referencia: String(referencia ?? '').slice(0, 120) || null, clave: `admin-${driverId}-${Date.now()}` });
+  }
   return NextResponse.json({ ok: true, liquidado: monto, cargos: rows.length });
 }
