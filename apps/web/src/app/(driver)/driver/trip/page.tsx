@@ -82,8 +82,8 @@ export default function DriverTripPage() {
                 {mxn(ride.proposed_price)}
               </p>
             </div>
-            <p style={{ fontSize:12, color:C.muted, margin:'0 0 3px' }}>📍 {ride.origin_address}</p>
-            <p style={{ fontSize:12, color:C.muted, margin:0 }}>🏁 {ride.destination_address}</p>
+            <p style={{ fontSize:12, color:C.muted, margin:'0 0 3px' }}>{ride.origin_address}</p>
+            <p style={{ fontSize:12, color:C.muted, margin:0 }}>{ride.destination_address}</p>
           </div>
         )}
 
@@ -93,7 +93,7 @@ export default function DriverTripPage() {
           {status === 'accepted' && (
             <motion.div key="accepted" initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }}>
               <div style={{ background:C.violet+'15', border:`1.5px solid ${C.violet}`, borderRadius:12, padding:'12px 16px', marginBottom:10, textAlign:'center' }}>
-                <p style={{ color:C.violet, fontWeight:700, margin:0 }}>🚗 Ve al punto de recogida</p>
+                <p style={{ color:C.violet, fontWeight:700, margin:0 }}>Ve al punto de recogida</p>
               </div>
               {ride?.origin_address && (
                 <a href={`https://maps.google.com/?q=${ride.origin_latitude},${ride.origin_longitude}`} target="_blank" rel="noreferrer"
@@ -103,7 +103,7 @@ export default function DriverTripPage() {
               )}
               <button onClick={() => action('arrived')} disabled={acting}
                 style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`, color: '#0B1100', fontWeight:700, fontSize:15, cursor:'pointer', opacity: acting ? 0.7 : 1 }}>
-                {acting ? '...' : '📍 Llegué al punto de encuentro'}
+                {acting ? '...' : 'Llegué al punto de encuentro'}
               </button>
             </motion.div>
           )}
@@ -127,7 +127,7 @@ export default function DriverTripPage() {
           {status === 'in_progress' && (
             <motion.div key="in_progress" initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }}>
               <div style={{ background:C.green+'15', border:`1.5px solid ${C.green}`, borderRadius:12, padding:'12px', textAlign:'center', marginBottom:10 }}>
-                <p style={{ color:C.green, fontWeight:700, margin:0 }}>🏁 Viaje en progreso</p>
+                <p style={{ color:C.green, fontWeight:700, margin:0 }}>Viaje en progreso</p>
               </div>
               {destination && (
                 <a href={`https://maps.google.com/?q=${ride.destination_latitude},${ride.destination_longitude}`} target="_blank" rel="noreferrer"
@@ -137,7 +137,7 @@ export default function DriverTripPage() {
               )}
               <button onClick={() => setShowComplete(true)} disabled={acting}
                 style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.green}, ${C.cyan})`, color: '#0B1100', fontWeight:700, fontSize:15, cursor:'pointer' }}>
-                ✅ Finalizar viaje
+                Finalizar viaje
               </button>
             </motion.div>
           )}
@@ -192,7 +192,7 @@ export default function DriverTripPage() {
                 </button>
                 <button onClick={async () => { setShowComplete(false); await action('complete'); }}
                   style={{ flex:2, padding:'13px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.green}, ${C.cyan})`, color: '#0B1100', fontWeight:700, cursor:'pointer' }}>
-                  ✅ Confirmar finalización
+                  Confirmar finalización
                 </button>
               </div>
             </motion.div>

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { MapView } from "@/components/maps/MapView";
 import { Logo } from "@/components/Logo";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { AvisosBanner } from "@/components/AvisosBanner";
+import { haptic } from "@/lib/haptics";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useDriverStore } from "@/store/driverStore";
 import { useI18n } from "@/lib/i18n";
@@ -70,7 +72,9 @@ export default function DriverDashboard() {
       const rides: PendingRide[] = data.data ?? [];
       setPendingRide(prev => {
         if (prev) { const igual = rides.find(r => r.id === prev.id); if (igual) return igual; if (contra !== null) return prev; }
-        return rides[0] ?? null;
+        const nuevo = rides[0] ?? null;
+        if (nuevo && nuevo.id !== prev?.id) haptic('llegada');
+        return nuevo;
       });
     } catch {}
   }, [isOnline, contra, router]);
@@ -178,8 +182,8 @@ export default function DriverDashboard() {
                 <div style={{ width:8,height:8,borderRadius:'50%',background:C.gold }} />
                 <span style={{ fontSize:12, fontWeight:700, color:C.gold, textTransform:'uppercase', letterSpacing:'0.1em' }}>{t('new_ride')}</span>
               </div>
-              <p style={{ fontSize:15, color:C.text, margin:'0 0 4px', fontWeight:600 }}>📍 {pendingRide.origin_address}</p>
-              <p style={{ fontSize:13, color:C.muted, margin:'0 0 14px' }}>🏁 {pendingRide.destination_address}</p>
+              <p style={{ fontSize:15, color:C.text, margin:'0 0 4px', fontWeight:600 }}>{pendingRide.origin_address}</p>
+              <p style={{ fontSize:13, color:C.muted, margin:'0 0 14px' }}>{pendingRide.destination_address}</p>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
                 <div>
                   <p style={{ fontSize:24, fontWeight:800, color:C.violet, margin:0, fontFamily:'JetBrains Mono, monospace' }}>
@@ -238,6 +242,7 @@ export default function DriverDashboard() {
         </AnimatePresence>
       </div>
 
+      <AvisosBanner texto="Activa los avisos para enterarte de cada viaje nuevo, aunque tengas la app cerrada." />
       <BottomNav role="driver" />
     </div>
   );

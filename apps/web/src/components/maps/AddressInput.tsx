@@ -15,7 +15,7 @@ interface Props {
   savedAddresses?: { label: string; address: string; lat?: number; lng?: number }[];
 }
 
-export function AddressInput({ value, onChange, onSelect, placeholder, icon = '📍', savedAddresses }: Props) {
+export function AddressInput({ value, onChange, onSelect, placeholder, icon = '', savedAddresses }: Props) {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -74,7 +74,7 @@ export function AddressInput({ value, onChange, onSelect, placeholder, icon = '�
           {savedAddresses.map(sa => (
             <button key={sa.label} onClick={() => { onChange(sa.address); onSelect?.({ id:sa.label, name:sa.label, full_address:sa.address, lat:sa.lat||0, lng:sa.lng||0 }); }}
               style={{ display:'flex',alignItems:'center',gap:5,padding:'5px 10px',borderRadius:8,background:'rgba(198,244,50,0.1)',border:`1px solid rgba(198,244,50,0.25)`,color:C.muted,fontSize:12,cursor:'pointer',fontWeight:600 }}>
-              {sa.label === 'Casa' ? '🏠' : sa.label === 'Trabajo' ? '💼' : '⭐'} {sa.label}
+              {sa.label === 'Casa' ? '' : sa.label === 'Trabajo' ? '' : '⭐'} {sa.label}
             </button>
           ))}
         </div>

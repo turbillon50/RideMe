@@ -114,7 +114,7 @@ function NotifSender() {
   const send = () => { if (!msg) return; setSent(true); setMsg(''); setTimeout(() => setSent(false), 3000); };
   return (
     <div style={{ background: C.surface, border: `1px solid ${C.borderCyan}`, borderRadius: 12, padding: '16px 18px' }}>
-      <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: C.cyan, margin: '0 0 12px' }}>📡 Broadcast</p>
+      <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: C.cyan, margin: '0 0 12px' }}>Broadcast</p>
       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
         {(['all', 'drivers', 'passengers'] as const).map((t) => (
           <button key={t} onClick={() => setTarget(t)}
@@ -196,12 +196,12 @@ export default function AdminC4() {
 
         {/* ── KPI row ── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
-          <KpiCard icon="🚗" label="Viajes hoy"         value={String(k?.rides_today ?? 0)}    accent="violet" />
-          <KpiCard icon="⚡" label="Activos ahora"      value={String(k?.rides_active ?? 0)}   accent="cyan" />
-          <KpiCard icon="🟢" label="Choferes en línea"  value={`${k?.drivers_online ?? 0} / ${k?.total_drivers ?? 0}`} accent="cyan" sub={`${k?.drivers_pending ?? 0} por aprobar`} />
-          <KpiCard icon="👥" label="Usuarios"            value={String(k?.total_users ?? 0)}    sub={`+${k?.new_users_30d ?? 0} este mes`} />
-          <KpiCard icon="💰" label="Ingresos 30d"        value={mxn(k?.revenue_30d)}             accent="gold" sub={`Total ${mxn(k?.revenue_total)}`} />
-          <KpiCard icon="🎯" label="Ticket promedio"     value={mxn(k?.avg_ticket)}              sub={`${k?.rides_completed ?? 0} completados · ${k?.rides_canceled ?? 0} cancelados`} />
+          <KpiCard icon="" label="Viajes hoy"         value={String(k?.rides_today ?? 0)}    accent="violet" />
+          <KpiCard icon="" label="Activos ahora"      value={String(k?.rides_active ?? 0)}   accent="cyan" />
+          <KpiCard icon="" label="Choferes en línea"  value={`${k?.drivers_online ?? 0} / ${k?.total_drivers ?? 0}`} accent="cyan" sub={`${k?.drivers_pending ?? 0} por aprobar`} />
+          <KpiCard icon="" label="Usuarios"            value={String(k?.total_users ?? 0)}    sub={`+${k?.new_users_30d ?? 0} este mes`} />
+          <KpiCard icon="" label="Ingresos 30d"        value={mxn(k?.revenue_30d)}             accent="gold" sub={`Total ${mxn(k?.revenue_total)}`} />
+          <KpiCard icon="" label="Ticket promedio"     value={mxn(k?.avg_ticket)}              sub={`${k?.rides_completed ?? 0} completados · ${k?.rides_canceled ?? 0} cancelados`} />
         </div>
 
         {/* ── Mapa + Broadcast ── */}
@@ -282,7 +282,7 @@ export default function AdminC4() {
 
             {/* Choferes por aprobar */}
             <div style={{ background: C.surface, border: `1px solid ${C.borderCyan}`, borderRadius: 12, padding: '14px 16px', flex: 1 }}>
-              <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: C.cyan, margin: '0 0 10px' }}>🕐 Por aprobar</p>
+              <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: C.cyan, margin: '0 0 10px' }}>Por aprobar</p>
               {drivers.filter((d) => d.approval_status === 'pending').length === 0 ? (
                 <p style={{ fontSize: 12, color: C.textMuted }}>Ninguno pendiente ✓</p>
               ) : (

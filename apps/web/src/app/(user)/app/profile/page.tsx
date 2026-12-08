@@ -1,6 +1,7 @@
 "use client";
 
 import { SupportButton } from '@/components/SupportButton';
+import { AjustesCuenta } from '@/components/AjustesCuenta';
 import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUser, useClerk } from '@clerk/nextjs';
@@ -27,7 +28,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Row({ icon, label, value, action, onClick, color }: any) {
   return (
     <button onClick={onClick} style={{ width:'100%',display:'flex',alignItems:'center',gap:12,padding:'13px 16px',background:'none',border:'none',cursor:onClick?'pointer':'default',borderTop:`1px solid ${C.border}` }}>
-      <span style={{ fontSize:18,flexShrink:0 }}>{icon}</span>
+      {icon ? <span style={{ fontSize:18,flexShrink:0 }}>{icon}</span> : null}
       <div style={{ flex:1,textAlign:'left' }}>
         <p style={{ fontSize:13,color:color||C.text,margin:0,fontWeight:500 }}>{label}</p>
         {value && <p style={{ fontSize:11,color:C.muted,margin:'2px 0 0' }}>{value}</p>}
@@ -170,7 +171,7 @@ export default function ProfilePage() {
         {/* Direcciones guardadas */}
         <Section title="Direcciones frecuentes">
           <div style={{ padding:'10px 16px 16px',display:'flex',flexDirection:'column',gap:12 }}>
-            {[['🏠','Casa',homeAddr,setHomeAddr],['💼','Trabajo',workAddr,setWorkAddr]].map(([icon,label,val,setter]:any) => (
+            {[['','Casa',homeAddr,setHomeAddr],['','Trabajo',workAddr,setWorkAddr]].map(([icon,label,val,setter]:any) => (
               <div key={label}>
                 <p style={{ fontSize:11,color:C.muted,margin:'0 0 5px',fontWeight:600 }}>{icon} {label}</p>
                 <input value={val} onChange={(e:any)=>setter(e.target.value)} placeholder={`Agrega tu dirección de ${label.toLowerCase()}`}
@@ -197,7 +198,7 @@ export default function ProfilePage() {
             <div>
               <p style={{ fontSize:11,color:C.muted,margin:'0 0 8px',fontWeight:600 }}>Método de pago predeterminado</p>
               <div style={{ display:'flex',gap:6 }}>
-                {[['cash','💵 Efectivo'],['card','💳 Tarjeta'],['mp','💙 Mercado Pago']].map(([v,l])=>(
+                {[['cash','Efectivo'],['card','Tarjeta'],['mp','Mercado Pago']].map(([v,l])=>(
                   <button key={v} onClick={()=>setPrefPayment(v)}
                     style={{ flex:1,padding:'8px 4px',borderRadius:9,border:`1.5px solid ${prefPayment===v?C.cyan:C.border}`,background:prefPayment===v?C.cyan+'15':'transparent',color:prefPayment===v?C.cyan:C.muted,fontSize:11,fontWeight:700,cursor:'pointer',transition:'all 0.2s' }}>
                     {l}
@@ -210,17 +211,18 @@ export default function ProfilePage() {
 
         {/* Métodos de pago */}
         <Section title="Métodos de pago">
-          <Row icon="💳" label="Tarjeta de crédito/débito" value="Sin tarjetas guardadas" action="Agregar →" onClick={()=>router.push('/app/payment/add-card')} />
-          <Row icon="💙" label="Mercado Pago" value="Conectar cuenta MP" action="→" onClick={()=>router.push('/app/payment/mercado-pago')} />
+          <Row icon="" label="Tarjeta de crédito/débito" value="Sin tarjetas guardadas" action="Agregar →" onClick={()=>router.push('/app/payment/add-card')} />
+          <Row icon="" label="Mercado Pago" value="Conectar cuenta MP" action="→" onClick={()=>router.push('/app/payment/mercado-pago')} />
         </Section>
 
         {/* Historial rápido */}
         <Section title="Mi actividad">
-          <Row icon="🚗" label="Historial de viajes" value={`${dbUser?.total_rides||0} viajes`} action="Ver →" onClick={()=>router.push('/app/history')} />
+          <Row icon="" label="Historial de viajes" value={`${dbUser?.total_rides||0} viajes`} action="Ver →" onClick={()=>router.push('/app/history')} />
           <Row icon="⭐" label="Mi calificación promedio" value="Próximamente" />
         </Section>
 
         <SupportButton variante="renglon" />
+        <div style={{ marginTop: 14 }}><AjustesCuenta rol="pasajero" /></div>
 
         {/* Apariencia e idioma */}
         <Section title={t('appearance')}>
@@ -254,8 +256,8 @@ export default function ProfilePage() {
 
         {/* Soporte + Cerrar sesión */}
         <Section title="Cuenta">
-          <Row icon="💬" label="Soporte" value="¿Necesitas ayuda?" action="→" onClick={()=>window.open('https://wa.me/521XXXXXXXXXX?text=Hola%20RideMe%20soporte','_blank')} />
-          <Row icon="📤" label={t('sign_out')} onClick={()=>signOut(()=>router.push('/'))} color={C.red} />
+          <Row icon="" label="Soporte" value="¿Necesitas ayuda?" action="→" onClick={()=>window.open('https://wa.me/521XXXXXXXXXX?text=Hola%20RideMe%20soporte','_blank')} />
+          <Row icon="" label={t('sign_out')} onClick={()=>signOut(()=>router.push('/'))} color={C.red} />
         </Section>
       </div>
 

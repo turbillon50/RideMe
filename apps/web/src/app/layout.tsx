@@ -3,6 +3,7 @@ import { ReactNode } from 'react';
 import { ClerkProvider } from '@clerk/nextjs';
 import { Providers } from './providers';
 import { Splash } from '@/components/Splash';
+import { Hapticos } from '@/components/Hapticos';
 
 export const metadata = {
   title: 'RideMe — Tú pones la tarifa',
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-screen bg-background text-foreground">
         <Splash />
+        <Hapticos />
         <Providers>{children}</Providers>
       </body>
     </html>

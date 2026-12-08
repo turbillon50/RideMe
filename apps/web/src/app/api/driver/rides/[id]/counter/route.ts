@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
+import { avisar } from '@/lib/push';
 import { getOrCreateDbUser } from '@/lib/db-user';
 
 export const dynamic = 'force-dynamic';
@@ -24,5 +25,6 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     `INSERT INTO ride_offers(ride_id, driver_id, price) VALUES ($1,$2,$3)
      ON CONFLICT (ride_id, driver_id) DO UPDATE SET price=EXCLUDED.price, status='pendiente', updated_at=NOW()
      RETURNING *`, [params.id, driver.id, precio]) as any[];
+  try { await avisar([ride.passenger_id], { titulo: 'Te hicieron una contraoferta', cuerpo: `Un conductor te lleva por $${precio.toFixed(0)}. Acepta o espera otra.`, url: '/app/offers', tag: `ofertas-${ride.id}` }); } catch {}
   return NextResponse.json({ ok: true, data: oferta });
 }

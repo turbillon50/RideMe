@@ -137,7 +137,7 @@ export default function VulcanoIntelligence() {
             </div>
           </div>
           <p style={{ fontSize: 12, color: C.muted, textAlign: 'center', margin: 0 }}>
-            {platform_score >= 70 ? '🟢 Operación saludable' : platform_score >= 40 ? '🟡 En crecimiento' : '🔴 Necesita atención'}
+            {platform_score >= 70 ? 'Operación saludable' : platform_score >= 40 ? 'En crecimiento' : 'Necesita atención'}
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export default function VulcanoIntelligence() {
           <GoalBar label="Revenue acumulado" current={Math.round(revenue_so_far)} target={weekly_target_revenue} unit=" MXN" />
           <GoalBar label="Flota activa" current={drivers_so_far} target={weekly_target_drivers} unit=" choferes" />
           <div style={{ marginTop: 16, padding: '10px 14px', borderRadius: 10, background: C.violet + '15', border: `1px solid ${C.violet}33` }}>
-            <p style={{ fontSize: 12, color: C.violet, fontWeight: 600, margin: '0 0 4px' }}>⚡ Siguiente objetivo</p>
+            <p style={{ fontSize: 12, color: C.violet, fontWeight: 600, margin: '0 0 4px' }}>Siguiente objetivo</p>
             <p style={{ fontSize: 12, color: C.muted, margin: 0 }}>
               {drivers_so_far < 10 ? `Necesitas ${10 - drivers_so_far} choferes más para escalar zona Paseo de Montejo` :
                rides_so_far < 50 ? `${50 - rides_so_far} viajes para alcanzar volumen mínimo de analytics` :
@@ -198,10 +198,10 @@ export default function VulcanoIntelligence() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
             {[
-              { icon: '🎯', title: 'Precio óptimo estimado', body: 'Con los viajes actuales el precio de aceptación más alto sería $95-$110 MXN en horario pico', color: C.gold },
-              { icon: '📍', title: 'Zona sin cubrir', body: 'Caucel y Las Américas no tienen cobertura activa. Potencial de $8,000 MXN/semana sin explotar', color: C.violet },
+              { icon: '', title: 'Precio óptimo estimado', body: 'Con los viajes actuales el precio de aceptación más alto sería $95-$110 MXN en horario pico', color: C.gold },
+              { icon: '', title: 'Zona sin cubrir', body: 'Caucel y Las Américas no tienen cobertura activa. Potencial de $8,000 MXN/semana sin explotar', color: C.violet },
               { icon: '⏰', title: 'Ventana de oro', body: 'Vie-Sáb 19-22h es el período de mayor demanda. Activa incentivos para choferes esta franja', color: C.cyan },
-              { icon: '🚀', title: 'Escalabilidad', body: 'Con 20 choferes activos puedes cubrir el 80% de Mérida en horas pico. Te faltan solo 12 más', color: C.green },
+              { icon: '', title: 'Escalabilidad', body: 'Con 20 choferes activos puedes cubrir el 80% de Mérida en horas pico. Te faltan solo 12 más', color: C.green },
             ].map(({ icon, title, body, color }) => (
               <div key={title} style={{ padding: '14px 16px', borderRadius: 10, background: C.surface2, border: `1px solid ${color}22` }}>
                 <p style={{ fontSize: 16, margin: '0 0 6px' }}>{icon}</p>

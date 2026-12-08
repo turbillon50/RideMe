@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTripStore } from "@/store/tripStore";
 import { useI18n } from "@/lib/i18n";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { AvisosBanner } from "@/components/AvisosBanner";
+import { haptic } from "@/lib/haptics";
 
 const C = { bg: '#0B0E0A', surface: '#10140E', border: 'rgba(198,244,50,0.18)',
   violet: '#C6F432', cyan: '#E4F53A', text: '#F6F9F2', muted: '#9DA898' };
@@ -39,7 +41,7 @@ export default function OffersPage() {
       }
       if (ride.status === 'cancelled') { setActiveRide(null); router.push('/app'); return; }
       const o = await fetch(`/api/rides/${activeRide.id}/offers`).then(r => r.json());
-      if (o.ok) setOfertas(o.data ?? []);
+      if (o.ok) setOfertas(prev => { const n = o.data ?? []; if (n.length > prev.length) haptic('aviso'); return n; });
     } catch {}
   }, [activeRide?.id]);
 
@@ -102,8 +104,8 @@ export default function OffersPage() {
             <span>Solicitud enviada</span>
             <span style={{ fontFamily: 'JetBrains Mono, monospace', color: C.cyan }}>{String(mins).padStart(2,'0')}:{String(secs).padStart(2,'0')}</span>
           </div>
-          <p style={{ fontSize: 13, color: C.text, margin: '0 0 4px' }}>📍 {activeRide.origin_address || 'Tu ubicación'}</p>
-          <p style={{ fontSize: 13, color: C.muted, margin: 0 }}>🏁 {activeRide.destination_address || 'Destino'}</p>
+          <p style={{ fontSize: 13, color: C.text, margin: '0 0 4px' }}>{activeRide.origin_address || 'Tu ubicación'}</p>
+          <p style={{ fontSize: 13, color: C.muted, margin: 0 }}>{activeRide.destination_address || 'Destino'}</p>
           <p style={{ fontSize: 20, fontWeight: 800, color: C.violet, margin: '10px 0 0', fontFamily: 'JetBrains Mono, monospace' }}>
             ${activeRide.proposed_price} MXN
           </p>
@@ -148,6 +150,7 @@ export default function OffersPage() {
         {t('cancel_ride')}
       </button>
 
+      <AvisosBanner texto="¿Te avisamos cuando lleguen ofertas, aunque cierres la app?" />
       <BottomNav role="passenger" />
     </div>
   );

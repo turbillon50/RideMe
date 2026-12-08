@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
+import { getOrCreateDbUser } from '@/lib/db-user';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,5 +61,32 @@ export async function POST(req: NextRequest) {
       body.step_completed ?? 1,
     ]
   ) as any[];
+  // Desde el primer paso existe el conductor (pendiente de aprobación) para que el admin lo vea y los documentos se guarden.
+  try {
+    const u = await getOrCreateDbUser();
+    if (u) {
+      await sql.query(`UPDATE users SET name=COALESCE($2,name), phone=COALESCE($3,phone),
+                         role=CASE WHEN role='passenger' THEN 'driver'::user_role ELSE role END, updated_at=NOW() WHERE id=$1`,
+        [u.id, body.full_name || null, body.phone || null]);
+      const [d] = await sql.query(
+        `INSERT INTO drivers(user_id, license_number, license_expiry_date) VALUES ($1,$2,$3)
+         ON CONFLICT (user_id) DO UPDATE SET license_number=COALESCE(EXCLUDED.license_number, drivers.license_number),
+           license_expiry_date=COALESCE(EXCLUDED.license_expiry_date, drivers.license_expiry_date), updated_at=NOW()
+         RETURNING id`, [u.id, body.license_number || null, body.license_expiry || null]) as any[];
+      if (d && body.vehicle_make && body.vehicle_model && body.plate_number) {
+        const plate = String(body.plate_number).toUpperCase().trim();
+        const [v] = await sql.query(`SELECT id FROM vehicles WHERE driver_id=$1 ORDER BY created_at LIMIT 1`, [d.id]) as any[];
+        const vals = [d.id, body.vehicle_make, body.vehicle_model, Number(body.vehicle_year) || new Date().getFullYear(), body.vehicle_color || 'Sin dato', plate, body.vehicle_type || 'sedan'];
+        try {
+          if (v) await sql.query(`UPDATE vehicles SET make=$2, model=$3, year=$4, color=$5, plate_number=$6, vehicle_type=$7::vehicle_type, is_active=true WHERE id=$8`, [...vals, v.id]);
+          else await sql.query(`INSERT INTO vehicles(driver_id, make, model, year, color, plate_number, vehicle_type, capacity, is_active) VALUES ($1,$2,$3,$4,$5,$6,$7::vehicle_type,4,true)`, vals);
+        } catch (e: any) {
+          if (String(e?.message).includes('plate_number')) return NextResponse.json({ error: 'Esas placas ya están registradas con otro conductor' }, { status: 409 });
+          throw e;
+        }
+      }
+      return NextResponse.json({ ok: true, data: rows[0], driver_id: d?.id });
+    }
+  } catch (e) { console.error('[onboarding conductor]', e); }
   return NextResponse.json({ ok: true, data: rows[0] });
 }

@@ -24,7 +24,7 @@ export default function MercadoPagoPage() {
 
       <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} style={{ textAlign:'center', maxWidth:380 }}>
         <div style={{ width:80, height:80, borderRadius:24, background:C.mp+'22', border:`2px solid ${C.mp}`, display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 24px', fontSize:36 }}>
-          💙
+          
         </div>
         <h1 style={{ fontSize:24, fontWeight:800, color:C.text, margin:'0 0 8px' }}>Conectar Mercado Pago</h1>
         <p style={{ fontSize:14, color:C.muted, margin:'0 0 32px', lineHeight:1.7 }}>

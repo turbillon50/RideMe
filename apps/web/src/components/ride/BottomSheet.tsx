@@ -105,14 +105,14 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
         <div>
           <p style={{ fontSize:11, color:'#9DA898', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Tipo de viaje</p>
           <div style={{ display:'flex', gap:6 }}>
-            {([['standard','Estándar'],['airport','Aeropuerto 🛫'],['shared','Compartido 👥']] as const).map(([t,lbl]) => (
+            {([['standard','Estándar'],['airport','Aeropuerto '],['shared','Compartido ']] as const).map(([t,lbl]) => (
               <button key={t} onClick={() => { setRideType(t);  }}
                 style={{ flex:1, padding:'7px 0', borderRadius:8, border:`1.5px solid ${rideType===t ? '#C6F432' : 'rgba(198,244,50,0.2)'}`, background: rideType===t ? 'rgba(198,244,50,0.15)' : 'transparent', color: rideType===t ? '#C6F432' : '#9DA898', fontSize:11, fontWeight:700, cursor:'pointer', transition:'all 0.2s' }}>
                 {lbl}
               </button>
             ))}
           </div>
-          {rideType === 'airport' && <p style={{ fontSize:11, color:'#E4F53A', marginTop:6 }}>⚠️ Aeropuerto: mínimo $800 MXN · solo por reservación</p>}
+          {rideType === 'airport' && <p style={{ fontSize:11, color:'#E4F53A', marginTop:6 }}>Aeropuerto: mínimo $800 MXN · solo por reservación</p>}
         </div>
 
         <VehicleSelector selected={vehicleType} onSelect={setVehicleType} />
@@ -125,7 +125,7 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
         </label>
 
         {error && <p style={{ color: '#ef4444', fontSize: 13, textAlign: 'center' }}>{error}</p>}
-        <motion.button onClick={handleSearch}
+        <motion.button onClick={handleSearch} data-haptic="exito"
           disabled={isSearching || !pickup || !destination}
           className="w-full rounded-xl py-4 text-base font-semibold text-white disabled:opacity-50"
           style={{ background: 'linear-gradient(135deg, #C6F432, #E4F53A)' }}
@@ -140,6 +140,9 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
           ) : t('search_driver')}
         </motion.button>
         {nearbyDriversCount > 0 && <DriversNearby count={nearbyDriversCount} />}
+        <p style={{ fontSize: 11, color: '#9DA898', textAlign: 'center', margin: 0, lineHeight: 1.5 }}>
+          Al pedir aceptas los <a href="/terminos" target="_blank" style={{ color: '#C6F432' }}>Términos</a> y el <a href="/privacidad" target="_blank" style={{ color: '#C6F432' }}>Aviso de privacidad</a>.
+        </p>
       </div>
     </motion.div>
   );

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
+import { avisar } from '@/lib/push';
 import { getOrCreateDbUser } from '@/lib/db-user';
 import { cargarServicio } from '@/lib/cuotas';
 
@@ -25,5 +26,6 @@ export async function POST(_: NextRequest, { params }: { params: { id: string } 
   if (!ride) return NextResponse.json({ error: 'Otro conductor ya tomó este viaje' }, { status: 409 });
   await sql.query(`UPDATE ride_offers SET status='descartada', updated_at=NOW() WHERE ride_id=$1 AND status='pendiente'`, [ride.id]);
   await cargarServicio(sql, driver.id, ride.id);
+  try { await avisar([ride.passenger_id], { titulo: 'Tu conductor va en camino', cuerpo: `Aceptó tu precio de $${Number(ride.final_price ?? ride.proposed_price).toFixed(0)}.`, url: '/app/trip', tag: `viaje-${ride.id}`, vibrar: [40, 60, 40] }); } catch {}
   return NextResponse.json({ ok: true, data: ride });
 }

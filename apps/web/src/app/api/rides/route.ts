@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
+import { avisar } from '@/lib/push';
+import { LEGAL_VERSION } from '@/lib/marca';
 import { getOrCreateDbUser } from '@/lib/db-user';
 
 export const dynamic = 'force-dynamic';
@@ -43,6 +45,25 @@ export async function POST(req: NextRequest) {
       num(body.estimatedKm), num(body.estimatedMinutes) === null ? null : Math.round(Number(body.estimatedMinutes)),
     ]
   ) as any[];
+  // Pedir un viaje implica aceptar términos y aviso de privacidad (la línea está junto al botón). Queda registrado.
+  try {
+    for (const d of ['terminos', 'privacidad'])
+      await sql.query(`INSERT INTO legal_aceptaciones(user_id, documento, version, ip, user_agent) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`,
+        [dbUser.id, d, LEGAL_VERSION, (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || null, (req.headers.get('user-agent') || '').slice(0, 300)]);
+  } catch {}
+  // Aviso a conductores aprobados, en línea y a menos de 15 km del origen
+  try {
+    if (ride?.origin_latitude) {
+      const cerca = await sql.query(
+        `SELECT d.user_id FROM drivers d WHERE d.is_approved AND d.is_online
+           AND d.current_latitude IS NOT NULL AND d.current_location_updated_at > NOW() - INTERVAL '30 minutes'
+           AND 6371*acos(LEAST(1, cos(radians($1))*cos(radians(d.current_latitude))*cos(radians(d.current_longitude)-radians($2))
+               + sin(radians($1))*sin(radians(d.current_latitude)))) <= 15
+         LIMIT 60`, [Number(ride.origin_latitude), Number(ride.origin_longitude)]) as any[];
+      await avisar(cerca.map((c: any) => c.user_id), { titulo: `Viaje nuevo · $${Number(ride.proposed_price).toFixed(0)}`,
+        cuerpo: `${ride.origin_address} → ${ride.destination_address}`, url: '/driver', tag: `viaje-${ride.id}`, vibrar: [80, 60, 80, 60, 160] });
+    }
+  } catch (e) { console.error('[push viaje nuevo]', e); }
   return NextResponse.json({ ok: true, data: { ride } });
 }
 

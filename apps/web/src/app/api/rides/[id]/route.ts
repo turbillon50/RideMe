@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
+import { avisar, userDeConductor } from '@/lib/push';
 import { getOrCreateDbUser } from '@/lib/db-user';
 
 export const dynamic = 'force-dynamic';
@@ -83,5 +84,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     await sql.query(`UPDATE drivers SET total_trips=total_trips+1, total_earnings=total_earnings+COALESCE($2,0) WHERE id=$1`,
       [ride.driver_id, ride.final_price ?? ride.proposed_price]);
   }
+  try {
+    const conductorUser = await userDeConductor(r.driver_id);
+    if (action === 'arrived') await avisar([r.passenger_id], { titulo: 'Tu conductor llegó', cuerpo: 'Te está esperando en el punto de recogida.', url: '/app/trip', tag: `viaje-${r.id}`, vibrar: [60, 80, 60, 80, 120] });
+    if (action === 'cancel') await avisar([esPasajero ? conductorUser : r.passenger_id], { titulo: 'Viaje cancelado', cuerpo: esPasajero ? 'El pasajero canceló el viaje.' : 'El conductor canceló. Pide otro en un toque.', url: esPasajero ? '/driver' : '/app', tag: `viaje-${r.id}` });
+    if (action === 'complete') await avisar([r.passenger_id], { titulo: 'Llegaste a tu destino', cuerpo: 'Califica tu viaje y revisa que no olvides nada.', url: '/app/trip', tag: `viaje-${r.id}` });
+  } catch {}
   return NextResponse.json({ ok: true, data: ride });
 }

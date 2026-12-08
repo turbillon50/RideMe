@@ -38,7 +38,7 @@ export default function HistoryPage() {
         {loading && <p style={{ color:C.muted,textAlign:'center',padding:40 }}>Cargando...</p>}
         {!loading && rides.length === 0 && (
           <div style={{ textAlign:'center',padding:'60px 20px' }}>
-            <p style={{ fontSize:40,margin:'0 0 12px' }}>🚗</p>
+            <p style={{ fontSize:40,margin:'0 0 12px' }}></p>
             <p style={{ fontSize:16,color:C.text,fontWeight:600 }}>Sin viajes aún</p>
             <p style={{ fontSize:13,color:C.muted }}>Tus viajes aparecerán aquí</p>
             <button onClick={()=>router.push('/app')} style={{ marginTop:20,padding:'12px 28px',borderRadius:12,border:'none',background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`,color: '#0B1100',fontWeight:700,cursor:'pointer' }}>
@@ -60,8 +60,8 @@ export default function HistoryPage() {
                   </div>
                   <p style={{ fontSize:20,fontWeight:800,color:C.violet,margin:0,fontFamily:'JetBrains Mono,monospace' }}>{mxn(ride.proposed_price||0)}</p>
                 </div>
-                <p style={{ fontSize:13,color:C.text,margin:'0 0 3px' }}>📍 {ride.origin_address||'Origen'}</p>
-                <p style={{ fontSize:13,color:C.muted,margin:0 }}>🏁 {ride.destination_address||'Destino'}</p>
+                <p style={{ fontSize:13,color:C.text,margin:'0 0 3px' }}>{ride.origin_address||'Origen'}</p>
+                <p style={{ fontSize:13,color:C.muted,margin:0 }}>{ride.destination_address||'Destino'}</p>
                 {ride.driver_name && <p style={{ fontSize:11,color:C.muted,marginTop:6 }}>Chofer: {ride.driver_name}</p>}
                 {ride.rating_by_passenger && (
                   <p style={{ fontSize:11,color:'#E4F53A',marginTop:4 }}>{'⭐'.repeat(ride.rating_by_passenger)} Tu calificación</p>

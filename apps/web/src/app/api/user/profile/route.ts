@@ -11,7 +11,7 @@ export async function GET() {
   const sql = getDb();
   const [user] = await sql.query(
     `SELECT id, name, phone, avatar_url, home_address, work_address, preferred_vehicle, preferred_payment,
-     notifications_enabled, referral_code, total_rides, total_spent
+     notifications_enabled, referral_code, total_rides, total_spent, contacto_confianza_nombre, contacto_confianza_telefono
      FROM users WHERE clerk_id=$1 LIMIT 1`, [userId]
   ) as any[];
   if (!user) return NextResponse.json({ error: 'Usuario no encontrado' }, { status: 404 });
@@ -23,7 +23,7 @@ export async function PATCH(req: NextRequest) {
   if (!userId) return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
   const body = await req.json();
   const allowed = ['name','phone','avatar_url','home_address','work_address',
-    'home_lat','home_lng','work_lat','work_lng','preferred_vehicle','preferred_payment','notifications_enabled'];
+    'home_lat','home_lng','work_lat','work_lng','preferred_vehicle','preferred_payment','notifications_enabled','contacto_confianza_nombre','contacto_confianza_telefono'];
   const updates: string[] = [];
   const vals: any[] = [];
   let i = 1;
