@@ -175,11 +175,11 @@ export default function AdminC4() {
     <div style={{ background: C.void, minHeight: '100vh', color: C.textPrimary, fontFamily: 'Inter, system-ui, sans-serif', padding: '0 0 40px' }}>
 
       {/* ── Header ── */}
-      <div style={{ borderBottom: `1px solid ${C.border}`, padding: '14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: C.bg, position: 'sticky', top: 0, zIndex: 50 }}>
+      <div className="hidden md:flex" style={{ borderBottom: `1px solid ${C.border}`, padding: '14px 24px', alignItems: 'center', justifyContent: 'space-between', background: C.bg, position: 'sticky', top: 0, zIndex: 30 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{ width: 10, height: 10, borderRadius: '50%', background: C.green, boxShadow: `0 0 8px ${C.green}` }} />
           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', color: C.cyan }}>RideMe</span>
-          <span style={{ fontSize: 11, letterSpacing: '0.2em', color: C.textMuted, textTransform: 'uppercase' }}>C4 Command Center</span>
+          <span style={{ fontSize: 11, letterSpacing: '0.2em', color: C.textMuted, textTransform: 'uppercase' }}>Centro de control</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ fontSize: 11, color: C.textMuted }}>
@@ -187,12 +187,12 @@ export default function AdminC4() {
           </span>
           <button onClick={load} disabled={refreshing}
             style={{ padding: '5px 14px', borderRadius: 8, border: `1px solid ${C.border}`, background: refreshing ? C.violet + '22' : 'transparent', color: C.violet, fontSize: 12, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}>
-            {refreshing ? '⟳ Cargando…' : '↻ Refresh'}
+            {refreshing ? 'Cargando…' : 'Actualizar'}
           </button>
         </div>
       </div>
 
-      <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ padding: 'clamp(14px, 4vw, 24px)', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
         {/* ── KPI row ── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
@@ -205,7 +205,7 @@ export default function AdminC4() {
         </div>
 
         {/* ── Mapa + Broadcast ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 260px', gap: 16 }}>
+        <div className="grid gap-4 md:grid-cols-[1fr_260px]">
           <div>
             <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: C.textMuted, margin: '0 0 8px' }}>Cobertura en tiempo real — Mérida</p>
             <CommandMap drivers={drivers} />
@@ -238,7 +238,7 @@ export default function AdminC4() {
         </div>
 
         {/* ── Rides feed + Revenue ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: 16 }}>
+        <div className="grid gap-4 md:grid-cols-[1fr_280px]">
 
           {/* Live rides */}
           <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, overflow: 'hidden' }}>

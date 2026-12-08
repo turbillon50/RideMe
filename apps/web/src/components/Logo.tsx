@@ -8,7 +8,7 @@ export function LogoMark({ size = 32, className = '' }: { size?: number; classNa
           <stop offset="1" stopColor="#B4E61A" />
         </linearGradient>
       </defs>
-      <rect width="48" height="48" rx="13" fill="url(#rm-g)" />
+      <rect width="48" height="48" rx="13" fill="#C6F432" />
       <rect x="0.5" y="0.5" width="47" height="47" rx="12.5" fill="none" stroke="rgba(255,255,255,.45)" />
       <path d="M14.5 33.5C14.5 25 33.5 27.5 33.5 17" fill="none" stroke="#0B1100" strokeWidth="4.2" strokeLinecap="round" />
       <circle cx="14.5" cy="33.5" r="3.6" fill="#0B1100" />
