@@ -81,7 +81,8 @@ async function miNegocio(driverId) {
     proximos.push({ que: `Siguiente ${s.servicio.toLowerCase()}`, cuando: s.proxima_fecha,
       km: s.proximo_km, faltan_km: s.proximo_km && auto && auto.km_actual ? s.proximo_km - auto.km_actual : null });
   }
-  proximos.sort((a, b) => String(a.cuando || '9999').localeCompare(String(b.cuando || '9999')));
+  const t = (x) => (x.cuando ? new Date(x.cuando).getTime() : (x.faltan_km != null && x.faltan_km < 500 ? 0 : 8e15));
+  proximos.sort((a, b) => t(a) - t(b));
 
   return {
     semana: arma(semana, 1),
