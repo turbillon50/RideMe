@@ -33,6 +33,9 @@ export async function operadores(pais = 'MX'): Promise<Operador[]> {
       paquetes: desc.slice(0, 12).map(([m, t]) => ({ monto: aLocal(Number(m)), texto: String(t) })),
     };
   }).filter((o) => o.nombre);
+  // Primero las compañías que usa la mayoría (Telcel, AT&T, Movistar, Bait), luego el resto.
+  const peso = (n: string) => { const x = n.toLowerCase(); return x.includes('telcel') ? 0 : x.includes('at&t') || x.includes('att') ? 1 : x.includes('movistar') ? 2 : x.includes('bait') ? 3 : x.includes('unefon') ? 4 : 9; };
+  v.sort((a, b) => peso(a.nombre) - peso(b.nombre));
   cache.set(pais, { t: Date.now(), v });
   return v;
 }
