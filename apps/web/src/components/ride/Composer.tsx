@@ -10,10 +10,30 @@ export type CambiosIA = { origen: string; origenAqui: boolean; destino: string; 
 // Widgets (Luis 9-dic-2026): la IA no solo contesta, saca la pieza que toca. Para sumar un servicio, se suma un widget.
 type LugarW = { nombre: string; direccion: string; km?: number; calificacion?: number; resenas?: number; abierto?: boolean; nivel?: number; resena?: string };
 type Widget = { tipo: 'lugares'; lugares: LugarW[] } | { tipo: 'emergencia'; contacto?: { nombre?: string; tel?: string } };
-type Turno = { autor: 'yo' | 'ia'; texto: string; listo?: boolean; widget?: Widget };
+type Turno = { autor: 'yo' | 'ia'; texto: string; listo?: boolean; widget?: Widget; foto?: string };
+type Adjunto = { nombre: string; mime: string; data: string; vista?: string };
 type Estado = { pickup: string; destination: string; vehicleType: string; price: number; paymentMethod: string; lat?: number; lng?: number };
 
 const MAX_SEG = 30;
+
+// Fotos: se achican en el teléfono (lado mayor 1600 px, JPEG) para que suban rápido aunque vengan de 12 MB.
+async function prepararArchivo(f: File): Promise<Adjunto | null> {
+  if (f.type.startsWith('image/')) {
+    const url = URL.createObjectURL(f);
+    try {
+      const img = await new Promise<HTMLImageElement>((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = url; });
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+      const vista = c.toDataURL('image/jpeg', 0.82);
+      return { nombre: f.name || 'foto.jpg', mime: 'image/jpeg', data: vista.split(',')[1], vista };
+    } catch { return null; } finally { URL.revokeObjectURL(url); }
+  }
+  if (f.size > 2_500_000) return null;
+  const data = await new Promise<string>((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = mal; r.readAsDataURL(f); });
+  return { nombre: f.name || 'archivo', mime: f.type || 'application/octet-stream', data };
+}
 
 function aBase64(b: Blob): Promise<string> {
   return new Promise((ok, mal) => {
@@ -35,6 +55,18 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
   pidiendo: boolean;
 }) {
   const [texto, setTexto] = useState('');
+  const [adjunto, setAdjunto] = useState<Adjunto | null>(null);
+  const [menuMas, setMenuMas] = useState(false);
+  const inCamara = useRef<HTMLInputElement>(null);
+  const inFotos = useRef<HTMLInputElement>(null);
+  const inArchivo = useRef<HTMLInputElement>(null);
+  const elegir = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; e.target.value = ''; setMenuMas(false);
+    if (!f) return;
+    const a = await prepararArchivo(f);
+    if (!a) { setHilo((h) => [...h, { autor: 'ia', texto: 'Ese archivo es muy pesado. Mándame una foto o un PDF de menos de 2.5 MB.' }]); setVerHilo(true); return; }
+    setAdjunto(a); haptic('toque'); campo.current?.focus();
+  };
   const [hilo, setHilo] = useState<Turno[]>([]);
   const [verHilo, setVerHilo] = useState(false);
   const [pensando, setPensando] = useState(false);
@@ -52,14 +84,14 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
   useEffect(() => { listaRef.current?.scrollTo({ top: 1e6, behavior: 'smooth' }); }, [hilo, pensando]);
   useEffect(() => () => detenerTodo(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const mandar = async (cuerpo: { texto?: string; audio?: string; mime?: string }) => {
+  const mandar = async (cuerpo: { texto?: string; audio?: string; mime?: string; adjunto?: Adjunto }) => {
     setVerHilo(true); setPensando(true);
     const previo = hilo.slice(-10).map(({ autor, texto }) => ({ autor, texto }));
-    if (cuerpo.texto) setHilo((h) => [...h, { autor: 'yo', texto: cuerpo.texto! }]);
+    if (cuerpo.texto) setHilo((h) => [...h, { autor: 'yo', texto: cuerpo.texto!, foto: cuerpo.adjunto?.vista }]);
     try {
       const r = await fetch('/api/pedir-ia', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...cuerpo, historial: previo, estado, contexto: contexto() }),
+        body: JSON.stringify({ ...cuerpo, adjunto: cuerpo.adjunto ? { nombre: cuerpo.adjunto.nombre, mime: cuerpo.adjunto.mime, data: cuerpo.adjunto.data } : undefined, historial: previo, estado, contexto: contexto() }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'No te entendí');
@@ -76,9 +108,10 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
 
   const enviarTexto = () => {
     const t = texto.trim();
-    if (!t || pensando) return;
-    setTexto(''); haptic('toque');
-    mandar({ texto: t });
+    if ((!t && !adjunto) || pensando) return;
+    const a = adjunto;
+    setTexto(''); setAdjunto(null); haptic('toque');
+    mandar({ texto: t || (a?.mime.startsWith('image/') ? 'Mira esta foto' : `Te mando ${a?.nombre}`), adjunto: a || undefined });
   };
 
   function detenerTodo() {
@@ -155,6 +188,7 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
                 <div key={i} style={{ display: 'contents' }}>
                   <motion.p className={t.autor === 'yo' ? 'rm-bur rm-bur-yo' : 'rm-bur rm-bur-ia'}
                     initial={{ opacity: 0, y: 8, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 34 }}>
+                    {t.foto && <img className="rm-bur-foto" src={t.foto} alt="" />}
                     {t.texto}
                   </motion.p>
                   {t.widget && <WidgetIA w={t.widget} estado={estado} onLugar={(l) => mandar({ texto: `Llévame a ${l.nombre}${l.direccion ? ', ' + l.direccion : ''}` })} />}
@@ -172,16 +206,50 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
         )}
       </AnimatePresence>
 
+      {extra}
+      <AnimatePresence>
+        {adjunto && (
+          <motion.div className="rm-adj" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>
+            {adjunto.vista ? <img src={adjunto.vista} alt="" /> : <span className="rm-adj-doc">{(adjunto.nombre.split('.').pop() || 'doc').slice(0, 4).toUpperCase()}</span>}
+            <span className="rm-adj-n">{adjunto.nombre}</span>
+            <button type="button" onClick={() => { setAdjunto(null); haptic('toque'); }} aria-label="Quitar archivo">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="rm-comp-barra">
         {!grabando ? (
           <>
+            <div className="rm-mas-caja">
+              <motion.button type="button" className="rm-mas" data-abierto={menuMas ? '1' : '0'} onClick={() => { setMenuMas((v) => !v); haptic('toque'); }}
+                aria-label="Agregar foto o archivo" aria-expanded={menuMas} whileTap={{ scale: .88 }}>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+              </motion.button>
+              <AnimatePresence>
+                {menuMas && (
+                  <motion.div className="rm-mas-menu" role="menu" initial={{ opacity: 0, y: 10, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: .96 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 34 }}>
+                    <button type="button" role="menuitem" onClick={() => inCamara.current?.click()}>
+                      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.6" /></svg>Cámara</button>
+                    <button type="button" role="menuitem" onClick={() => inFotos.current?.click()}>
+                      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" /></svg>Fotos</button>
+                    <button type="button" role="menuitem" onClick={() => inArchivo.current?.click()}>
+                      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M7 3.5h7l4 4V20.5H7z" /><path d="M14 3.5V8h4" /></svg>Archivo</button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <input ref={inCamara} type="file" accept="image/*" capture="environment" hidden onChange={elegir} />
+              <input ref={inFotos} type="file" accept="image/*" hidden onChange={elegir} />
+              <input ref={inArchivo} type="file" accept="image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.txt" hidden onChange={elegir} />
+            </div>
             <div className="rm-comp-campo" onClick={() => campo.current?.focus()}>
               <input ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)}
                 onFocus={() => { if (hilo.length) setVerHilo(true); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviarTexto(); } }}
                 placeholder={compacto ? 'Cámbiale algo con tu voz o escribiendo…' : hilo.length ? 'Escríbele a la IA…' : 'Ej. Llévame al aeropuerto, ofrezco 180'} enterKeyHint="send" aria-label="Escribe a dónde vas" />
             </div>
-            {texto.trim() ? (
+            {texto.trim() || adjunto ? (
               <motion.button type="button" key="env" className="rm-comp-orb" onClick={enviarTexto} disabled={pensando} aria-label="Enviar"
                 initial={{ scale: .6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: .9 }}>
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
@@ -209,7 +277,6 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
           </>
         )}
       </div>
-      {extra}
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
     </div>
   );
@@ -260,7 +327,7 @@ function WidgetIA({ w, estado, onLugar }: { w: Widget; estado: Estado; onLugar: 
 }
 
 const CSS = `
-.rm-comp{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:40px 12px calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}
+.rm-comp{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:40px 12px calc(env(safe-area-inset-bottom) + 4px);pointer-events:none}
 .rm-comp[data-compacto="1"]{padding-top:12px}
 .rm-comp[data-compacto="1"] .rm-hilo-lista{max-height:18vh}
 .rm-comp>*{pointer-events:auto;max-width:560px;margin-left:auto;margin-right:auto}
@@ -270,7 +337,23 @@ const CSS = `
  background:var(--vidrio-alto);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);
  box-shadow:var(--vidrio-luz),var(--vidrio-canto);transition:box-shadow var(--t-rapido) var(--e-suave)}
 .rm-comp-barra:focus-within{box-shadow:var(--vidrio-luz),inset 0 0 0 1px rgba(214,255,58,.55),0 0 0 4px rgba(214,255,58,.10)}
-.rm-comp-campo{flex:1;display:flex;align-items:center;min-height:46px;padding:0 4px 0 12px;cursor:text}
+.rm-mas-caja{position:relative;flex-shrink:0}
+.rm-mas{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#FFFFFF;
+ background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform var(--t-rapido) var(--e-resorte),background var(--t-rapido)}
+.rm-mas[data-abierto="1"]{transform:rotate(45deg);background:rgba(214,255,58,.16);color:#D6FF3A}
+.rm-mas-menu{position:absolute;left:-2px;bottom:calc(100% + 12px);min-width:180px;display:grid;padding:6px;border-radius:20px;
+ background:rgba(16,18,14,.86);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);box-shadow:var(--vidrio-luz),0 18px 40px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.08);transform-origin:bottom left}
+.rm-mas-menu button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:transparent;color:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+.rm-mas-menu button:active{background:rgba(255,255,255,.08)}
+.rm-mas-menu svg{color:#D6FF3A}
+.rm-adj{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:6px 6px 6px 6px;border-radius:16px;max-width:320px;
+ background:rgba(16,18,14,.8);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);box-shadow:var(--vidrio-luz),inset 0 0 0 1px rgba(255,255,255,.08)}
+.rm-adj img,.rm-adj-doc{width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0}
+.rm-adj-doc{display:grid;place-items:center;background:rgba(214,255,58,.14);color:#D6FF3A;font-size:11px;font-weight:800}
+.rm-adj-n{flex:1;min-width:0;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-adj button{width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.rm-bur-foto{display:block;width:100%;max-width:220px;border-radius:14px;margin:0 0 8px}
+.rm-comp-campo{flex:1;display:flex;align-items:center;min-height:46px;padding:0 4px 0 4px;cursor:text}
 .rm-comp-campo input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#FFFFFF;font-size:16px;font-weight:550;letter-spacing:-.01em;-webkit-user-select:text;user-select:text}
 .rm-comp-campo input::placeholder{color:var(--tx3);font-weight:500}
 .rm-comp-orb{flex-shrink:0;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#0B1100;

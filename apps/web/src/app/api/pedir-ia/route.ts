@@ -46,6 +46,7 @@ Reglas:
 - Si pide algo que no es un viaje (ayuda, quejas), contesta breve y dile que en el menú está Ayuda con una persona del equipo.
 - Si busca un lugar sin saber cuál (ej. "una farmacia", "dónde cenar", "un cajero"), widget=lugares con consulta corta, y dile que abajo están las opciones más cercanas. No inventes nombres de lugares.
 - Si menciona peligro, emergencia, accidente, que se siente mal o que lo siguen: widget=emergencia y dile en una frase que tiene ayuda abajo. Si el contexto dice que hubo un golpe fuerte, pregúntale si está bien y usa widget=emergencia.
+- Si la persona manda una foto o un archivo (captura de una dirección, un boleto de avión, la foto de un lugar), léelo y úsalo; si no es útil para el viaje, dile en una frase qué ves.
 - Usa el contexto del teléfono (postura, si va caminando o en vehículo, hora) solo para ajustar el tono o la sugerencia; nunca lo recites.
 Contexto actual:
 ${ctx}`;
@@ -60,6 +61,8 @@ export async function POST(req: NextRequest) {
   const texto: string = String(b.texto || '').slice(0, 600);
   const audio: string | undefined = typeof b.audio === 'string' && b.audio.length < 2_800_000 ? b.audio : undefined;
   const mime: string = /^audio\/[a-z0-9.+-]+/i.test(b.mime || '') ? String(b.mime).split(';')[0] : 'audio/mp4';
+  const adj = b.adjunto && typeof b.adjunto.data === 'string' && b.adjunto.data.length < 5_000_000
+    && /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf|text\/plain)$/i.test(String(b.adjunto.mime || '')) ? { mime: String(b.adjunto.mime), data: String(b.adjunto.data) } : undefined;
   if (!texto && !audio) return NextResponse.json({ error: 'Escribe o habla' }, { status: 400 });
   const historial: Turno[] = Array.isArray(b.historial) ? b.historial.slice(-10) : [];
   const e = b.estado || {};
@@ -133,7 +136,7 @@ export async function POST(req: NextRequest) {
   });
 
   // 2) Entender el viaje: Grok primero (de pago, sin tope diario), Gemini de respaldo.
-  if (dicho && process.env.XAI_API_KEY) {
+  if (dicho && process.env.XAI_API_KEY && !adj) {
     try {
       const formato = `Responde SOLO un JSON con estas llaves: respuesta (string), origen (string, vacío si no cambió), origenAqui (boolean), destino (string, vacío si no cambió), vehiculo ("ninguno"|"standard"|"comfort"|"xl"), tarifa (número, 0 si no dijo), pago ("ninguno"|"cash"|"card"), listo (boolean), widget ("ninguno"|"lugares"|"emergencia"), consulta (string, vacío si widget no es lugares).`;
       const r = await fetch('https://api.x.ai/v1/chat/completions', {
@@ -160,6 +163,7 @@ export async function POST(req: NextRequest) {
     ...historial.map((t) => ({ role: t.autor === 'ia' ? 'model' : 'user', parts: [{ text: String(t.texto).slice(0, 500) }] })),
     { role: 'user', parts: audio && !dicho
       ? [{ inline_data: { mime_type: mime, data: audio } }, { text: 'Audio de la persona. Transcríbelo en "transcripcion" y atiéndelo.' }]
+      : adj ? [{ inline_data: { mime_type: adj.mime, data: adj.data } }, { text: `${dicho}\n(La persona adjuntó este archivo. Léelo: si trae una dirección, un lugar o un boleto, úsalo para armar el viaje.)` }]
       : [{ text: dicho }] },
   ];
 

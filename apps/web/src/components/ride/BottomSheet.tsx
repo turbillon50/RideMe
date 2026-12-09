@@ -275,7 +275,7 @@ const CSS = `
 .rm-p-hola{margin:0 0 4px;color:#D6FF3A;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 .rm-p-titulo{margin:0;color:#FFFFFF;font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.02;letter-spacing:-.03em}
 .rm-p-sub{margin:8px 0 0;color:#C4CEBC;font-size:14.5px;font-weight:500}
-.rm-p-manual{display:block;margin:12px auto 0;background:none;border:0;color:#FFFFFF;font-weight:700;font-size:14px;text-decoration:underline;text-decoration-color:rgba(198,244,50,.6);text-underline-offset:4px;cursor:pointer;padding:6px 10px}
+.rm-p-manual{display:block;margin:0 auto 10px;background:none;border:0;color:#FFFFFF;font-weight:700;font-size:14px;text-decoration:underline;text-decoration-color:rgba(198,244,50,.6);text-underline-offset:4px;cursor:pointer;padding:6px 10px}
 .rm-p-hoja{display:flex;flex-direction:column;gap:12px;margin-bottom:10px;padding:14px 14px 12px;border-radius:26px;overflow-y:auto;overscroll-behavior:contain;
  background:linear-gradient(180deg,#0E0E0E,#050505);border:1px solid rgba(198,244,50,.28);
  box-shadow:0 30px 60px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.08)}
