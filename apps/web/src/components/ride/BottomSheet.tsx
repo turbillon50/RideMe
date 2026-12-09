@@ -1,88 +1,90 @@
-import { AddressInput } from '@/components/maps/AddressInput';
 "use client";
-import { useEffect, useState } from "react";
-import { geocodificar, type LngLat } from "@/lib/mapbox";
-import { useRef } from "react";
-import { useAuth } from "@clerk/nextjs";
-import Link from "next/link";
+// Panel de pedir viaje con jerarquía clara (Luis 8-dic-2026):
+// 1) Sin destino: solo la pregunta y el composer (escribir o hablar). Nada más compite.
+// 2) Con destino: ruta → auto → tarifa y pago → un solo botón Pedir. El composer queda abajo, secundario.
+import { useEffect, useRef, useState } from "react";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { motion, AnimatePresence } from "framer-motion";
 import { haptic } from "@/lib/haptics";
 import { useRouter } from "next/navigation";
+import { geocodificar, type LngLat } from "@/lib/mapbox";
 import { LocationInputs } from "./LocationInputs";
 import { VehicleSelector } from "./VehicleSelector";
-import { PriceSelector } from "./PriceSelector";
-import { PaymentSelector } from "./PaymentSelector";
-import { DriversNearby } from "./DriversNearby";
 import { Composer, type CambiosIA } from "./Composer";
 import { buscarLugares, fijarLugar, nombreDeAqui } from "@/lib/lugares";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useTripStore } from "@/store/tripStore";
-import { useI18n } from "@/lib/i18n";
 
 type VehicleType = "standard" | "comfort" | "xl";
 type PaymentMethod = "cash" | "card";
+type Estado = "listo" | "mandando" | "hecho";
 
-export function BottomSheet({ nearbyDriversCount = 0, onPuntos, abierto = false, onAbierto }: { nearbyDriversCount?: number; onPuntos?: (p: { origen?: LngLat; destino?: LngLat }) => void; abierto?: boolean; onAbierto?: (v: boolean) => void }) {
+export function BottomSheet({ onPuntos, onFase }: {
+  nearbyDriversCount?: number;
+  onPuntos?: (p: { origen?: LngLat; destino?: LngLat }) => void;
+  onFase?: (f: "inicio" | "armar") => void;
+  abierto?: boolean; onAbierto?: (v: boolean) => void;
+}) {
   const router = useRouter();
   const { location } = useGeolocation({ watch: true });
-  const { t } = useI18n();
-  const center = location
-    ? { lat: location.latitude, lng: location.longitude }
-    : { lat: 20.9674, lng: -89.5926 };
+  const center = location ? { lat: location.latitude, lng: location.longitude } : { lat: 20.9674, lng: -89.5926 };
+  const { isSignedIn } = useAuth();
+  const { user } = useUser();
 
   const [pickup, setPickup] = useState("");
   const [destination, setDestination] = useState("");
   const [vehicleType, setVehicleType] = useState<VehicleType>("standard");
-  const [rideType, setRideType] = useState<"standard"|"airport"|"shared">("standard");
+  const [rideType, setRideType] = useState<"standard" | "airport" | "shared">("standard");
   const [invoiceRequested, setInvoiceRequested] = useState(false);
   const [price, setPrice] = useState(95);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
-  const [isSearching, setIsSearching] = useState(false);
+  const [estado, setEstado] = useState<Estado>("listo");
   const [error, setError] = useState("");
+  const [manual, setManual] = useState(false);
+  const [mas, setMas] = useState(false);
 
-  // Ubica en el mapa lo que escribe el pasajero (Mérida como referencia) y traza la ruta.
+  const fase: "inicio" | "armar" = destination || manual ? "armar" : "inicio";
+  useEffect(() => { onFase?.(fase); }, [fase, onFase]);
+
+  // Ubica en el mapa lo escrito y traza la ruta.
   const [puntos, setPuntos] = useState<{ origen?: LngLat; destino?: LngLat }>({});
-  const yaAbrio = useRef(false);
-  const fijados = useRef<Record<string, LngLat>>({}); // lugares elegidos de la lista: no se vuelven a buscar
+  const fijados = useRef<Record<string, LngLat>>({});
   const ubicar = (txt: string) => fijados.current[txt] ? Promise.resolve(fijados.current[txt]) : txt.trim().length >= 3 ? geocodificar(txt, center) : Promise.resolve(null);
   useEffect(() => {
     const t = setTimeout(async () => {
       const [o, d] = await Promise.all([ubicar(pickup), ubicar(destination)]);
       const p = { origen: o ?? (d ? center : undefined), destino: d ?? undefined };
       setPuntos(p); onPuntos?.(p);
-      if (p.destino && !yaAbrio.current) { yaAbrio.current = true; onAbierto?.(true); }
     }, 650);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickup, destination]);
 
-  // Si no tiene cuenta: guardamos el viaje que armó, crea su cuenta y regresa a confirmarlo (no pierde nada).
-  const { isSignedIn } = useAuth();
-  const BORRADOR = 'rideme-borrador';
-  // Lo que el pasajero dejó como preferido en su perfil llega ya marcado (sin esconder la elección).
+  // Preferencias del perfil y viaje guardado antes de crear cuenta.
+  const BORRADOR = "rideme-borrador";
   useEffect(() => {
     if (!isSignedIn) return;
     try { if (sessionStorage.getItem(BORRADOR)) return; } catch {}
-    fetch('/api/user/profile').then(r => r.json()).then(d => {
+    fetch("/api/user/profile").then(r => r.json()).then(d => {
       const u = d?.user; if (!u) return;
-      if (u.preferred_vehicle === 'standard' || u.preferred_vehicle === 'comfort' || u.preferred_vehicle === 'xl') setVehicleType(u.preferred_vehicle);
-      if (u.preferred_payment === 'cash' || u.preferred_payment === 'card') setPaymentMethod(u.preferred_payment);
+      if (["standard", "comfort", "xl"].includes(u.preferred_vehicle)) setVehicleType(u.preferred_vehicle);
+      if (u.preferred_payment === "cash" || u.preferred_payment === "card") setPaymentMethod(u.preferred_payment);
     }).catch(() => {});
   }, [isSignedIn]);
   useEffect(() => {
     try {
-      const b = JSON.parse(sessionStorage.getItem(BORRADOR) || 'null');
+      const b = JSON.parse(sessionStorage.getItem(BORRADOR) || "null");
       if (!b) return;
       sessionStorage.removeItem(BORRADOR);
       if (b.puntos?.origen) fijados.current[b.pickup] = b.puntos.origen;
       if (b.puntos?.destino) fijados.current[b.destination] = b.puntos.destino;
-      setPickup(b.pickup || ''); setDestination(b.destination || ''); if (b.price) setPrice(b.price);
+      setPickup(b.pickup || ""); setDestination(b.destination || ""); if (b.price) setPrice(b.price);
       if (b.vehicleType) setVehicleType(b.vehicleType); if (b.paymentMethod) setPaymentMethod(b.paymentMethod);
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Lo que la IA entendió se refleja en el viaje; el pasajero siempre confirma con su dedo.
+  // Lo que entiende la IA se refleja en el viaje; la persona confirma con su dedo.
   const fijarTexto = async (q: string): Promise<string | null> => {
     try {
       const [l] = await buscarLugares(q, center);
@@ -93,161 +95,209 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos, abierto = false,
       return f.nombre;
     } catch { return null; }
   };
+  const aqui = async () => { const a = await nombreDeAqui(center); const n = a?.nombre || "Mi ubicación"; fijados.current[n] = center; return n; };
   const aplicarIA = async (c: CambiosIA) => {
     if (!c) return;
     const tareas: Promise<void>[] = [];
-    if (c.origenAqui) tareas.push(nombreDeAqui(center).then((a) => { const n = a?.nombre || 'Mi ubicación'; fijados.current[n] = center; setPickup(n); }));
+    if (c.origenAqui) tareas.push(aqui().then(setPickup));
     else if (c.origen) tareas.push(fijarTexto(c.origen).then((n) => setPickup(n || c.origen)));
     if (c.destino) tareas.push(fijarTexto(c.destino).then((n) => setDestination(n || c.destino)));
     if (c.vehiculo) setVehicleType(c.vehiculo);
     if (c.tarifa) setPrice(c.tarifa);
     if (c.pago) setPaymentMethod(c.pago);
     await Promise.all(tareas);
+    if (!c.origenAqui && !c.origen && !pickup && c.destino) setPickup(await aqui());
   };
 
-  const handleSwap = () => { const tmp = pickup; setPickup(destination); setDestination(tmp); };
+  const abrirManual = async () => {
+    haptic("toque"); setManual(true);
+    if (!pickup) setPickup(await aqui());
+  };
+  const empezarDeNuevo = () => {
+    haptic("toque"); setManual(false); setDestination(""); setPickup(""); setError(""); setMas(false);
+    setPuntos({}); onPuntos?.({});
+  };
 
-  const handleSearch = async () => {
-    if (!pickup || !destination) return;
+  const listoParaPedir = !!pickup && !!destination;
+  const pedir = async () => {
+    if (!listoParaPedir || estado !== "listo") return;
     if (!isSignedIn) {
       try { sessionStorage.setItem(BORRADOR, JSON.stringify({ pickup, destination, puntos, price, vehicleType, paymentMethod })); } catch {}
-      router.push('/sign-up?redirect_url=' + encodeURIComponent('/bienvenida'));
+      router.push("/sign-up?redirect_url=" + encodeURIComponent("/bienvenida"));
       return;
     }
-    setIsSearching(true);
-    setError("");
+    setEstado("mandando"); setError(""); haptic("toque");
     try {
       const res = await fetch("/api/rides", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           originAddress: pickup,
-          originLatitude: puntos.origen?.lat ?? center.lat,
-          originLongitude: puntos.origen?.lng ?? center.lng,
+          originLatitude: puntos.origen?.lat ?? center.lat, originLongitude: puntos.origen?.lng ?? center.lng,
           destinationAddress: destination,
-          destinationLatitude: puntos.destino?.lat ?? center.lat + 0.012,
-          destinationLongitude: puntos.destino?.lng ?? center.lng + 0.008,
-          proposedPrice: price,
-          paymentMethod,
-          vehicleType,
-        rideType,
-        invoiceRequested,
-          isScheduled: false,
+          destinationLatitude: puntos.destino?.lat ?? center.lat + 0.012, destinationLongitude: puntos.destino?.lng ?? center.lng + 0.008,
+          proposedPrice: price, paymentMethod, vehicleType, rideType, invoiceRequested, isScheduled: false,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error al crear viaje");
+      if (!res.ok) throw new Error(data.error || "No se pudo mandar tu viaje");
       const ride = data.data?.ride;
-      if (ride) {
-        useTripStore.getState().setActiveRide(ride);
-        router.push("/app/offers");
-      }
+      setEstado("hecho"); haptic("exito");
+      setTimeout(() => {
+        if (ride) { useTripStore.getState().setActiveRide(ride); router.push("/app/offers"); }
+      }, 950);
     } catch (err: any) {
-      setError(err.message || "Error al buscar chofer");
-    } finally {
-      setIsSearching(false);
+      setEstado("listo"); haptic("error");
+      setError(err.message || "No se pudo mandar tu viaje. Intenta otra vez.");
     }
   };
 
-  return (
-    <motion.div
-      className="rm-hoja flex-1 px-5"
-      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 132px)' }}
-      initial={{ y: 100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 100, damping: 20 }}
-    >
-      {/* Asa: se toca o se arrastra para abrir/cerrar las opciones y darle aire al mapa */}
-      <motion.button type="button" className="rm-asa" aria-label={abierto ? 'Ver más mapa' : 'Ver opciones del viaje'} aria-expanded={abierto}
-        drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={0.25} dragSnapToOrigin
-        onDragEnd={(_, i) => { if (i.offset.y < -30 && !abierto) { onAbierto?.(true); haptic('toque') } else if (i.offset.y > 30 && abierto) { onAbierto?.(false); haptic('toque') } }}
-        onClick={() => { onAbierto?.(!abierto); haptic('toque') }}>
-        <span className="rm-asa-barra" />
-      </motion.button>
-      <div className="flex flex-col gap-3">
-        <LocationInputs pickup={pickup} destination={destination}
-          onPickupChange={setPickup} onDestinationChange={setDestination} onSwap={handleSwap}
-          cerca={center} onElegir={(_, s) => { fijados.current[s.nombre] = { lat: s.lat, lng: s.lng }; }} />
-        <VehicleSelector selected={vehicleType} onSelect={setVehicleType} />
-        <AnimatePresence initial={false}>
-        {!abierto && (
-          <motion.button key="resumen" type="button" className="rm-ajustar" onClick={() => { onAbierto?.(true); haptic('toque') }}
-            initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: .22 }}>
-            <span>Tu tarifa <b>${price}</b> · {paymentMethod === 'cash' ? 'Efectivo' : 'Tarjeta'}{rideType !== 'standard' ? (rideType === 'airport' ? ' · Aeropuerto' : ' · Compartido') : ''}</span>
-            <span className="rm-ajustar-ir">Ajustar
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 15l6-6 6 6" /></svg>
-            </span>
-          </motion.button>
-        )}
-        {abierto && (
-        <motion.div key="opciones" className="flex flex-col gap-5" style={{ overflow: 'hidden' }}
-          initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
-        {/* Tipo de viaje */}
-        <div>
-          <p style={{ fontSize:11.5, color:'var(--text-secondary)', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Tipo de viaje</p>
-          <div style={{ display:'flex', gap:8 }}>
-            {([['standard','Estándar'],['airport','Aeropuerto'],['shared','Compartido']] as const).map(([t,lbl]) => (
-              <button key={t} type="button" onClick={() => { setRideType(t); }} className="rm-seg" data-on={rideType===t ? '1' : '0'}
-                aria-pressed={rideType===t} style={{ minHeight:40, fontSize:13 }}>
-                {lbl}
-              </button>
-            ))}
-          </div>
-          {rideType === 'airport' && <p style={{ fontSize:12, color:'var(--accent-text)', fontWeight:600, marginTop:8 }}>Aeropuerto: mínimo $800 MXN · solo por reservación</p>}
-        </div>
-
-        <PriceSelector price={price} onPriceChange={setPrice} />
-        <PaymentSelector selected={paymentMethod} onSelect={setPaymentMethod} />
-        {/* Solicitar factura */}
-        <label style={{ display:'flex', alignItems:'center', gap:8, cursor:'pointer' }}>
-          <input type="checkbox" checked={invoiceRequested} onChange={e => setInvoiceRequested(e.target.checked)} />
-          <span style={{ fontSize:13, color:'var(--text-secondary)', fontWeight:600 }}>Necesito factura (CFDI)</span>
-        </label>
+  const nombre = user?.firstName || "";
+  const arriba = (
+    <AnimatePresence mode="wait" initial={false}>
+      {fase === "inicio" ? (
+        <motion.div key="inicio" className="rm-p-hero"
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
+          transition={{ duration: .32, ease: [.16, 1, .3, 1] }}>
+          <p className="rm-p-hola">{nombre ? `Hola, ${nombre}` : "Hola"}</p>
+          <h1 className="rm-p-titulo">¿A dónde vamos?</h1>
+          <p className="rm-p-sub">Escríbelo o dilo con tu voz. Tú pones la tarifa.</p>
         </motion.div>
-        )}
-        </AnimatePresence>
+      ) : (
+        <motion.div key="armar" className="rm-p-hoja"
+          initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }}
+          transition={{ type: "spring", stiffness: 320, damping: 32 }}>
+          <div className="rm-p-cab">
+            <span className="rm-p-paso">Tu viaje</span>
+            <button type="button" className="rm-p-limpiar" onClick={empezarDeNuevo}>Empezar de nuevo</button>
+          </div>
 
-        {error && <p style={{ color: '#ef4444', fontSize: 13, textAlign: 'center' }}>{error}</p>}
-        <motion.button onClick={handleSearch} data-haptic="exito"
-          disabled={isSearching || !pickup || !destination}
-          className="rm-cta"
-          whileTap={{ scale: 0.98 }}
-        >
-          {isSearching ? (
-            <span className="flex items-center justify-center gap-2">
-              <motion.span className="h-5 w-5 rounded-full border-2 border-black/20 border-t-black"
-                animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} />
-              {t('searching')}
-            </span>
-          ) : (!pickup || !destination) ? 'Pon de dónde y a dónde' : t('search_driver')}
-        </motion.button>
-        {nearbyDriversCount > 0 && <DriversNearby count={nearbyDriversCount} />}
-        <p style={{ fontSize: 12, color: 'var(--text-secondary)', textAlign: 'center', margin: 0, lineHeight: 1.5 }}>
-          {!isSignedIn && <>Te pedimos crear tu cuenta al confirmar. </>}Al pedir aceptas los <a href="/terminos" target="_blank" style={{ color: 'var(--accent-text)', fontWeight: 700 }}>Términos</a> y el <a href="/privacidad" target="_blank" style={{ color: 'var(--accent-text)', fontWeight: 700 }}>Aviso de privacidad</a>.
-        </p>
-        <Link href="/driver/onboarding" className="mx-auto text-[14px] font-bold" style={{ color: 'var(--accent-text)' }}>¿Tienes auto? Maneja con nosotros</Link>
-      </div>
-      <Composer estado={{ pickup, destination, vehicleType, price, paymentMethod }} onCambios={aplicarIA}
-        onPedir={handleSearch} puedePedir={!!pickup && !!destination} pidiendo={isSearching} />
-    </motion.div>
+          <LocationInputs pickup={pickup} destination={destination}
+            onPickupChange={setPickup} onDestinationChange={setDestination}
+            onSwap={() => { const t = pickup; setPickup(destination); setDestination(t); }}
+            cerca={center} onElegir={(_, s) => { fijados.current[s.nombre] = { lat: s.lat, lng: s.lng }; }} />
+
+          <VehicleSelector selected={vehicleType} onSelect={setVehicleType} />
+
+          <div className="rm-p-fila">
+            <div className="rm-p-tarifa" aria-label="Tu tarifa">
+              <button type="button" className="rm-p-paso-btn" onClick={() => { setPrice((p) => Math.max(20, p - 5)); haptic("toque"); }} aria-label="Bajar $5">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 12h12" /></svg>
+              </button>
+              <div className="rm-p-monto">
+                <small>Tu tarifa</small>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.b key={price} initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: .16 }}>${price}</motion.b>
+                </AnimatePresence>
+              </div>
+              <button type="button" className="rm-p-paso-btn rm-p-paso-btn--on" onClick={() => { setPrice((p) => Math.min(5000, p + 5)); haptic("toque"); }} aria-label="Subir $5">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 6v12M6 12h12" /></svg>
+              </button>
+            </div>
+            <div className="rm-p-pago" role="radiogroup" aria-label="Forma de pago">
+              {(["cash", "card"] as const).map((m) => (
+                <button key={m} type="button" role="radio" aria-checked={paymentMethod === m} data-on={paymentMethod === m ? "1" : "0"}
+                  onClick={() => { setPaymentMethod(m); haptic("toque"); }}>{m === "cash" ? "Efectivo" : "Tarjeta"}</button>
+              ))}
+            </div>
+          </div>
+
+          <button type="button" className="rm-p-mas" onClick={() => { setMas((v) => !v); haptic("toque"); }} aria-expanded={mas}>
+            {mas ? "Menos opciones" : "Aeropuerto, compartido o factura"}
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style={{ transform: mas ? "rotate(180deg)" : undefined, transition: "transform .2s" }}><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+          <AnimatePresence initial={false}>
+            {mas && (
+              <motion.div key="mas" style={{ overflow: "hidden" }} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+                <div className="rm-p-tipos" role="radiogroup" aria-label="Tipo de viaje">
+                  {([["standard", "Normal"], ["airport", "Aeropuerto"], ["shared", "Compartido"]] as const).map(([t, l]) => (
+                    <button key={t} type="button" className="rm-seg" data-on={rideType === t ? "1" : "0"} role="radio" aria-checked={rideType === t}
+                      onClick={() => { setRideType(t); haptic("toque"); }} style={{ minHeight: 40, fontSize: 13 }}>{l}</button>
+                  ))}
+                </div>
+                {rideType === "airport" && <p className="rm-p-nota">Aeropuerto: mínimo $800 MXN, solo por reservación.</p>}
+                <label className="rm-p-factura">
+                  <input type="checkbox" checked={invoiceRequested} onChange={(e) => setInvoiceRequested(e.target.checked)} />
+                  <span>Necesito factura (CFDI)</span>
+                </label>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {error && <p className="rm-p-error" role="alert">{error}</p>}
+
+          <button type="button" className="rm-p-pedir" data-estado={estado} onClick={pedir} disabled={!listoParaPedir || estado !== "listo"}>
+            {estado === "mandando" ? <><span className="rm-p-giro" aria-hidden /> Mandando a choferes…</>
+              : estado === "hecho" ? <><svg className="rm-p-check" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> Listo</>
+              : !destination ? "Elige a dónde vas"
+              : <>Pedir <span className="rm-p-pedir-sep">·</span> ${price}</>}
+          </button>
+          <p className="rm-p-legal">{!isSignedIn && "Creas tu cuenta al pedir. "}Al pedir aceptas los <a href="/terminos" target="_blank">Términos</a> y el <a href="/privacidad" target="_blank">Aviso de privacidad</a>.</p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
+  return (
+    <>
+      <Composer arriba={arriba} compacto={fase === "armar"}
+        estado={{ pickup, destination, vehicleType, price, paymentMethod }} onCambios={aplicarIA}
+        onPedir={pedir} puedePedir={listoParaPedir} pidiendo={estado !== "listo"}
+        extra={fase === "inicio" ? <button type="button" className="rm-p-manual" onClick={abrirManual}>o escribe la dirección</button> : null} />
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+    </>
   );
 }
 
-// Hoja inferior con volumen y asa
-if (typeof document !== 'undefined' && !document.getElementById('rm-hoja-css')) {
-  const st = document.createElement('style'); st.id = 'rm-hoja-css';
-  st.textContent = `
-.rm-hoja{position:relative;margin-top:-22px;z-index:5;border-radius:28px 28px 0 0;background:var(--surface);
- box-shadow:0 -18px 40px -18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);border-top:1px solid var(--border-hover)}
-.rm-asa{display:flex;justify-content:center;align-items:center;width:100%;height:34px;margin-bottom:6px;border:0;background:transparent;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
-.rm-asa:active{cursor:grabbing}
-.rm-asa-barra{width:46px;height:5px;border-radius:99px;background:var(--text-muted);transition:width .15s,background .15s}
-.rm-asa:hover .rm-asa-barra,.rm-asa:active .rm-asa-barra{width:62px;background:#C6F432}
-.rm-ajustar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:2px 4px;border:0;background:transparent;cursor:pointer;
- color:var(--text-secondary);font-size:13.5px;font-weight:600;overflow:hidden}
-.rm-ajustar b{color:var(--text-primary);font-weight:800}
-.rm-ajustar-ir{display:flex;align-items:center;gap:4px;color:var(--accent-text);font-weight:800;flex-shrink:0;padding:6px 10px;border-radius:999px;background:rgba(198,244,50,.1);border:1px solid rgba(198,244,50,.3)}
+const CSS = `
+.rm-p-hero{padding:0 6px 14px}
+.rm-p-hola{margin:0 0 4px;color:#D6FF3A;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.rm-p-titulo{margin:0;color:#FFFFFF;font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.02;letter-spacing:-.03em}
+.rm-p-sub{margin:8px 0 0;color:#C4CEBC;font-size:14.5px;font-weight:500}
+.rm-p-manual{display:block;margin:12px auto 0;background:none;border:0;color:#FFFFFF;font-weight:700;font-size:14px;text-decoration:underline;text-decoration-color:rgba(198,244,50,.6);text-underline-offset:4px;cursor:pointer;padding:6px 10px}
+.rm-p-hoja{display:flex;flex-direction:column;gap:12px;margin-bottom:10px;padding:14px 14px 12px;border-radius:26px;overflow-y:auto;overscroll-behavior:contain;
+ background:linear-gradient(180deg,#0E0E0E,#050505);border:1px solid rgba(198,244,50,.28);
+ box-shadow:0 30px 60px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.08)}
+.rm-comp:has(.rm-hilo) .rm-p-hoja{max-height:calc(100dvh - 420px - env(safe-area-inset-top))}
+.rm-p-hoja{max-height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.rm-p-cab{display:flex;align-items:center;justify-content:space-between}
+.rm-p-paso{color:#FFFFFF;font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:-.01em}
+.rm-p-limpiar{background:none;border:0;color:#C4CEBC;font-size:13px;font-weight:700;cursor:pointer;padding:6px 2px}
+.rm-p-fila{display:flex;gap:10px;align-items:stretch}
+.rm-p-tarifa{flex:1.15;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px;border-radius:18px;
+ background:#000;border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 3px 8px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06)}
+.rm-p-monto{display:flex;flex-direction:column;align-items:center;line-height:1}
+.rm-p-monto small{color:#C4CEBC;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.rm-p-monto b{color:#FFFFFF;font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:-.03em;display:inline-block}
+.rm-p-paso-btn{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#E4FF4A;
+ background:radial-gradient(circle at 35% 24%,#5a5a5a 0%,#1c1c1c 40%,#000 85%);
+ box-shadow:0 0 0 1px rgba(255,255,255,.1),0 6px 12px -6px rgba(0,0,0,.9),inset 0 -3px 6px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,255,255,.3)}
+.rm-p-paso-btn--on{color:#000;background:radial-gradient(circle at 34% 26%,#FFFFF0 0%,#F4FF8A 16%,#D6F53A 52%,#9DB80C 100%);
+ box-shadow:0 0 0 1px rgba(0,0,0,.5),0 6px 14px -6px rgba(198,244,50,.7),inset 0 -3px 6px rgba(60,90,0,.45),inset 0 2px 2px rgba(255,255,255,.6)}
+.rm-p-pago{flex:1;display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:18px;background:#000;border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 3px 8px rgba(0,0,0,.9)}
+.rm-p-pago button{flex:1;border:0;border-radius:14px;cursor:pointer;font-weight:800;font-size:13.5px;color:#C4CEBC;background:transparent;min-height:34px}
+.rm-p-pago button[data-on="1"]{color:#000;background:linear-gradient(180deg,#F6FF8A 0%,#D6F53A 48%,#B5D514 100%);
+ box-shadow:0 4px 10px -4px rgba(198,244,50,.7),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(60,90,0,.35)}
+.rm-p-mas{display:flex;align-items:center;justify-content:center;gap:6px;background:none;border:0;color:#C4CEBC;font-size:13px;font-weight:700;cursor:pointer;padding:2px}
+.rm-p-tipos{display:flex;gap:8px;margin-top:4px}
+.rm-p-nota{margin:8px 0 0;color:#D6FF3A;font-size:12.5px;font-weight:600}
+.rm-p-factura{display:flex;align-items:center;gap:8px;margin-top:10px;color:#FFFFFF;font-size:13.5px;font-weight:600;cursor:pointer}
+.rm-p-factura input{width:18px;height:18px;accent-color:#C6F432}
+.rm-p-error{margin:0;color:#FF6B5E;font-size:13.5px;font-weight:600;text-align:center}
+.rm-p-pedir{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:20px;cursor:pointer;
+ font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:-.01em;color:#000;
+ background:linear-gradient(180deg,#FBFF8A 0%,#E2F83C 42%,#BDDB16 100%);
+ box-shadow:0 0 0 1px rgba(0,0,0,.6),0 16px 30px -12px rgba(198,244,50,.75),inset 0 -5px 0 rgba(60,90,0,.38),inset 0 2px 0 rgba(255,255,255,.75)}
+.rm-p-pedir::before{content:'';position:absolute;left:6%;right:40%;top:5px;height:40%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}
+.rm-p-pedir:active:not(:disabled){transform:translateY(2px) scale(.99);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 6px 14px -8px rgba(198,244,50,.6),inset 0 4px 8px rgba(60,90,0,.5)}
+.rm-p-pedir:disabled{cursor:default}
+.rm-p-pedir[data-estado="listo"]:disabled{color:#FFFFFF;background:#111;box-shadow:inset 0 3px 8px rgba(0,0,0,.9),0 0 0 1px rgba(198,244,50,.35)}
+.rm-p-pedir[data-estado="listo"]:disabled::before{display:none}
+.rm-p-pedir[data-estado="hecho"]{background:linear-gradient(180deg,#B6FF9A,#5BE36B 55%,#2FB84A)}
+.rm-p-pedir-sep{opacity:.5}
+.rm-p-giro{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(0,0,0,.25);border-top-color:#000;animation:rmPGiro .7s linear infinite}
+@keyframes rmPGiro{to{transform:rotate(360deg)}}
+.rm-p-check path{stroke-dasharray:24;stroke-dashoffset:24;animation:rmPCheck .45s .05s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes rmPCheck{to{stroke-dashoffset:0}}
+.rm-p-legal{margin:0;color:#C4CEBC;font-size:11.5px;text-align:center;line-height:1.45}
+.rm-p-legal a{color:#D6FF3A;font-weight:700}
 `;
-  document.head.appendChild(st);
-}

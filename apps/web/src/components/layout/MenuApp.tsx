@@ -21,7 +21,7 @@ export function BotonUsuario() {
   }, [isSignedIn]);
   if (!isLoaded) return <div style={{ width: 46, height: 46 }} />;
   if (!isSignedIn) return (
-    <Link href="/sign-in?redirect_url=/app" data-haptic="toque" className="surface-glass backdrop-blur-xl" style={{ display: 'inline-flex', alignItems: 'center', height: 40, padding: '0 14px', borderRadius: 14, border: '1px solid var(--border)', color: C.text, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>Entrar</Link>
+    <Link href="/sign-in?redirect_url=/app" data-haptic="toque" className="rm-entrar">Entrar</Link>
   );
   const ini = (user?.firstName?.[0] || user?.primaryEmailAddress?.emailAddress?.[0] || '?').toUpperCase();
   const clerkFoto = user?.hasImage ? user.imageUrl : null;
@@ -51,8 +51,8 @@ export function MenuApp() {
   return (
     <>
       <button aria-label="Abrir menú" onClick={() => setAbierto(true)} className="rm-orb"
-        style={{ width: 46, height: 46 }}>
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+        style={{ width: 44, height: 44 }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M5 8h14M5 12h14M5 16h9" /></svg>
       </button>
       {abierto && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 300 }}>

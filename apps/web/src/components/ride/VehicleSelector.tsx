@@ -1,48 +1,50 @@
 "use client"
-
+// Autos de estudio (negro glossy con luz lima). El elegido se enciende: aro lima, brillo y el auto se adelanta.
 import { motion } from "framer-motion"
 import { haptic } from "@/lib/haptics"
 
 type VehicleType = "standard" | "comfort" | "xl"
 
-interface VehicleSelectorProps {
-  selected: VehicleType
-  onSelect: (type: VehicleType) => void
-}
-
-// Autos de perfil dibujados a mano (línea delgada): el pasajero ve de un vistazo qué tamaño pide.
-const AUTO: Record<VehicleType, JSX.Element> = {
-  standard: <><path d="M6 27h-2.5a1.5 1.5 0 0 1-1.5-1.5V22c0-1.4.9-2.6 2.2-3l6.3-1.9 5.4-5.3a4 4 0 0 1 2.8-1.2h12.8a4 4 0 0 1 3.2 1.6l4.3 5.6 4.2.9A3 3 0 0 1 46 21.6v3.9a1.5 1.5 0 0 1-1.5 1.5H42" /><path d="M17 27h14" /><circle cx="11.5" cy="27" r="4" /><circle cx="36.5" cy="27" r="4" /><path d="M14 17.5h24M24.5 11.6v5.9" /></>,
-  comfort: <><path d="M6 27H3.5A1.5 1.5 0 0 1 2 25.5v-4c0-1.5 1-2.8 2.4-3.1l6.8-1.7 6-5.4a4 4 0 0 1 2.7-1h11.6a4 4 0 0 1 3 1.4l5 5.5 4.6 1.1a3 3 0 0 1 2.3 2.9v4.3a1.5 1.5 0 0 1-1.5 1.5H42" /><path d="M17 27h14" /><circle cx="11.5" cy="27" r="4" /><circle cx="36.5" cy="27" r="4" /><path d="M13 16.6h27M25 10.4v6.2" /><path d="M43 20.5h3" /></>,
-  xl: <><path d="M6 28H3.5A1.5 1.5 0 0 1 2 26.5V15a4 4 0 0 1 4-4h25.5a4 4 0 0 1 3 1.4l6 6.6 3.8 1A3 3 0 0 1 46.5 23v3.5a1.5 1.5 0 0 1-1.5 1.5H42" /><path d="M17 28h14" /><circle cx="11.5" cy="28" r="4" /><circle cx="36.5" cy="28" r="4" /><path d="M2 18.5h37.5M14 11v7.5M26 11v7.5" /></>,
-}
-
-const vehicles: { type: VehicleType; label: string; detalle: string }[] = [
-  { type: "standard", label: "Estándar", detalle: "Hasta 4" },
-  { type: "comfort", label: "Confort", detalle: "Más espacio" },
-  { type: "xl", label: "XL", detalle: "Hasta 6" },
+const vehicles: { type: VehicleType; label: string; detalle: string; foto: string }[] = [
+  { type: "standard", label: "Estándar", detalle: "Hasta 4", foto: "/autos/estandar.webp" },
+  { type: "comfort", label: "Confort", detalle: "Más espacio", foto: "/autos/confort.webp" },
+  { type: "xl", label: "XL", detalle: "Hasta 6", foto: "/autos/xl.webp" },
 ]
 
-export function VehicleSelector({ selected, onSelect }: VehicleSelectorProps) {
+export function VehicleSelector({ selected, onSelect }: { selected: VehicleType; onSelect: (t: VehicleType) => void }) {
   return (
-    <div role="radiogroup" aria-label="Tipo de auto" style={{ display: 'flex', gap: 8 }}>
-      {vehicles.map((v) => {
+    <div role="radiogroup" aria-label="Tipo de auto" className="rm-autos">
+      {vehicles.map((v, i) => {
         const on = selected === v.type
         return (
-          <motion.button key={v.type} type="button" role="radio" aria-checked={on}
-            onClick={() => { if (!on) haptic('toque'); onSelect(v.type) }}
-            className="rm-seg" data-on={on ? '1' : '0'}
-            style={{ flexDirection: 'column', gap: 2, minHeight: 92, padding: '10px 6px' }}
+          <motion.button key={v.type} type="button" role="radio" aria-checked={on} data-on={on ? "1" : "0"}
+            className="rm-auto" onClick={() => { if (!on) haptic("toque"); onSelect(v.type) }}
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06, duration: .32, ease: [.16, 1, .3, 1] }}
             whileTap={{ scale: 0.96 }}>
-            <motion.svg viewBox="0 0 48 34" width="58" height="40" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"
-              animate={on ? { x: [0, 3, 0] } : { x: 0 }} transition={{ duration: .45, ease: 'easeOut' }} aria-hidden>
-              {AUTO[v.type]}
-            </motion.svg>
-            <span style={{ fontSize: 14.5, fontWeight: 800, lineHeight: 1.1 }}>{v.label}</span>
-            <span style={{ fontSize: 11.5, fontWeight: 600, opacity: .75 }}>{v.detalle}</span>
+            <motion.span className="rm-auto-foto" animate={on ? { x: [0, -4, 0], scale: 1.06 } : { x: 0, scale: 1 }} transition={{ duration: .45, ease: [.16, 1, .3, 1] }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={v.foto} alt="" draggable={false} />
+            </motion.span>
+            <span className="rm-auto-nombre">{v.label}</span>
+            <span className="rm-auto-det">{v.detalle}</span>
           </motion.button>
         )
       })}
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
     </div>
   )
 }
+
+const CSS = `
+.rm-autos{display:flex;gap:8px}
+.rm-auto{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px 10px;border-radius:18px;cursor:pointer;
+ background:#000;border:1px solid rgba(255,255,255,.1);color:#FFFFFF;
+ box-shadow:inset 0 4px 10px rgba(0,0,0,.95),inset 0 -1px 0 rgba(255,255,255,.06);transition:border-color .18s,box-shadow .18s;-webkit-tap-highlight-color:transparent}
+.rm-auto[data-on="1"]{border-color:#C6F432;
+ box-shadow:0 0 0 1px #C6F432,0 0 26px -6px rgba(198,244,50,.6),inset 0 4px 10px rgba(0,0,0,.9),inset 0 -14px 24px -12px rgba(198,244,50,.28)}
+.rm-auto-foto{display:block;width:100%;height:50px}
+.rm-auto-foto img{width:100%;height:100%;object-fit:contain;mix-blend-mode:lighten;pointer-events:none;user-select:none}
+.rm-auto-nombre{font-family:var(--font-display);font-weight:800;font-size:14.5px;line-height:1.15;margin-top:4px}
+.rm-auto[data-on="1"] .rm-auto-nombre{color:#D6FF3A}
+.rm-auto-det{font-size:11.5px;font-weight:600;color:#C4CEBC}
+`

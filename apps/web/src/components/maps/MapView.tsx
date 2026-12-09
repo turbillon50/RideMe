@@ -20,6 +20,9 @@ interface MapViewProps {
   onRuta?: (r: { km: number; min: number } | null) => void;
   /** El origen es el propio auto (vista del conductor): no se pinta el pin A encima del coche. */
   desdeAuto?: boolean;
+  /** Dónde va el botón de GPS y cuánto tapa la hoja de abajo (para encuadrar la ruta). */
+  gpsArriba?: boolean;
+  tapaAbajo?: number;
 }
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
@@ -43,7 +46,7 @@ function esDemo() { try { return document.cookie.split('; ').some((c) => c === '
 
 export function MapView({
   center = { lat: 20.9674, lng: -89.5926 }, zoom = 14, drivers = [], userLocation, driverLocation,
-  origin, destination, className = 'w-full h-full', showGpsButton = true, onRuta, desdeAuto = false,
+  origin, destination, className = 'w-full h-full', showGpsButton = true, onRuta, desdeAuto = false, gpsArriba = false, tapaAbajo = 110,
 }: MapViewProps) {
   const { location, requestPermission, isLoading } = useGeolocation({ watch: true });
   const caja = useRef<HTMLDivElement>(null);
@@ -142,7 +145,7 @@ export function MapView({
       const linea = r?.linea ?? [[origin.lng, origin.lat], [destination.lng, destination.lat]];
       src?.setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: linea } });
       const b = linea.reduce((acc: number[], [x, y]) => [Math.min(acc[0], x), Math.min(acc[1], y), Math.max(acc[2], x), Math.max(acc[3], y)], [180, 90, -180, -90]);
-      m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: { top: 140, bottom: 110, left: 56, right: 56 }, duration: 800, maxZoom: 15.5 });
+      m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: { top: 140, bottom: tapaAbajo, left: 56, right: 56 }, duration: 800, maxZoom: 15.5 });
       onRuta?.(r ? { km: r.km, min: r.min } : null);
     });
     return () => { vivo = false; };
@@ -191,7 +194,7 @@ export function MapView({
 
       {showGpsButton && (
         <button onClick={requestPermission} aria-label="Centrar en mi ubicación" className="rm-orb"
-          style={{ position: 'absolute', bottom: 80, right: 14, width: 46, height: 46, zIndex: 2 }}>
+          style={gpsArriba ? { position: 'absolute', top: 'calc(env(safe-area-inset-top) + 78px)', right: 16, width: 44, height: 44, zIndex: 2 } : { position: 'absolute', bottom: 80, right: 14, width: 46, height: 46, zIndex: 2 }}>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke={gps ? '#E4FF4A' : '#F2F5EE'} strokeWidth="2.2"
             style={isLoading ? { animation: 'spin 1s linear infinite' } : undefined}>
             <circle cx="12" cy="12" r="3.2" /><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" />

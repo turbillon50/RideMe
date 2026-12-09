@@ -31,7 +31,9 @@ function sistema(ctx: string) {
 Tu trabajo: entender a dónde quiere ir la persona y armar su viaje. Hablas como persona, cálido, muy breve, español de México, sin emojis.
 Reglas:
 - Si dice "aquí", "donde estoy", "mi ubicación": origenAqui=true.
-- Si solo dice a dónde va y no hay lugar de recogida definido: origenAqui=true.
+- Si no dice de dónde sale y no hay lugar de recogida definido: origenAqui=true SIEMPRE, y NO le preguntes de dónde sale.
+- Escribe origen y destino con el nombre completo para buscarlo en el mapa de Mérida (ej. "aeropuerto" => "Aeropuerto Internacional de Mérida").
+- Si ya hay destino, listo=true salvo que la persona diga que espera.
 - "mi casa" / "mi trabajo": usa las direcciones guardadas del contexto; si no hay, pregúntale cuál es.
 - Vehículos: standard (hasta 4, el normal), comfort (más espacio), xl (hasta 6). "Somos 5 o 6" => xl.
 - Pago: efectivo => cash, tarjeta => card.
@@ -46,7 +48,7 @@ ${ctx}`;
 
 export async function POST(req: NextRequest) {
   const k = process.env.GEMINI_API_KEY;
-  if (!k) return NextResponse.json({ error: 'IA no disponible' }, { status: 503 });
+  if (!k && !process.env.XAI_API_KEY) return NextResponse.json({ error: 'IA no disponible' }, { status: 503 });
   let b: any;
   try { b = await req.json(); } catch { return NextResponse.json({ error: 'Pedido inválido' }, { status: 400 }); }
 
@@ -72,14 +74,68 @@ export async function POST(req: NextRequest) {
     guardadas || 'Sin cuenta o sin direcciones guardadas.',
   ].join('\n');
 
+  // 1) Voz a texto (xAI STT; si falla, Gemini escucha el audio directo).
+  let dicho = texto;
+  let transcripcion = '';
+  if (audio && process.env.XAI_API_KEY) {
+    try {
+      const fd = new FormData();
+      const ext = mime.includes('webm') ? 'webm' : mime.includes('ogg') ? 'ogg' : mime.includes('wav') ? 'wav' : 'mp4';
+      fd.append('file', new Blob([Buffer.from(audio, 'base64')], { type: mime }), `voz.${ext}`);
+      fd.append('language', 'es');
+      const r = await fetch('https://api.x.ai/v1/stt', { method: 'POST', headers: { authorization: `Bearer ${process.env.XAI_API_KEY}` }, body: fd, signal: AbortSignal.timeout(20000) });
+      const d: any = await r.json();
+      if (d?.text) { dicho = String(d.text); transcripcion = dicho; }
+    } catch (err) { console.error('[pedir-ia] stt', err); }
+  }
+
+  const responder = (j: any, tr: string) => NextResponse.json({
+    transcripcion: String(tr || j.transcripcion || '').slice(0, 400),
+    respuesta: String(j.respuesta || '').slice(0, 400),
+    cambios: {
+      origen: j.origenAqui ? '' : String(j.origen || '').slice(0, 160),
+      origenAqui: !!j.origenAqui,
+      destino: String(j.destino || '').slice(0, 160),
+      vehiculo: ['standard', 'comfort', 'xl'].includes(j.vehiculo) ? j.vehiculo : '',
+      tarifa: Number(j.tarifa) >= 30 && Number(j.tarifa) <= 5000 ? Math.round(Number(j.tarifa)) : 0,
+      pago: j.pago === 'cash' || j.pago === 'card' ? j.pago : '',
+    },
+    listo: !!j.listo,
+  });
+
+  // 2) Entender el viaje: Grok primero (de pago, sin tope diario), Gemini de respaldo.
+  if (dicho && process.env.XAI_API_KEY) {
+    try {
+      const formato = `Responde SOLO un JSON con estas llaves: respuesta (string), origen (string, vacío si no cambió), origenAqui (boolean), destino (string, vacío si no cambió), vehiculo ("ninguno"|"standard"|"comfort"|"xl"), tarifa (número, 0 si no dijo), pago ("ninguno"|"cash"|"card"), listo (boolean).`;
+      const r = await fetch('https://api.x.ai/v1/chat/completions', {
+        method: 'POST', headers: { authorization: `Bearer ${process.env.XAI_API_KEY}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model: process.env.PEDIR_MODELO || 'grok-4.20-0309-non-reasoning',
+          messages: [
+            { role: 'system', content: sistema(ctx) + '\n' + formato },
+            ...historial.map((t) => ({ role: t.autor === 'ia' ? 'assistant' : 'user', content: String(t.texto).slice(0, 500) })),
+            { role: 'user', content: dicho },
+          ],
+          response_format: { type: 'json_object' }, temperature: 0.2, max_tokens: 400,
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const d: any = await r.json();
+      const t = d?.choices?.[0]?.message?.content;
+      if (!t) throw new Error(d?.error || 'grok sin respuesta');
+      return responder(JSON.parse(t), transcripcion);
+    } catch (err) { console.error('[pedir-ia] grok', err); }
+  }
+
   const contents = [
     ...historial.map((t) => ({ role: t.autor === 'ia' ? 'model' : 'user', parts: [{ text: String(t.texto).slice(0, 500) }] })),
-    { role: 'user', parts: audio
+    { role: 'user', parts: audio && !dicho
       ? [{ inline_data: { mime_type: mime, data: audio } }, { text: 'Audio de la persona. Transcríbelo en "transcripcion" y atiéndelo.' }]
-      : [{ text: texto }] },
+      : [{ text: dicho }] },
   ];
 
   for (const modelo of ['gemini-3.5-flash', 'gemini-3.5-flash-lite']) {
+    if (!k) break;
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${k}`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
@@ -93,20 +149,7 @@ export async function POST(req: NextRequest) {
       const d: any = await r.json();
       const t = d?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || '').join('');
       if (!t) throw new Error(d?.error?.message || 'sin respuesta');
-      const j = JSON.parse(t);
-      return NextResponse.json({
-        transcripcion: String(j.transcripcion || '').slice(0, 400),
-        respuesta: String(j.respuesta || '').slice(0, 400),
-        cambios: {
-          origen: j.origenAqui ? '' : String(j.origen || '').slice(0, 160),
-          origenAqui: !!j.origenAqui,
-          destino: String(j.destino || '').slice(0, 160),
-          vehiculo: ['standard', 'comfort', 'xl'].includes(j.vehiculo) ? j.vehiculo : '',
-          tarifa: Number(j.tarifa) >= 30 && Number(j.tarifa) <= 5000 ? Math.round(Number(j.tarifa)) : 0,
-          pago: j.pago === 'cash' || j.pago === 'card' ? j.pago : '',
-        },
-        listo: !!j.listo,
-      });
+      return responder(JSON.parse(t), transcripcion);
     } catch (err) {
       console.error('[pedir-ia]', modelo, err);
     }

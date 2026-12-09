@@ -20,8 +20,11 @@ function aBase64(b: Blob): Promise<string> {
   });
 }
 
-export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo }: {
+export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arriba, extra, compacto = false }: {
   estado: Estado;
+  arriba?: React.ReactNode;
+  extra?: React.ReactNode;
+  compacto?: boolean;
   onCambios: (c: CambiosIA) => Promise<void> | void;
   onPedir: () => void;
   puedePedir: boolean;
@@ -128,10 +131,11 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo }: {
   };
 
   const ultimo = [...hilo].reverse().find((t) => t.autor === 'ia');
-  const mostrarPedir = !!ultimo?.listo && puedePedir && !pensando;
+  const mostrarPedir = !compacto && !!ultimo?.listo && puedePedir && !pensando;
 
   return (
-    <div className="rm-comp" role="region" aria-label="Pide tu viaje con la IA">
+    <div className="rm-comp" data-compacto={compacto ? '1' : '0'} role="region" aria-label="Pide tu viaje con la IA">
+      {arriba}
       <AnimatePresence>
         {verHilo && (hilo.length > 0 || pensando) && (
           <motion.div className="rm-hilo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }}
@@ -168,7 +172,7 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo }: {
               <input ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)}
                 onFocus={() => { if (hilo.length) setVerHilo(true); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviarTexto(); } }}
-                placeholder={hilo.length ? 'Escríbele a la IA…' : 'Dime a dónde vas'} enterKeyHint="send" aria-label="Escribe a dónde vas" />
+                placeholder={compacto ? 'Cámbiale algo con tu voz o escribiendo…' : hilo.length ? 'Escríbele a la IA…' : 'Ej. Llévame al aeropuerto, ofrezco 180'} enterKeyHint="send" aria-label="Escribe a dónde vas" />
             </div>
             {texto.trim() ? (
               <motion.button type="button" key="env" className="rm-comp-orb" onClick={enviarTexto} disabled={pensando} aria-label="Enviar"
@@ -198,26 +202,32 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo }: {
           </>
         )}
       </div>
+      {extra}
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
     </div>
   );
 }
 
 const CSS = `
-.rm-comp{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);
- background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.92) 26%,#000 60%);pointer-events:none}
+.rm-comp{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:28px 14px calc(env(safe-area-inset-bottom) + 12px);
+ background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.86) 18%,#000 46%);pointer-events:none}
+.rm-comp[data-compacto="1"]{padding-top:10px;background:linear-gradient(180deg,rgba(0,0,0,0),#000 30%)}
+.rm-comp[data-compacto="1"] .rm-comp-campo,.rm-comp[data-compacto="1"] .rm-comp-onda{min-height:46px}
+.rm-comp[data-compacto="1"] .rm-comp-orb{width:46px;height:46px}
+.rm-comp[data-compacto="1"] .rm-comp-campo input{font-size:15px}
+.rm-comp[data-compacto="1"] .rm-hilo-lista{max-height:18vh}
 .rm-comp>*{pointer-events:auto;max-width:560px;margin-left:auto;margin-right:auto}
 @media(min-width:768px){.rm-comp{left:80px}}
 .rm-comp-barra{display:flex;align-items:center;gap:10px}
-.rm-comp-campo{flex:1;display:flex;align-items:center;min-height:54px;padding:0 18px;border-radius:999px;cursor:text;
- background:linear-gradient(180deg,#1C1C1C,#0A0A0A);border:1px solid rgba(198,244,50,.42);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 14px 30px -14px rgba(0,0,0,.95),0 0 0 4px rgba(198,244,50,.05);transition:border-color .16s,box-shadow .16s}
-.rm-comp-campo:focus-within{border-color:#C6F432;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 14px 30px -14px rgba(0,0,0,.95),0 0 0 4px rgba(198,244,50,.16)}
+.rm-comp-campo{flex:1;display:flex;align-items:center;min-height:58px;padding:0 20px;border-radius:999px;cursor:text;
+ background:#000;border:1px solid rgba(198,244,50,.5);
+ box-shadow:inset 0 4px 10px rgba(0,0,0,.95),inset 0 -1px 0 rgba(255,255,255,.08),0 0 0 4px rgba(198,244,50,.06),0 16px 32px -16px rgba(0,0,0,.95);transition:border-color .16s,box-shadow .16s}
+.rm-comp-campo:focus-within{border-color:#D6FF3A;box-shadow:inset 0 4px 10px rgba(0,0,0,.95),0 0 0 4px rgba(198,244,50,.18),0 0 26px -6px rgba(198,244,50,.45)}
 .rm-comp-campo input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#FFFFFF;font-size:16px;font-weight:600}
 .rm-comp-campo input::placeholder{color:#C4CEBC;font-weight:600}
-.rm-comp-orb{flex-shrink:0;width:54px;height:54px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#000;
+.rm-comp-orb{flex-shrink:0;width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#000;
  background:radial-gradient(circle at 34% 26%,#F4FFB8 0%,#DFFF5A 22%,#C6F432 55%,#8DB80F 100%);
- box-shadow:0 12px 26px -10px rgba(198,244,50,.65),inset 0 -6px 10px rgba(60,90,0,.4),inset 0 6px 10px rgba(255,255,255,.55);-webkit-tap-highlight-color:transparent}
+ box-shadow:0 0 0 3px #000,0 0 0 4px rgba(198,244,50,.55),0 14px 28px -10px rgba(198,244,50,.6),inset 0 -6px 10px rgba(60,90,0,.45),inset 0 4px 6px rgba(255,255,255,.6);-webkit-tap-highlight-color:transparent}
 .rm-comp-orb:disabled{opacity:.55;cursor:progress}
 .rm-comp-orb--on{animation:rmLatido 1.3s ease-in-out infinite}
 @keyframes rmLatido{50%{box-shadow:0 0 0 10px rgba(198,244,50,.12),0 12px 26px -10px rgba(198,244,50,.7),inset 0 -6px 10px rgba(60,90,0,.4),inset 0 6px 10px rgba(255,255,255,.55)}}
