@@ -189,7 +189,7 @@ export async function fichaGoogle(placeId: string) {
     cache: 'no-store',
     headers: {
       'X-Goog-Api-Key': GOOGLE,
-      'X-Goog-FieldMask': 'displayName,formattedAddress,location,rating,userRatingCount,currentOpeningHours.openNow,primaryTypeDisplayName,nationalPhoneNumber,websiteUri,photos,reviews',
+      'X-Goog-FieldMask': 'displayName,formattedAddress,location,rating,userRatingCount,currentOpeningHours.openNow,primaryTypeDisplayName,nationalPhoneNumber,websiteUri,photos,reviews,editorialSummary,googleMapsLinks',
     },
   }).then((r) => r.json());
   if (!d?.location) return null;
@@ -203,6 +203,9 @@ export async function fichaGoogle(placeId: string) {
     tipo: d.primaryTypeDisplayName?.text ?? undefined,
     telefono: d.nationalPhoneNumber ?? undefined,
     web: d.websiteUri ?? undefined,
+    resumen: d.editorialSummary?.text ?? undefined,
+    enMaps: d.googleMapsLinks?.reviewsUri || d.googleMapsLinks?.placeUri || undefined,
+    fotosMaps: d.googleMapsLinks?.photosUri || undefined,
     fotos: (d.photos || []).slice(0, 5).map((f: any) => `/api/lugares/foto?n=${encodeURIComponent(f.name)}`),
     opiniones: (d.reviews || []).slice(0, 4).map((r: any) => ({
       autor: r.authorAttribution?.displayName || 'Usuario de Google',

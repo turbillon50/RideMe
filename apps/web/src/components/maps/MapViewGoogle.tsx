@@ -38,7 +38,7 @@ const pin = (letra: string, fondo: string, tinta: string) =>
 
 type Ficha = {
   id: string; nombre: string; direccion: string; lat: number; lng: number;
-  calificacion?: number; resenas?: number; abierto?: boolean; tipo?: string; telefono?: string; web?: string; horario?: string[];
+  calificacion?: number; resenas?: number; abierto?: boolean; tipo?: string; telefono?: string; web?: string; horario?: string[]; resumen?: string; enMaps?: string; fotosMaps?: string;
   fotos: string[]; opiniones: { autor: string; estrellas: number; texto: string; cuando: string }[];
 };
 
@@ -233,6 +233,7 @@ export function MapViewGoogle({
                   {ficha.abierto != null && <span className={ficha.abierto ? 'rm-ab' : 'rm-ce'}>{ficha.abierto ? 'Abierto' : 'Cerrado'}</span>}
                   {ficha.tipo && <span>{ficha.tipo}</span>}
                 </p>
+                {ficha.resumen && <p className="rm-ficha-res">{ficha.resumen}</p>}
                 <p className="rm-ficha-dir">{ficha.direccion}</p>
                 <div className="rm-ficha-acc">
                   <button type="button" className="rm-ficha-ir" onClick={llevame}>Llévame aquí</button>
@@ -250,6 +251,12 @@ export function MapViewGoogle({
                     <p className="rm-ficha-g">Reseñas de Google</p>
                   </div>
                 )}
+                {ficha.enMaps && (
+                  <div className="rm-ficha-maps">
+                    {ficha.fotos.length === 0 && ficha.fotosMaps && <a href={ficha.fotosMaps} target="_blank" rel="noreferrer">Ver fotos</a>}
+                    <a href={ficha.enMaps} target="_blank" rel="noreferrer">{ficha.opiniones.length ? 'Todas las reseñas' : `Leer ${ficha.resenas ? ficha.resenas.toLocaleString('es-MX') + ' ' : ''}reseñas`} en Google Maps</a>
+                  </div>
+                )}
               </>
             )}
           </motion.div>
@@ -264,9 +271,12 @@ export function MapViewGoogle({
 .rm-yo::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:${ACENTO};animation:rmPulso 2s ease-out infinite}
 .rm-car svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
 .rm-ficha{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:70;max-height:72%;overflow-y:auto;
-  border-radius:24px;padding:14px 16px 16px;background:rgba(16,18,14,.97);color:#fff;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-radius:24px;padding:14px 16px 16px;background:#10120E;color:#fff;border:1px solid rgba(198,244,50,.16);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 60px -12px rgba(0,0,0,.8);touch-action:pan-y}
 .rm-ficha-agarre{display:block;width:38px;height:4px;border-radius:9px;background:rgba(255,255,255,.25);margin:0 auto 10px}
+.rm-ficha-res{margin:6px 0 0;color:#E6ECDF;font-size:14px;line-height:1.4}
+.rm-ficha-maps{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rm-ficha-maps a{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 14px;border-radius:14px;border:1px solid rgba(198,244,50,.28);color:#D6FF3A;font-weight:700;font-size:14px;text-decoration:none;text-align:center}
 .rm-ficha-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:14px;cursor:pointer;z-index:2}
 .rm-ficha-fotos{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -4px 12px;scrollbar-width:none}
 .rm-ficha-fotos::-webkit-scrollbar{display:none}
