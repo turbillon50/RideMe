@@ -93,8 +93,9 @@ export function MenuApp() {
   useEffect(() => { document.body.style.overflow = abierto ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [abierto]);
   useEffect(() => {
     if (!abierto) return;
+    const abre = () => setAbierto(true); window.addEventListener('rm-abrir-menu', abre);
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false); };
-    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+    window.addEventListener('keydown', k); return () => { window.removeEventListener('keydown', k); window.removeEventListener('rm-abrir-menu', abre); };
   }, [abierto]);
 
   const cerrar = () => setAbierto(false);

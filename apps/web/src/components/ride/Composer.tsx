@@ -44,9 +44,10 @@ function aBase64(b: Blob): Promise<string> {
   });
 }
 
-export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arriba, extra, compacto = false }: {
+export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arriba, extra, compacto = false, onDireccion }: {
   estado: Estado;
   arriba?: React.ReactNode;
+  onDireccion?: () => void;
   extra?: React.ReactNode;
   compacto?: boolean;
   onCambios: (c: CambiosIA) => Promise<void> | void;
@@ -57,9 +58,8 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
   const [texto, setTexto] = useState('');
   const [adjunto, setAdjunto] = useState<Adjunto | null>(null);
   const [menuMas, setMenuMas] = useState(false);
-  const inCamara = useRef<HTMLInputElement>(null);
+  const [aviso, setAviso] = useState<'' | 'proveedores' | 'aliados' | 'socios'>('');
   const inFotos = useRef<HTMLInputElement>(null);
-  const inArchivo = useRef<HTMLInputElement>(null);
   const elegir = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; e.target.value = ''; setMenuMas(false);
     if (!f) return;
@@ -207,6 +207,32 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
       </AnimatePresence>
 
       {extra}
+      <AnimatePresence initial={false}>
+        {menuMas && (
+          <motion.div className="rm-cajon" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 30, mass: .8 }}>
+            <div className="rm-cajon-in">
+              {aviso ? (
+                <div className="rm-cajon-aviso">
+                  <p className="rm-cajon-t">{aviso === 'proveedores' ? 'Proveedores' : aviso === 'aliados' ? 'Aliados' : 'Socios'}</p>
+                  <p className="rm-cajon-d">{aviso === 'proveedores' ? 'Aquí vas a encontrar a quienes dan servicio en tu zona: mandados, comida, farmacia y más.'
+                    : aviso === 'aliados' ? 'Negocios aliados de RideMe con beneficios para ti.' : 'Organizaciones y flotillas que operan con RideMe.'} Lo estamos preparando.</p>
+                  <button type="button" className="rm-cajon-volver" onClick={() => { setAviso(''); haptic('toque'); }}>Volver</button>
+                </div>
+              ) : (
+                <div className="rm-cajon-grid">
+                  {onDireccion && <Pieza nombre="Dirección" icono="dir" onClick={() => { setMenuMas(false); haptic('toque'); onDireccion(); }} />}
+                  <Pieza nombre="Proveedores" icono="prov" onClick={() => { setAviso('proveedores'); haptic('toque'); }} />
+                  <Pieza nombre="Aliados" icono="ali" onClick={() => { setAviso('aliados'); haptic('toque'); }} />
+                  <Pieza nombre="Socios" icono="soc" onClick={() => { setAviso('socios'); haptic('toque'); }} />
+                  <Pieza nombre="Subir" icono="sub" onClick={() => { haptic('toque'); inFotos.current?.click(); }} />
+                  <Pieza nombre="Ajustes" icono="aj" onClick={() => { setMenuMas(false); haptic('toque'); window.dispatchEvent(new Event('rm-abrir-menu')); }} />
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {adjunto && (
           <motion.div className="rm-adj" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>
@@ -221,28 +247,11 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
       <div className="rm-comp-barra">
         {!grabando ? (
           <>
-            <div className="rm-mas-caja">
-              <motion.button type="button" className="rm-mas" data-abierto={menuMas ? '1' : '0'} onClick={() => { setMenuMas((v) => !v); haptic('toque'); }}
-                aria-label="Agregar foto o archivo" aria-expanded={menuMas} whileTap={{ scale: .88 }}>
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-              </motion.button>
-              <AnimatePresence>
-                {menuMas && (
-                  <motion.div className="rm-mas-menu" role="menu" initial={{ opacity: 0, y: 10, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: .96 }}
-                    transition={{ type: 'spring', stiffness: 520, damping: 34 }}>
-                    <button type="button" role="menuitem" onClick={() => inCamara.current?.click()}>
-                      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.6" /></svg>Cámara</button>
-                    <button type="button" role="menuitem" onClick={() => inFotos.current?.click()}>
-                      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" /></svg>Fotos</button>
-                    <button type="button" role="menuitem" onClick={() => inArchivo.current?.click()}>
-                      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M7 3.5h7l4 4V20.5H7z" /><path d="M14 3.5V8h4" /></svg>Archivo</button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              <input ref={inCamara} type="file" accept="image/*" capture="environment" hidden onChange={elegir} />
-              <input ref={inFotos} type="file" accept="image/*" hidden onChange={elegir} />
-              <input ref={inArchivo} type="file" accept="image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.txt" hidden onChange={elegir} />
-            </div>
+            <motion.button type="button" className="rm-mas" data-abierto={menuMas ? '1' : '0'} onClick={() => { setMenuMas((v) => !v); setAviso(''); haptic('toque'); }}
+              aria-label={menuMas ? 'Cerrar' : 'Más opciones'} aria-expanded={menuMas} whileTap={{ scale: .9 }}>
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5.5v13M5.5 12h13" /></svg>
+            </motion.button>
+            <input ref={inFotos} type="file" accept="image/*,application/pdf,.pdf" hidden onChange={elegir} />
             <div className="rm-comp-campo" onClick={() => campo.current?.focus()}>
               <input ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)}
                 onFocus={() => { if (hilo.length) setVerHilo(true); }}
@@ -279,6 +288,23 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
       </div>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
     </div>
+  );
+}
+
+const GLIFOS: Record<string, React.ReactNode> = {
+  dir: <><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" className="r" /><circle cx="12" cy="10" r="2.4" /></>,
+  prov: <><path d="M4 9.5 5.6 5h12.8L20 9.5" /><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z" className="r" /><path d="M5.5 13v6.5h13V13M10 19.5v-4h4v4" /></>,
+  ali: <><path d="M8.5 12.5 12 16l7-7.5a2.6 2.6 0 0 0-3.7-3.6L12 8.2 8.7 4.9A2.6 2.6 0 0 0 5 8.5l1.2 1.3" /><path d="m3.5 13 4 4 2-2-4-4z" className="r" /></>,
+  soc: <><circle cx="9" cy="8.5" r="3" className="r" /><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8" /><circle cx="16.5" cy="9.5" r="2.3" /><path d="M16 14.3c2.3.1 4 1.6 4.5 4.2" /></>,
+  sub: <><rect x="4" y="5" width="16" height="14" rx="3.5" className="r" /><path d="M12 15.5V9M9 11.5 12 8.5l3 3" /></>,
+  aj: <><circle cx="12" cy="12" r="3" className="r" /><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6" /></>,
+};
+function Pieza({ nombre, icono, onClick }: { nombre: string; icono: string; onClick: () => void }) {
+  return (
+    <motion.button type="button" className="rm-pieza" onClick={onClick} whileTap={{ scale: .94 }}>
+      <span className="rm-pieza-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{GLIFOS[icono]}</svg></span>
+      <span className="rm-pieza-n">{nombre}</span>
+    </motion.button>
   );
 }
 
@@ -337,15 +363,23 @@ const CSS = `
  background:var(--vidrio-alto);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);
  box-shadow:var(--vidrio-luz),var(--vidrio-canto);transition:box-shadow var(--t-rapido) var(--e-suave)}
 .rm-comp-barra:focus-within{box-shadow:var(--vidrio-luz),inset 0 0 0 1px rgba(214,255,58,.55),0 0 0 4px rgba(214,255,58,.10)}
-.rm-mas-caja{position:relative;flex-shrink:0}
 .rm-mas{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#FFFFFF;
  background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform var(--t-rapido) var(--e-resorte),background var(--t-rapido)}
-.rm-mas[data-abierto="1"]{transform:rotate(45deg);background:rgba(214,255,58,.16);color:#D6FF3A}
-.rm-mas-menu{position:absolute;left:-2px;bottom:calc(100% + 12px);min-width:180px;display:grid;padding:6px;border-radius:20px;
- background:rgba(16,18,14,.86);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);box-shadow:var(--vidrio-luz),0 18px 40px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.08);transform-origin:bottom left}
-.rm-mas-menu button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:transparent;color:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
-.rm-mas-menu button:active{background:rgba(255,255,255,.08)}
-.rm-mas-menu svg{color:#D6FF3A}
+.rm-mas[data-abierto="1"]{transform:rotate(45deg);color:#D6FF3A}
+.rm-cajon{overflow:hidden}
+.rm-cajon-in{margin-bottom:10px;padding:12px;border-radius:24px;background:rgba(16,18,14,.82);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);
+ box-shadow:var(--vidrio-luz),inset 0 0 0 1px rgba(255,255,255,.07)}
+.rm-cajon-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rm-pieza{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;border:0;border-radius:18px;cursor:pointer;color:#fff;
+ background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+.rm-pieza-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#E9FF8A;
+ background:radial-gradient(120% 120% at 30% 15%,rgba(214,255,58,.22),rgba(214,255,58,.05) 60%,rgba(0,0,0,0));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -6px 10px rgba(0,0,0,.35),0 6px 14px -8px rgba(214,255,58,.5)}
+.rm-pieza-ico .r{fill:rgba(214,255,58,.22)}
+.rm-pieza-n{font-size:12px;font-weight:650;letter-spacing:-.01em;color:#F2F5EC}
+.rm-cajon-aviso{display:grid;gap:6px;padding:4px 4px 2px}
+.rm-cajon-t{margin:0;color:#fff;font-size:15px;font-weight:750}
+.rm-cajon-d{margin:0;color:var(--tx2);font-size:13px;line-height:1.45}
+.rm-cajon-volver{justify-self:start;margin-top:4px;padding:6px 0;border:0;background:none;color:#D6FF3A;font-size:13px;font-weight:700;cursor:pointer}
 .rm-adj{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:6px 6px 6px 6px;border-radius:16px;max-width:320px;
  background:rgba(16,18,14,.8);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);box-shadow:var(--vidrio-luz),inset 0 0 0 1px rgba(255,255,255,.08)}
 .rm-adj img,.rm-adj-doc{width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0}

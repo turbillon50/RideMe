@@ -164,8 +164,8 @@ export function BottomSheet({ onPuntos, onFase }: {
         </motion.div>
       ) : (
         <motion.div key="armar" className="rm-p-hoja"
-          initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }}
-          transition={{ type: "spring", stiffness: 320, damping: 32 }}>
+          initial={{ opacity: 0, y: 90, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 70, scale: .98 }}
+          transition={{ type: "spring", stiffness: 190, damping: 26, mass: .9 }}>
           <div className="rm-p-cab">
             <span className="rm-p-paso">Tu viaje</span>
             <button type="button" className="rm-p-limpiar" onClick={empezarDeNuevo}>Empezar de nuevo</button>
@@ -249,7 +249,7 @@ export function BottomSheet({ onPuntos, onFase }: {
       <Composer arriba={arriba} compacto={fase === "armar"}
         estado={{ pickup, destination, vehicleType, price, paymentMethod, lat: center.lat, lng: center.lng }} onCambios={aplicarIA}
         onPedir={pedir} puedePedir={listoParaPedir} pidiendo={estado !== "listo"}
-        extra={fase === "inicio" ? <button type="button" className="rm-p-manual" onClick={abrirManual}>o escribe la dirección</button> : null} />
+        onDireccion={fase === "inicio" ? abrirManual : undefined} />
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
     </>
   );
@@ -276,7 +276,7 @@ const CSS = `
 .rm-p-titulo{margin:0;color:#FFFFFF;font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.02;letter-spacing:-.03em}
 .rm-p-sub{margin:8px 0 0;color:#C4CEBC;font-size:14.5px;font-weight:500}
 .rm-p-manual{display:block;margin:0 auto 10px;background:none;border:0;color:#FFFFFF;font-weight:700;font-size:14px;text-decoration:underline;text-decoration-color:rgba(198,244,50,.6);text-underline-offset:4px;cursor:pointer;padding:6px 10px}
-.rm-p-hoja{display:flex;flex-direction:column;gap:12px;margin-bottom:10px;padding:14px 14px 12px;border-radius:26px;overflow-y:auto;overscroll-behavior:contain;
+.rm-p-hoja{zoom:.8;display:flex;flex-direction:column;gap:12px;margin-bottom:10px;padding:14px 14px 12px;border-radius:26px;overflow-y:auto;overscroll-behavior:contain;
  background:linear-gradient(180deg,#0E0E0E,#050505);border:1px solid rgba(198,244,50,.28);
  box-shadow:0 30px 60px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.08)}
 .rm-comp:has(.rm-hilo) .rm-p-hoja{max-height:calc(100dvh - 420px - env(safe-area-inset-top))}
