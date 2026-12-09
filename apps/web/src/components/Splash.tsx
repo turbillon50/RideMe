@@ -45,14 +45,16 @@ const CSS = `
 @keyframes rmcEntra{to{opacity:1;transform:none;filter:none}}
 @keyframes rmcLate{0%{transform:scale(1)}35%{transform:scale(.92)}100%{transform:scale(1.04)}}
 @keyframes rmcSale{to{transform:scale(1.9);opacity:0;filter:blur(6px)}}
-.rmc-brillo{position:absolute;top:6%;left:18%;width:64%;height:38%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0))}
-.rmc-marco{position:absolute;inset:30px;color:#D6FF3A;filter:drop-shadow(0 0 8px rgba(214,255,58,.5));animation:rmcJunta .5s cubic-bezier(.65,0,.35,1) 1.55s forwards}
-@keyframes rmcJunta{to{inset:52px;opacity:0}}
+.rmc-brillo{position:absolute;top:5%;left:24%;width:52%;height:26%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0))}
+.rmc-marco{position:absolute;left:30px;top:30px;width:72px;height:72px;color:#D6FF3A;filter:drop-shadow(0 0 8px rgba(214,255,58,.5));transform-origin:50% 50%;
+ animation:rmcJunta .55s cubic-bezier(.65,0,.35,1) 1.55s forwards,rmcMarcoFin .35s ease-out 2.25s forwards}
+@keyframes rmcJunta{to{transform:scale(.5)}}
+@keyframes rmcMarcoFin{to{opacity:0;transform:scale(.38)}}
 .rmc-barra{position:absolute;left:28px;right:28px;height:3px;border-radius:3px;top:34px;background:#D6FF3A;box-shadow:0 0 14px 3px rgba(214,255,58,.65);opacity:0;
  animation:rmcEscanea 1s cubic-bezier(.45,0,.55,1) .55s forwards}
 @keyframes rmcEscanea{0%{opacity:0;top:34px}12%{opacity:1}88%{opacity:1;top:94px}100%{opacity:0;top:94px}}
 .rmc-punto{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#D6FF3A;box-shadow:0 0 22px 6px rgba(214,255,58,.6);
- transform:scale(0);animation:rmcPunto .5s cubic-bezier(.34,1.56,.64,1) 1.85s forwards}
+ transform:scale(0);animation:rmcPunto .45s cubic-bezier(.34,1.56,.64,1) 1.95s forwards}
 @keyframes rmcPunto{to{transform:scale(1)}}
 .rmc-onda{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:40px;border:2px solid #D6FF3A;opacity:0;animation:rmcOnda 1s ease-out 2.05s forwards}
 @keyframes rmcOnda{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}

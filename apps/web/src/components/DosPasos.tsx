@@ -1,14 +1,42 @@
 'use client';
 // Verificación en dos pasos con app autenticadora (Clerk TOTP) + códigos de respaldo.
 import { useEffect, useState } from 'react';
-import { useUser } from '@clerk/nextjs';
+import { useSession, useUser } from '@clerk/nextjs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { haptic } from '@/lib/haptics';
 
-type Paso = 'apagado' | 'qr' | 'respaldo' | 'activo';
+type Paso = 'apagado' | 'qr' | 'respaldo' | 'activo' | 'confirma';
 
 export function DosPasos() {
   const { user } = useUser();
+  const { session } = useSession();
+  const [pendiente, setPendiente] = useState<null | (() => Promise<void>)>(null);
+  const [correo, setCorreo] = useState('');
+  const [clave, setClave] = useState('');
+  // Clerk pide confirmar que eres tú (verificación reciente) antes de tocar la seguridad de la cuenta.
+  const pideConfirmar = (e: any) => (e?.errors?.[0]?.code || '') === 'session_reverification_required' || /additional verification/i.test(e?.errors?.[0]?.message || e?.message || '');
+  const confirmar = async (accion: () => Promise<void>, antes: Paso) => {
+    const s: any = session;
+    const v = await s.startVerification({ level: 'first_factor' });
+    const f = (v?.supportedFirstFactors || []).find((x: any) => x.strategy === 'email_code');
+    if (!f) throw new Error('sin-correo');
+    await s.prepareFirstFactorVerification({ strategy: 'email_code', emailAddressId: f.emailAddressId });
+    setCorreo(f.safeIdentifier || 'tu correo'); setClave('');
+    setPendiente(() => accion); setPaso('confirma'); void antes;
+  };
+  const verificarClave = async () => {
+    if (clave.length !== 6 || ocupado || !pendiente) return;
+    setOcupado(true); setError('');
+    try {
+      const s: any = session;
+      await s.attemptFirstFactorVerification({ strategy: 'email_code', code: clave });
+      haptic('exito'); setPaso('apagado');
+      const a = pendiente; setPendiente(null);
+      setOcupado(false); await a();
+      return;
+    } catch { setError('Ese código no coincide. Revisa el último correo de RideMe.'); haptic('error'); }
+    setOcupado(false);
+  };
   const [paso, setPaso] = useState<Paso>('apagado');
   const [qr, setQr] = useState('');
   const [secreto, setSecreto] = useState('');
@@ -23,12 +51,14 @@ export function DosPasos() {
     if (!user || ocupado) return;
     setOcupado(true); setError(''); haptic('toque');
     try {
-      const t = await user.createTOTP();
+      let t: any;
+      try { t = await user.createTOTP(); }
+      catch (e: any) { if (pideConfirmar(e)) { await confirmar(empezar, 'apagado'); return; } throw e; }
       setSecreto(t.secret || '');
       const QR = (await import('qrcode')).default;
       setQr(await QR.toString(t.uri || '', { type: 'svg', margin: 1, color: { dark: '#000000', light: '#FFFFFF' } }));
       setPaso('qr');
-    } catch (e: any) { setError(e?.errors?.[0]?.longMessage || 'No se pudo empezar. Intenta otra vez.'); }
+    } catch (e: any) { setError(e?.message === 'sin-correo' ? 'Agrega un correo a tu cuenta para poder activarla.' : 'No se pudo empezar. Intenta otra vez.'); }
     finally { setOcupado(false); }
   };
 
@@ -48,8 +78,12 @@ export function DosPasos() {
   const apagar = async () => {
     if (!user || ocupado) return;
     setOcupado(true); setError('');
-    try { await user.disableTOTP(); await user.reload(); setPaso('apagado'); haptic('toque'); }
-    catch (e: any) { setError(e?.errors?.[0]?.longMessage || 'No se pudo apagar.'); }
+    try {
+      try { await user.disableTOTP(); }
+      catch (e: any) { if (pideConfirmar(e)) { await confirmar(apagar, 'activo'); return; } throw e; }
+      await user.reload(); setPaso('apagado'); haptic('toque');
+    }
+    catch { setError('No se pudo apagar. Intenta otra vez.'); }
     finally { setOcupado(false); }
   };
 
@@ -65,6 +99,18 @@ export function DosPasos() {
       </div>
 
       <AnimatePresence initial={false}>
+        {paso === 'confirma' && (
+          <motion.div key="conf" className="rm-2p-caja" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+            <p className="rm-2p-t">Confirma que eres tú</p>
+            <p className="rm-2p-d">Por seguridad te mandamos un código a {correo}. Escríbelo y seguimos.</p>
+            <div className="rm-2p-fila">
+              <input className="rm-2p-in" value={clave} onChange={(e) => setClave(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                inputMode="numeric" autoComplete="one-time-code" placeholder="000000" autoFocus />
+              <button type="button" className="rm-2p-btn" onClick={verificarClave} disabled={clave.length !== 6 || ocupado}>{ocupado ? '…' : 'Seguir'}</button>
+            </div>
+            <button type="button" className="rm-2p-link" onClick={() => { setPendiente(null); setPaso(user?.totpEnabled ? 'activo' : 'apagado'); }}>Cancelar</button>
+          </motion.div>
+        )}
         {paso === 'qr' && (
           <motion.div key="qr" className="rm-2p-caja" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
             <p className="rm-2p-d">1. Abre Google Authenticator, 1Password o tu app de códigos y escanea esto.</p>
@@ -112,5 +158,6 @@ const CSS = `
 .rm-2p-in{flex:1;min-width:0;min-height:44px;padding:0 14px;border-radius:14px;background:#000;border:1px solid rgba(198,244,50,.45);color:#fff;font-size:20px;font-weight:800;letter-spacing:.3em;text-align:center;box-shadow:inset 0 3px 8px rgba(0,0,0,.9)}
 .rm-2p-codigos{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .rm-2p-codigos code{padding:8px;border-radius:10px;background:#000;border:1px solid rgba(255,255,255,.14);color:#fff;font-size:13.5px;text-align:center;letter-spacing:.08em}
+.rm-2p-link{align-self:flex-start;background:none;border:0;padding:4px 0;color:#C4CEBC;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .rm-2p-e{margin:8px 0 0;color:#FF6B5E;font-size:12.5px;font-weight:600}
 `;
