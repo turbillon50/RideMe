@@ -97,6 +97,19 @@ export function BottomSheet({ onPuntos, onFase }: {
     } catch { return null; }
   };
   const aqui = async () => { const a = await nombreDeAqui(center); const n = a?.nombre || "Mi ubicación"; fijados.current[n] = center; return n; };
+  // Un lugar tocado en el mapa ("Llévame aquí") se vuelve el destino, ya fijado en el mapa.
+  useEffect(() => {
+    const f = async (e: Event) => {
+      const d = (e as CustomEvent).detail as { nombre: string; lat: number; lng: number };
+      if (!d?.nombre) return;
+      fijados.current[d.nombre] = { lat: d.lat, lng: d.lng };
+      setDestination(d.nombre);
+      if (!pickup) setPickup(await aqui());
+    };
+    window.addEventListener('rm-destino', f);
+    return () => window.removeEventListener('rm-destino', f);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickup, center.lat, center.lng]);
   const aplicarIA = async (c: CambiosIA) => {
     if (!c) return;
     const tareas: Promise<void>[] = [];

@@ -178,3 +178,47 @@ export async function recomendados(q: string, c: { lat: number; lng: number }): 
   cacheR.set(clave, { t: Date.now(), v });
   return v;
 }
+
+/** Ficha completa de un lugar tocado en el mapa: reseñas, fotos, horario, teléfono. */
+const fichas = new Map<string, { t: number; v: any }>();
+export async function fichaGoogle(placeId: string) {
+  if (!GOOGLE) return null;
+  const hit = fichas.get(placeId);
+  if (hit && Date.now() - hit.t < 30 * 60_000) return hit.v;
+  const d: any = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=es&regionCode=MX`, {
+    cache: 'no-store',
+    headers: {
+      'X-Goog-Api-Key': GOOGLE,
+      'X-Goog-FieldMask': 'displayName,formattedAddress,location,rating,userRatingCount,currentOpeningHours.openNow,primaryTypeDisplayName,nationalPhoneNumber,websiteUri,photos,reviews',
+    },
+  }).then((r) => r.json());
+  if (!d?.location) return null;
+  const v = {
+    nombre: d.displayName?.text || '',
+    direccion: d.formattedAddress || '',
+    lat: d.location.latitude, lng: d.location.longitude,
+    calificacion: d.rating ?? undefined,
+    resenas: d.userRatingCount ?? undefined,
+    abierto: d.currentOpeningHours?.openNow ?? undefined,
+    tipo: d.primaryTypeDisplayName?.text ?? undefined,
+    telefono: d.nationalPhoneNumber ?? undefined,
+    web: d.websiteUri ?? undefined,
+    fotos: (d.photos || []).slice(0, 5).map((f: any) => `/api/lugares/foto?n=${encodeURIComponent(f.name)}`),
+    opiniones: (d.reviews || []).slice(0, 4).map((r: any) => ({
+      autor: r.authorAttribution?.displayName || 'Usuario de Google',
+      estrellas: r.rating || 0,
+      texto: (r.text?.text || r.originalText?.text || '').slice(0, 400),
+      cuando: r.relativePublishTimeDescription || '',
+    })).filter((o: any) => o.texto),
+  };
+  if (fichas.size > 300) fichas.clear();
+  fichas.set(placeId, { t: Date.now(), v });
+  return v;
+}
+
+/** Foto de un lugar: Google entrega la URL temporal; nosotros solo redirigimos (la llave no sale al navegador). */
+export async function fotoGoogle(nombre: string, ancho = 640) {
+  if (!GOOGLE || !/^places\/[^/]+\/photos\/[A-Za-z0-9_-]+$/.test(nombre)) return null;
+  const d: any = await fetch(`https://places.googleapis.com/v1/${nombre}/media?maxWidthPx=${ancho}&skipHttpRedirect=true&key=${GOOGLE}`, { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
+  return d?.photoUri || null;
+}

@@ -6,24 +6,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { trazarRuta, type LngLat } from '@/lib/mapbox';
 
-interface Driver { id: string; latitude: number; longitude: number; heading?: number }
-interface MapViewProps {
-  center?: LngLat;
-  zoom?: number;
-  drivers?: Driver[];
-  userLocation?: LngLat;
-  driverLocation?: LngLat;
-  origin?: LngLat;
-  destination?: LngLat;
-  className?: string;
-  showGpsButton?: boolean;
-  onRuta?: (r: { km: number; min: number } | null) => void;
-  /** El origen es el propio auto (vista del conductor): no se pinta el pin A encima del coche. */
-  desdeAuto?: boolean;
-  /** Dónde va el botón de GPS y cuánto tapa la hoja de abajo (para encuadrar la ruta). */
-  gpsArriba?: boolean;
-  tapaAbajo?: number;
-}
+import type { MapViewProps } from './tipos';
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
 // Mapa oscuro (Luis 9-dic-2026): la app es negra y el cristal flota encima; un mapa claro se peleaba con todo.
