@@ -139,7 +139,7 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
 
   return (
     <div className="rm-comp rm-escala" data-compacto={compacto ? '1' : '0'} role="region" aria-label="Pide tu viaje con la IA">
-      {arriba}
+      {!(verHilo && (hilo.length > 0 || pensando)) && arriba}
       <AnimatePresence>
         {verHilo && (hilo.length > 0 || pensando) && (
           <motion.div className="rm-hilo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }}
@@ -282,7 +282,7 @@ const CSS = `
 .rm-comp-seg{color:#FFFFFF;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums}
 /* La conversación: vidrio, burbujas con aire, tarjetas que se pueden tocar */
 .rm-hilo{margin-bottom:10px;border-radius:26px;padding:10px 10px 12px;
- background:var(--vidrio);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);box-shadow:var(--vidrio-luz),var(--vidrio-canto)}
+ background:rgba(16,18,14,.74);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);box-shadow:var(--vidrio-luz),var(--vidrio-canto)}
 .rm-hilo-cab{display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px}
 .rm-hilo-cab button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#FFFFFF;cursor:pointer;
  background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08)}

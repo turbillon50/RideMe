@@ -62,6 +62,8 @@ export default function PassengerMapPage() {
         className="w-full h-full"
       />
 
+      {/* Velo arriba: que la marca y los botones se lean sobre cualquier parte del mapa */}
+      <div aria-hidden style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 'calc(env(safe-area-inset-top) + 110px)', zIndex: 15, pointerEvents: 'none', background: 'linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,0))' }} />
       {/* Arriba: menú en una esquina, tu foto en la otra. Nada más. */}
       <div className="rm-escala" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20, padding: 'calc(14px + env(safe-area-inset-top)) 16px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
         <div style={{ pointerEvents: 'auto' }}><MenuApp /></div>

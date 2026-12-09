@@ -194,9 +194,10 @@ export function MenuApp() {
 
 const CSS = `
 .rmm{position:fixed;inset:0;z-index:300}
-.rmm-velo{position:absolute;inset:0;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.rmm-cajon{position:absolute;top:8px;bottom:8px;left:8px;width:min(86vw,340px);border-radius:28px;overflow-y:auto;overscroll-behavior:contain;
+.rmm-velo{position:absolute;inset:0;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.rmm-cajon{position:absolute;top:8px;bottom:8px;left:8px;width:min(86vw,340px);border-radius:28px;overflow-y:auto;overscroll-behavior:contain;background:rgba(14,16,12,.84)!important;
  padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;color:#fff;touch-action:pan-y}
+.rmm-cajon>*{flex-shrink:0}
 .rmm-cab{display:flex;align-items:center;gap:10px;padding:6px 4px 14px}
 .rmm-yo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
 .rmm-foto{width:52px;height:52px;flex-shrink:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:20px;color:#0B1100;

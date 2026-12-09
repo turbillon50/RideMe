@@ -7,7 +7,7 @@ const clerkEnabled = /^pk_(test|live)_/.test(pk) && !/placeholder|REPLACE|xxx|^p
 
 const isPublicRoute = createRouteMatcher([
   '/', '/app', '/conoce', '/demo', '/login(.*)', '/sign-in(.*)', '/sign-up(.*)', '/sso-callback(.*)', '/invite(.*)',
-  '/driver/onboarding', '/user-onboarding', '/viaje(.*)', '/terminos', '/privacidad', '/eliminar-cuenta', '/ayuda', '/manifest.json', '/.well-known/(.*)',
+  '/driver/onboarding', '/user-onboarding', '/viaje(.*)', '/terminos', '/privacidad', '/aviso-ia', '/eliminar-cuenta', '/ayuda', '/manifest.json', '/.well-known/(.*)',
   '/api/viaje/(.*)', '/api/lugares(.*)', '/api/pedir-ia',
   '/api/webhooks(.*)', '/api/health', '/api/branding(.*)', '/api/support(.*)',
   '/api/invitations/validate',

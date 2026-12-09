@@ -26,7 +26,8 @@ interface MapViewProps {
 }
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
-const ESTILO = 'mapbox://styles/mapbox/light-v11';
+// Mapa oscuro (Luis 9-dic-2026): la app es negra y el cristal flota encima; un mapa claro se peleaba con todo.
+const ESTILO = 'mapbox://styles/mapbox/dark-v11';
 
 // Auto visto desde arriba: carrocería lima, cristales oscuros, faros.
 const AUTO = (color = '#C6F432') => `
@@ -188,7 +189,7 @@ export function MapView({
   }, [listo, foco.lat, foco.lng, drivers.length, driverLocation?.lat]);
 
   const estatica = sinGL && TOKEN
-    ? `https://api.mapbox.com/styles/v1/mapbox/light-v11/static/${[
+    ? `https://api.mapbox.com/styles/v1/mapbox/dark-v11/static/${[
         origin && `pin-l-a+0b1100(${origin.lng.toFixed(5)},${origin.lat.toFixed(5)})`,
         destination && `pin-l-b+c6f432(${destination.lng.toFixed(5)},${destination.lat.toFixed(5)})`,
         ...drivers.slice(0, 10).map((d) => `pin-s-car+c6f432(${d.longitude.toFixed(5)},${d.latitude.toFixed(5)})`),
@@ -197,7 +198,7 @@ export function MapView({
     : null;
 
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: '#EEF1EA' }}>
+    <div className={`relative overflow-hidden ${className}`} style={{ background: '#0B0D0A' }}>
       {estatica
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={estatica} alt="Mapa" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
