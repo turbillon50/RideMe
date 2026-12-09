@@ -256,7 +256,9 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="rm-comp-barra">
+      <div className="rm-seeker" data-vivo={pensando || grabando ? '1' : '0'} aria-hidden="true"><i />Seeker</div>
+      <div className="rm-comp-barra" data-vivo={pensando || grabando ? '1' : '0'}>
+        <span className="rm-malla" aria-hidden="true"><b /><b /><b /></span>
         {!grabando ? (
           <>
             <motion.button type="button" className="rm-mas" data-abierto={menuMas ? '1' : '0'} onClick={() => { setMenuMas((v) => !v); setAviso(''); haptic('toque'); }}
@@ -400,6 +402,27 @@ const CSS = `
 .rm-comp-barra{display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 6px 6px 8px;border-radius:999px;
  background:var(--vidrio-alto);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);
  box-shadow:var(--vidrio-luz),var(--vidrio-canto);transition:box-shadow var(--t-rapido) var(--e-suave)}
+.rm-comp-barra{position:relative;isolation:isolate;overflow:hidden}
+.rm-comp-barra::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;z-index:2;pointer-events:none;
+ background:conic-gradient(from var(--rm-giro,0deg),rgba(198,244,50,0) 0deg,rgba(198,244,50,.75) 70deg,rgba(198,244,50,0) 150deg,rgba(198,244,50,0) 220deg,rgba(198,244,50,.45) 290deg,rgba(198,244,50,0) 360deg);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rmGiro 7s linear infinite}
+@property --rm-giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes rmGiro{to{--rm-giro:360deg}}
+.rm-malla{position:absolute;inset:-40% -10%;z-index:-1;pointer-events:none;filter:blur(18px);opacity:.55}
+.rm-malla b{position:absolute;width:46%;height:120%;border-radius:50%;background:radial-gradient(closest-side,rgba(198,244,50,.42),rgba(198,244,50,0));animation:rmMalla 9s ease-in-out infinite alternate}
+.rm-malla b:nth-child(1){left:-6%;top:-10%}
+.rm-malla b:nth-child(2){left:30%;top:10%;background:radial-gradient(closest-side,rgba(150,200,30,.38),rgba(150,200,30,0));animation-duration:11s;animation-delay:-3s}
+.rm-malla b:nth-child(3){left:62%;top:-14%;animation-duration:13s;animation-delay:-6s}
+@keyframes rmMalla{0%{transform:translate(0,0) scale(1)}50%{transform:translate(18%,12%) scale(1.15)}100%{transform:translate(-14%,-8%) scale(.92)}}
+.rm-comp-barra[data-vivo="1"] .rm-malla{opacity:.9}
+.rm-comp-barra[data-vivo="1"] .rm-malla b{animation-duration:3.2s}
+.rm-comp-barra[data-vivo="1"]::before{animation-duration:2.2s}
+.rm-seeker{display:inline-flex;align-items:center;gap:7px;margin:0 0 7px 14px;padding:4px 10px 4px 8px;border-radius:999px;pointer-events:none;
+ font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#E6FF8A;background:rgba(10,12,8,.72);box-shadow:inset 0 0 0 1px rgba(198,244,50,.28)}
+.rm-seeker i{width:7px;height:7px;border-radius:50%;background:#C6F432;box-shadow:0 0 8px rgba(198,244,50,.8);animation:rmLatido 2.4s ease-in-out infinite}
+.rm-seeker[data-vivo="1"] i{animation-duration:.7s}
+@keyframes rmLatido{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.15);opacity:1}}
+@media (prefers-reduced-motion:reduce){.rm-malla b,.rm-comp-barra::before,.rm-seeker i{animation:none}}
 .rm-comp-barra:focus-within{box-shadow:var(--vidrio-luz),inset 0 0 0 1px rgba(214,255,58,.55),0 0 0 4px rgba(214,255,58,.10)}
 .rm-mas{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#FFFFFF;
  background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform var(--t-rapido) var(--e-resorte),background var(--t-rapido)}
