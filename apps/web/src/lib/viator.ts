@@ -80,7 +80,8 @@ export async function tours(q: string, c: { lat: number; lng: number }): Promise
     const d: any = r && r.ok ? await r.json().catch(() => null) : null;
     lista = d?.products || [];
   }
-  const v = lista.map(mapear).filter(Boolean).slice(0, 6) as Tour[];
+  const nota = (t: Tour) => (t.calificacion ? t.calificacion * Math.log10(10 + (t.resenas || 0)) : 0);
+  const v = (lista.map(mapear).filter(Boolean) as Tour[]).sort((a, b) => nota(b) - nota(a)).slice(0, 6);
   cache.set(clave, { t: Date.now(), v });
   return { destino: dest.nombre, tours: v };
 }
