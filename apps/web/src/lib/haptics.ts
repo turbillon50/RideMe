@@ -12,8 +12,15 @@ export const hapticosActivos = () => { try { return localStorage.getItem(CLAVE) 
 export const setHapticos = (v: boolean) => { try { localStorage.setItem(CLAVE, v ? '1' : '0'); } catch {} };
 
 let interruptor: HTMLLabelElement | null = null;
+// Si la persona está escribiendo, no hay tic: el interruptor se llevaría el foco y cerraría el teclado.
+function escribiendo() {
+  const a = document.activeElement as HTMLElement | null;
+  if (!a) return false;
+  if (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') return true;
+  return a.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'file'].includes((a as HTMLInputElement).type);
+}
 function ticIOS() {
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined' || escribiendo()) return;
   if (!interruptor) {
     interruptor = document.createElement('label');
     interruptor.setAttribute('aria-hidden', 'true');
@@ -23,7 +30,13 @@ function ticIOS() {
     interruptor.appendChild(i);
     document.body.appendChild(interruptor);
   }
+  const antes = document.activeElement as HTMLElement | null;
   interruptor.click();
+  // El tic nunca se queda con el foco.
+  if (document.activeElement && document.activeElement !== antes) {
+    (document.activeElement as HTMLElement).blur?.();
+    if (antes && antes !== document.body) antes.focus?.({ preventScroll: true });
+  }
 }
 const esIOS = () => typeof navigator !== 'undefined' && /iP(hone|ad|od)/.test(navigator.userAgent) && !('vibrate' in navigator);
 
