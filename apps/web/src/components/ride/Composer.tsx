@@ -9,7 +9,8 @@ import { contexto } from '@/lib/sensores';
 export type CambiosIA = { origen: string; origenAqui: boolean; destino: string; vehiculo: '' | 'standard' | 'comfort' | 'xl'; tarifa: number; pago: '' | 'cash' | 'card' };
 // Widgets (Luis 9-dic-2026): la IA no solo contesta, saca la pieza que toca. Para sumar un servicio, se suma un widget.
 type LugarW = { nombre: string; direccion: string; km?: number; calificacion?: number; resenas?: number; abierto?: boolean; nivel?: number; resena?: string };
-type Widget = { tipo: 'lugares'; lugares: LugarW[] } | { tipo: 'emergencia'; contacto?: { nombre?: string; tel?: string } };
+type TourW = { titulo: string; precio?: number; calificacion?: number; resenas?: number; duracion?: string; foto?: string; url: string };
+type Widget = { tipo: 'lugares'; lugares: LugarW[] } | { tipo: 'tours'; destino?: string; tours: TourW[] } | { tipo: 'emergencia'; contacto?: { nombre?: string; tel?: string } };
 type Turno = { autor: 'yo' | 'ia'; texto: string; listo?: boolean; widget?: Widget; foto?: string };
 type Adjunto = { nombre: string; mime: string; data: string; vista?: string };
 type Estado = { pickup: string; destination: string; vehicleType: string; price: number; paymentMethod: string; lat?: number; lng?: number };
@@ -335,6 +336,31 @@ function WidgetIA({ w, estado, onLugar }: { w: Widget; estado: Estado; onLugar: 
       </motion.div>
     );
   }
+  if (w.tipo === 'tours') {
+    if (!w.tours.length) return null;
+    return (
+      <motion.div className="rm-w" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 34, delay: .05 }}>
+        <div className="rm-w-tira" role="list">
+          {w.tours.map((t, i) => (
+            <a key={i} role="listitem" className="rm-w-lugar rm-w-tour" href={t.url} target="_blank" rel="noopener sponsored" onClick={() => haptic('toque')}>
+              {t.foto && <span className="rm-w-foto"><img src={t.foto} alt="" loading="lazy" /></span>}
+              <b>{t.titulo}</b>
+              {t.calificacion != null && (
+                <span className="rm-w-cal">
+                  <i aria-hidden style={{ ['--p' as any]: `${Math.round((t.calificacion / 5) * 100)}%` }} />
+                  <strong>{t.calificacion.toFixed(1)}</strong>
+                  {t.resenas ? <span>{t.resenas >= 1000 ? (t.resenas / 1000).toFixed(1).replace('.0', '') + ' mil' : t.resenas} reseñas</span> : null}
+                  {t.duracion ? <span>{t.duracion}</span> : null}
+                </span>
+              )}
+              <em>{t.precio ? `Desde $${t.precio.toLocaleString('es-MX')} · ` : ''}Ver y reservar</em>
+            </a>
+          ))}
+        </div>
+        <p className="rm-w-nota">Reservas y pagos seguros con Viator{w.destino ? ` · ${w.destino}` : ''}</p>
+      </motion.div>
+    );
+  }
   const mapa = estado.lat != null && estado.lng != null ? `https://maps.google.com/?q=${estado.lat},${estado.lng}` : '';
   const tel = (w.contacto?.tel || '').replace(/\D/g, '');
   const wa = tel ? `https://wa.me/${tel.length === 10 ? '52' + tel : tel}?text=${encodeURIComponent(`Necesito ayuda. Te escribo desde RideMe.${mapa ? ' Estoy aquí: ' + mapa : ''}`)}` : '';
@@ -437,6 +463,12 @@ const CSS = `
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 9'%3E%3Cg fill='%23000'%3E%3Ccircle cx='4.5' cy='4.5' r='3.6'/%3E%3Ccircle cx='15' cy='4.5' r='3.6'/%3E%3Ccircle cx='25.5' cy='4.5' r='3.6'/%3E%3Ccircle cx='36' cy='4.5' r='3.6'/%3E%3Ccircle cx='46.5' cy='4.5' r='3.6'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
 .rm-w-cal strong{color:#fff;font-weight:800;font-size:12.5px}
 .rm-w-cal span+span::before{content:'·';margin-right:6px;opacity:.5}
+.rm-w-tour{text-decoration:none;padding:0 0 12px;overflow:hidden}
+.rm-w-tour>b,.rm-w-tour>.rm-w-cal,.rm-w-tour>em{margin-left:14px;margin-right:14px}
+.rm-w-tour>b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+.rm-w-foto{display:block;height:108px;margin-bottom:6px;background:rgba(255,255,255,.06)}
+.rm-w-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.rm-w-nota{margin:2px 4px 0;font-size:11.5px;color:var(--tx2)}
 .rm-w-ab{color:#7CFFB2}.rm-w-ce{color:#FF8A80}
 .rm-w-lugar q{font-size:12.5px;color:var(--tx2);line-height:1.38;font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;quotes:'“' '”'}
 .rm-w-lugar em{font-style:normal;font-size:12px;font-weight:700;color:#D6FF3A;margin-top:4px}
