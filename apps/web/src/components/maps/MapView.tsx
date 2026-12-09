@@ -214,8 +214,6 @@ export function MapView({
         </button>
       )}
 
-      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 56, zIndex: 1,
-        background: 'linear-gradient(to top, var(--bg, #000000), transparent)', pointerEvents: 'none' }} />
       <style dangerouslySetInnerHTML={{ __html: `@keyframes spin { to { transform: rotate(360deg); } }` }} />
     </div>
   );

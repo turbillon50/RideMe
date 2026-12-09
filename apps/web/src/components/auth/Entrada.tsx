@@ -261,7 +261,6 @@ export function Entrada({ modo }: { modo: Modo }) {
     <main className="rm-entrada">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <Link href="/conoce" className="rm-marca" aria-label="RideMe">
-        <img src="/brand/icon.svg" alt="" width={34} height={34} />
         <span>Ride<b>Me</b></span>
       </Link>
 

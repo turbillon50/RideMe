@@ -251,8 +251,7 @@ function WidgetIA({ w, estado, onLugar }: { w: Widget; estado: Estado; onLugar: 
 }
 
 const CSS = `
-.rm-comp{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:40px 12px calc(env(safe-area-inset-bottom) + 10px);
- background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.5) 34%,rgba(0,0,0,.82));pointer-events:none}
+.rm-comp{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:40px 12px calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}
 .rm-comp[data-compacto="1"]{padding-top:12px}
 .rm-comp[data-compacto="1"] .rm-hilo-lista{max-height:18vh}
 .rm-comp>*{pointer-events:auto;max-width:560px;margin-left:auto;margin-right:auto}
