@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
 import { buscar, km, recomendados } from '@/lib/lugares-motor';
-import { tours } from '@/lib/viator';
 
 // La IA de RideMe: entiende texto o audio y arma el viaje. Nunca pide ni cobra sola:
 // solo propone cambios; el pasajero confirma con su dedo.
@@ -24,8 +23,8 @@ const ESQUEMA = {
     tarifa: { type: 'NUMBER', description: 'Pesos que ofrece. 0 si no dijo.' },
     pago: { type: 'STRING', enum: ['ninguno', 'cash', 'card'], description: 'ninguno si no lo dijo.' },
     listo: { type: 'BOOLEAN', description: 'true cuando ya hay destino y la persona quiere pedir.' },
-    widget: { type: 'STRING', enum: ['ninguno', 'lugares', 'tours', 'emergencia'], description: 'La pieza que hay que mostrar.' },
-    consulta: { type: 'STRING', description: 'Si widget=lugares: qué buscar en el mapa, corto (ej. "farmacia", "tacos al pastor", "gasolinera"). Si widget=tours: qué experiencia busca, corto (ej. "cenotes", "Chichén Itzá", "clase de cocina"), o vacío si solo quiere ideas.' },
+    widget: { type: 'STRING', enum: ['ninguno', 'lugares', 'emergencia'], description: 'La pieza que hay que mostrar.' },
+    consulta: { type: 'STRING', description: 'Si widget=lugares: qué buscar en el mapa, corto (ej. "farmacia", "tacos al pastor", "gasolinera").' },
   },
   required: ['respuesta', 'listo'],
 };
@@ -45,9 +44,7 @@ Reglas:
 - Nunca digas que ya pediste o cobraste: tú armas, la persona confirma con el botón.
 - Si ya hay destino y la persona quiere irse, listo=true y dile que revise y toque Pedir.
 - Si pide algo que no es un viaje (ayuda, quejas), contesta breve y dile que en el menú está Ayuda con una persona del equipo.
-- Si busca un negocio o servicio para ir ya (ej. "una farmacia", "dónde cenar", "un cajero"), widget=lugares con consulta corta, y dile que abajo están las opciones más cercanas. No inventes nombres de lugares.
-- Cenotes, zonas arqueológicas (Chichén Itzá, Uxmal), haciendas, playas para pasar el día, excursiones y "qué hacer" son SIEMPRE widget=tours, nunca lugares.
-- Si pregunta qué hacer, quiere un tour, una excursión, una actividad, conocer cenotes, zonas arqueológicas, paseos o planes para el día: widget=tours con consulta corta, y dile en una frase que abajo tiene experiencias con reseñas reales que reserva y paga directo con Viator. No inventes tours ni precios.
+- Si busca un lugar sin saber cuál (ej. "una farmacia", "dónde cenar", "un cajero"), widget=lugares con consulta corta, y dile que abajo están las opciones más cercanas. No inventes nombres de lugares.
 - Si menciona peligro, emergencia, accidente, que se siente mal o que lo siguen: widget=emergencia y dile en una frase que tiene ayuda abajo. Si el contexto dice que hubo un golpe fuerte, pregúntale si está bien y usa widget=emergencia.
 - Si la persona manda una foto o un archivo (captura de una dirección, un boleto de avión, la foto de un lugar), léelo y úsalo; si no es útil para el viaje, dile en una frase qué ves.
 - Usa el contexto del teléfono (postura, si va caminando o en vehículo, hora) solo para ajustar el tono o la sugerencia; nunca lo recites.
@@ -111,10 +108,6 @@ export async function POST(req: NextRequest) {
 
   const armarWidget = async (j: any) => {
     if (j.widget === 'emergencia') return { tipo: 'emergencia', contacto };
-    if (j.widget === 'tours') {
-      const r = await tours(String(j.consulta || '').slice(0, 80), cerca || { lat: 20.9674, lng: -89.5926 }).catch(() => null);
-      return r && r.tours.length ? { tipo: 'tours', destino: r.destino, tours: r.tours } : null;
-    }
     if (j.widget === 'lugares' && j.consulta) {
       const c = cerca || { lat: 20.9674, lng: -89.5926 };
       try {
@@ -145,7 +138,7 @@ export async function POST(req: NextRequest) {
   // 2) Entender el viaje: Grok primero (de pago, sin tope diario), Gemini de respaldo.
   if (dicho && process.env.XAI_API_KEY && !adj) {
     try {
-      const formato = `Responde SOLO un JSON con estas llaves: respuesta (string), origen (string, vacío si no cambió), origenAqui (boolean), destino (string, vacío si no cambió), vehiculo ("ninguno"|"standard"|"comfort"|"xl"), tarifa (número, 0 si no dijo), pago ("ninguno"|"cash"|"card"), listo (boolean), widget ("ninguno"|"lugares"|"tours"|"emergencia"), consulta (string, vacío si widget no es lugares ni tours).`;
+      const formato = `Responde SOLO un JSON con estas llaves: respuesta (string), origen (string, vacío si no cambió), origenAqui (boolean), destino (string, vacío si no cambió), vehiculo ("ninguno"|"standard"|"comfort"|"xl"), tarifa (número, 0 si no dijo), pago ("ninguno"|"cash"|"card"), listo (boolean), widget ("ninguno"|"lugares"|"emergencia"), consulta (string, vacío si widget no es lugares).`;
       const r = await fetch('https://api.x.ai/v1/chat/completions', {
         method: 'POST', headers: { authorization: `Bearer ${process.env.XAI_API_KEY}`, 'content-type': 'application/json' },
         body: JSON.stringify({
