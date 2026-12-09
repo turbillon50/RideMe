@@ -270,7 +270,7 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
               <input ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)}
                 onFocus={() => { if (hilo.length) setVerHilo(true); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviarTexto(); } }}
-                placeholder={compacto ? 'Cámbiale algo con tu voz o escribiendo…' : hilo.length ? 'Escríbele a Seeker…' : 'Pídeselo a Seeker: llévame al aeropuerto, ofrezco 180'} enterKeyHint="send" aria-label="Escribe a dónde vas" />
+                placeholder={compacto ? 'Cámbiale algo con tu voz o escribiendo…' : hilo.length ? 'Escríbele a Seeker…' : '¿A dónde te llevo?'} enterKeyHint="send" aria-label="Escribe a dónde vas" />
             </div>
             {texto.trim() || adjunto ? (
               <motion.button type="button" key="env" className="rm-comp-orb" onClick={enviarTexto} disabled={pensando} aria-label="Enviar"
