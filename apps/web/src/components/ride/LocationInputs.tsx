@@ -65,8 +65,21 @@ export function LocationInputs({ pickup, destination, onPickupChange, onDestinat
   useEffect(() => { onFoco?.(activo) }, [activo, onFoco])
   // Modo búsqueda: mientras escribes una dirección, la hoja sube arriba y solo quedan los campos y las sugerencias.
   useEffect(() => {
-    if (activo) document.body.dataset.buscando = '1'; else delete document.body.dataset.buscando
-    return () => { delete document.body.dataset.buscando }
+    if (!activo) { delete document.body.dataset.buscando; return }
+    document.body.dataset.buscando = '1'
+    // iPhone mueve la pantalla al abrir el teclado: seguimos la parte visible para que el panel no se meta bajo la hora.
+    const vv = window.visualViewport, raiz = document.documentElement
+    const ajustar = () => {
+      raiz.style.setProperty('--vv-top', `${vv ? vv.offsetTop : 0}px`)
+      raiz.style.setProperty('--vv-h', `${vv ? vv.height : window.innerHeight}px`)
+    }
+    ajustar()
+    vv?.addEventListener('resize', ajustar); vv?.addEventListener('scroll', ajustar)
+    return () => {
+      vv?.removeEventListener('resize', ajustar); vv?.removeEventListener('scroll', ajustar)
+      delete document.body.dataset.buscando
+      raiz.style.removeProperty('--vv-top'); raiz.style.removeProperty('--vv-h')
+    }
   }, [activo])
 
   useEffect(() => {
