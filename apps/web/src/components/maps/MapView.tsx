@@ -43,7 +43,9 @@ const PIN = (letra: string, fondo: string, tinta: string) => `
 <div style="display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:${fondo};color:${tinta};
  font:800 13px/1 Sora,system-ui;box-shadow:0 6px 14px rgba(0,0,0,.28);border:2px solid #fff">${letra}</div>`;
 
-function esDemo() { try { return document.cookie.split('; ').some((c) => c === 'rideme_demo=1'); } catch { return false; } }
+// Autos de ambiente (Luis 9-dic-2026): siempre que no haya conductores reales, para que el mapa no se vea vacío.
+// Se apagan con NEXT_PUBLIC_AUTOS_AMBIENTE=0.
+function esDemo() { return process.env.NEXT_PUBLIC_AUTOS_AMBIENTE !== '0'; }
 
 export function MapView({
   center = { lat: 20.9674, lng: -89.5926 }, zoom = 14, drivers = [], userLocation, driverLocation,
