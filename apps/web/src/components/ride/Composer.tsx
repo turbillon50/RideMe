@@ -463,7 +463,7 @@ const CSS = `
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 9'%3E%3Cg fill='%23000'%3E%3Ccircle cx='4.5' cy='4.5' r='3.6'/%3E%3Ccircle cx='15' cy='4.5' r='3.6'/%3E%3Ccircle cx='25.5' cy='4.5' r='3.6'/%3E%3Ccircle cx='36' cy='4.5' r='3.6'/%3E%3Ccircle cx='46.5' cy='4.5' r='3.6'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
 .rm-w-cal strong{color:#fff;font-weight:800;font-size:12.5px}
 .rm-w-cal span+span::before{content:'·';margin-right:6px;opacity:.5}
-.rm-w-tour{text-decoration:none;padding:0 0 12px;overflow:hidden}
+.rm-w-tour{text-decoration:none;padding:0 0 12px;overflow:hidden;background:linear-gradient(180deg,rgba(26,29,22,.97),rgba(16,18,14,.98))!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .rm-w-tour>b,.rm-w-tour>.rm-w-cal,.rm-w-tour>em{margin-left:14px;margin-right:14px}
 .rm-w-tour>b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
 .rm-w-foto{display:block;height:108px;margin-bottom:6px;background:rgba(255,255,255,.06)}
