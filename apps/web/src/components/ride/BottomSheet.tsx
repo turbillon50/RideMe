@@ -4,7 +4,7 @@
 // 2) Con destino: ruta → auto → tarifa y pago → un solo botón Pedir. El composer queda abajo, secundario.
 import { useEffect, useRef, useState } from "react";
 import { useAuth, useUser } from "@clerk/nextjs";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useDragControls } from "framer-motion";
 import { haptic } from "@/lib/haptics";
 import { useRouter } from "next/navigation";
 import { geocodificar, type LngLat } from "@/lib/mapbox";
@@ -41,6 +41,7 @@ export function BottomSheet({ onPuntos, onFase }: {
   const [estado, setEstado] = useState<Estado>("listo");
   const [error, setError] = useState("");
   const [manual, setManual] = useState(false);
+  const arrastre = useDragControls();
   const [mas, setMas] = useState(false);
 
   const fase: "inicio" | "armar" = destination || manual ? "armar" : "inicio";
@@ -165,10 +166,15 @@ export function BottomSheet({ onPuntos, onFase }: {
       ) : (
         <motion.div key="armar" className="rm-p-hoja"
           initial={{ opacity: 0, y: 90, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 70, scale: .98 }}
-          transition={{ type: "spring", stiffness: 190, damping: 26, mass: .9 }}>
-          <div className="rm-p-cab">
+          transition={{ type: "spring", stiffness: 190, damping: 26, mass: .9 }}
+          drag="y" dragListener={false} dragControls={arrastre} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .6 }}
+          onDragEnd={(_, i) => { if (i.offset.y > 90 || i.velocity.y > 600) empezarDeNuevo(); }}>
+          <div className="rm-p-agarre" onPointerDown={(e) => arrastre.start(e)} aria-hidden><i /></div>
+          <div className="rm-p-cab" onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('button')) arrastre.start(e); }}>
             <span className="rm-p-paso">Tu viaje</span>
-            <button type="button" className="rm-p-limpiar" onClick={empezarDeNuevo}>Empezar de nuevo</button>
+            <button type="button" className="rm-p-cerrar" onClick={empezarDeNuevo} aria-label="Cerrar">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+            </button>
           </div>
 
           <LocationInputs pickup={pickup} destination={destination}
@@ -281,7 +287,12 @@ const CSS = `
  box-shadow:0 30px 60px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.08)}
 .rm-comp:has(.rm-hilo) .rm-p-hoja{max-height:calc(100dvh - 420px - env(safe-area-inset-top))}
 .rm-p-hoja{max-height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
-.rm-p-cab{display:flex;align-items:center;justify-content:space-between}
+.rm-p-cab{display:flex;align-items:center;justify-content:space-between;touch-action:none}
+.rm-p-agarre{display:grid;place-items:center;height:10px;margin:-6px 0 -4px;touch-action:none;cursor:grab}
+.rm-p-agarre i{width:38px;height:4px;border-radius:4px;background:rgba(255,255,255,.22)}
+.rm-p-cerrar{width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;
+ background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08)}
+.rm-p-cerrar:active{transform:scale(.9)}
 .rm-p-paso{color:#FFFFFF;font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:-.01em}
 .rm-p-limpiar{background:none;border:0;color:#C4CEBC;font-size:13px;font-weight:700;cursor:pointer;padding:6px 2px}
 .rm-p-fila{display:flex;gap:10px;align-items:stretch}
