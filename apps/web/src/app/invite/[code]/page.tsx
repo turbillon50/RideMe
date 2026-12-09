@@ -33,7 +33,7 @@ export default function InvitePage({ params }: { params: { code: string } }) {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
+    <div className="safe-top min-h-screen bg-background text-foreground flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl border border-white/5 bg-surface p-8">
         <div className="mb-6 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-lg font-black text-[#0B1100]">R</div>

@@ -51,7 +51,7 @@ export default function AddCardPage() {
   );
 
   return (
-    <div style={{ minHeight:'100vh', background:C.bg, padding:'32px 20px 60px', maxWidth:440, margin:'0 auto' }}>
+    <div style={{ minHeight:'100vh', background:C.bg, padding:'calc(env(safe-area-inset-top) + 32px) 20px 60px', maxWidth:440, margin:'0 auto' }}>
       <button onClick={() => router.back()} style={{ background:'none', border:'none', color:C.muted, cursor:'pointer', marginBottom:24, display:'flex', alignItems:'center', gap:6, fontSize:14 }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
         Atrás

@@ -43,7 +43,7 @@ export default function ViajeCompartido({ params }: { params: { token: string } 
 
   return (
     <div style={{ minHeight: '100vh', background: '#000000', color: '#FFFFFF', display: 'flex', flexDirection: 'column' }}>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid rgba(198,244,50,0.18)' }}>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'calc(env(safe-area-inset-top) + 14px) 18px 14px', borderBottom: '1px solid rgba(198,244,50,0.18)' }}>
         <Logo />
         <span style={{ fontSize: 12, color: '#C4CEBC' }}>Viaje compartido{hora ? ` · ${hora}` : ''}</span>
       </header>

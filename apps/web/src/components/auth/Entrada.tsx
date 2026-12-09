@@ -371,7 +371,7 @@ export function Entrada({ modo }: { modo: Modo }) {
 }
 
 const CSS = `
-.rm-entrada{min-height:100dvh;background:radial-gradient(90% 45% at 50% -5%,rgba(190,255,20,.16) 0%,rgba(0,0,0,0) 60%),#000;color:#FFFFFF;display:flex;flex-direction:column;align-items:center;padding:28px 20px 40px;font-family:var(--font-body)}
+.rm-entrada{min-height:100dvh;background:radial-gradient(90% 45% at 50% -5%,rgba(190,255,20,.16) 0%,rgba(0,0,0,0) 60%),#000;color:#FFFFFF;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 40px);font-family:var(--font-body)}
 .rm-marca{align-self:flex-start;display:flex;align-items:center;gap:8px;text-decoration:none;color:#FFFFFF;font-family:var(--font-display);font-weight:800;font-size:20px}
 .rm-marca b{color:#D6FF3A;font-weight:800}
 .rm-caja{width:100%;max-width:400px;margin-top:4vh;display:flex;flex-direction:column;align-items:center;text-align:center;

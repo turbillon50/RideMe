@@ -135,7 +135,7 @@ export default function DriverDashboard() {
       <div style={{ height:'42vh', position:'relative' }}>
         <MapView center={center} userLocation={center} className="w-full h-full" />
         {/* Online toggle overlay */}
-        <div style={{ position:'absolute', top:14, left:0, right:0, padding:'0 16px', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+        <div style={{ position:'absolute', top:'calc(env(safe-area-inset-top) + 12px)', left:0, right:0, padding:'0 16px', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
           <div style={{ background:'rgba(10,8,20,0.9)', backdropFilter:'blur(12px)', borderRadius:14, padding:'8px 14px', border:`1px solid ${C.border}` }}>
             <span style={{ display:'flex', alignItems:'center', gap:8 }}><Logo size={22} tono="oscuro" /><span style={{ fontSize:10, color:C.muted, letterSpacing:'0.12em', fontWeight:700 }}>CONDUCTOR</span></span>
           </div>
