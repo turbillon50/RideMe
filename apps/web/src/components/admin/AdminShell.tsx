@@ -13,6 +13,7 @@ const NAV = [
   { href: '/admin/users', label: 'Usuarios', d: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-6 10a6 6 0 0 1 12 0M17 11a3 3 0 1 0 0-6M21 21a5 5 0 0 0-4-4.9' },
   { href: '/admin/invitations', label: 'Invitaciones', d: 'M4 6h16v12H4zM4 7l8 6 8-6' },
   { href: '/admin/support', label: 'Soporte', d: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z' },
+  { href: '/admin/aliados', label: 'Aliados', d: 'M8 12l3 3 5-6M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z' },
   { href: '/admin/branding', label: 'Marca', d: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.8-9-7.8zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01' },
   { href: '/admin/intelligence', label: 'Inteligencia', d: 'M4 19V9m5 10V5m5 14v-7m5 7V3' },
 ];

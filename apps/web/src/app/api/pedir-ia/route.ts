@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
 import { buscar, km, recomendados } from '@/lib/lugares-motor';
+import { curadosCerca } from '@/lib/viator';
 
 // La IA de RideMe: entiende texto o audio y arma el viaje. Nunca pide ni cobra sola:
 // solo propone cambios; el pasajero confirma con su dedo.
@@ -23,13 +24,13 @@ const ESQUEMA = {
     tarifa: { type: 'NUMBER', description: 'Pesos que ofrece. 0 si no dijo.' },
     pago: { type: 'STRING', enum: ['ninguno', 'cash', 'card'], description: 'ninguno si no lo dijo.' },
     listo: { type: 'BOOLEAN', description: 'true cuando ya hay destino y la persona quiere pedir.' },
-    widget: { type: 'STRING', enum: ['ninguno', 'lugares', 'emergencia'], description: 'La pieza que hay que mostrar.' },
-    consulta: { type: 'STRING', description: 'Si widget=lugares: qué buscar en el mapa, corto (ej. "farmacia", "tacos al pastor", "gasolinera").' },
+    widget: { type: 'STRING', enum: ['ninguno', 'lugares', 'tours', 'emergencia'], description: 'La pieza que hay que mostrar.' },
+    consulta: { type: 'STRING', description: 'Si widget=lugares: qué buscar en el mapa, corto (ej. "farmacia", "tacos al pastor", "gasolinera"). Si widget=tours: qué experiencia busca, corto (ej. "cenotes"), o vacío.' },
   },
   required: ['respuesta', 'listo'],
 };
 
-function sistema(ctx: string) {
+function sistema(ctx: string, conTours = false) {
   return `Eres la IA de RideMe, app de viajes en Mérida, Yucatán, donde el pasajero propone su tarifa y los choferes aceptan o contraofertan.
 Tu trabajo: entender a dónde quiere ir la persona y armar su viaje. Hablas como persona, cálido, muy breve, español de México, sin emojis.
 Reglas:
@@ -45,7 +46,7 @@ Reglas:
 - Si ya hay destino y la persona quiere irse, listo=true y dile que revise y toque Pedir.
 - Si pide algo que no es un viaje (ayuda, quejas), contesta breve y dile que en el menú está Ayuda con una persona del equipo.
 - Si busca un lugar sin saber cuál (ej. "una farmacia", "dónde cenar", "un cajero"), widget=lugares con consulta corta, y dile que abajo están las opciones más cercanas. No inventes nombres de lugares.
-- Si menciona peligro, emergencia, accidente, que se siente mal o que lo siguen: widget=emergencia y dile en una frase que tiene ayuda abajo. Si el contexto dice que hubo un golpe fuerte, pregúntale si está bien y usa widget=emergencia.
+${conTours ? '- Si pregunta qué hacer, quiere un tour, excursión, actividad, cenotes, zonas arqueológicas o planes para el día: widget=tours con consulta corta, y dile en una frase que abajo tiene experiencias recomendadas por RideMe que reserva y paga directo con Viator. No inventes tours ni precios. Cenotes y zonas arqueológicas son tours, no lugares.\n' : '- No ofrezcas tours ni excursiones; nunca uses widget=tours.\n'}- Si menciona peligro, emergencia, accidente, que se siente mal o que lo siguen: widget=emergencia y dile en una frase que tiene ayuda abajo. Si el contexto dice que hubo un golpe fuerte, pregúntale si está bien y usa widget=emergencia.
 - Si la persona manda una foto o un archivo (captura de una dirección, un boleto de avión, la foto de un lugar), léelo y úsalo; si no es útil para el viaje, dile en una frase qué ves.
 - Usa el contexto del teléfono (postura, si va caminando o en vehículo, hora) solo para ajustar el tono o la sugerencia; nunca lo recites.
 Contexto actual:
@@ -84,6 +85,7 @@ export async function POST(req: NextRequest) {
     }
   } catch { /* sin cuenta o sin base: sigue sin direcciones guardadas */ }
 
+  const curados = await curadosCerca(cerca || { lat: 20.9674, lng: -89.5926 }, 120).catch(() => []);
   const ctx = [
     `Recoger en: ${e.pickup || 'sin definir'}. Destino: ${e.destination || 'sin definir'}.`,
     `Vehículo: ${e.vehicleType || 'standard'}. Tarifa propuesta: $${e.price ?? '—'}. Pago: ${e.paymentMethod === 'card' ? 'tarjeta' : 'efectivo'}.`,
@@ -108,6 +110,11 @@ export async function POST(req: NextRequest) {
 
   const armarWidget = async (j: any) => {
     if (j.widget === 'emergencia') return { tipo: 'emergencia', contacto };
+    if (j.widget === 'tours') {
+      if (!curados.length) return null;
+      const r = await curadosCerca(cerca || { lat: 20.9674, lng: -89.5926 }, 120, String(j.consulta || '')).catch(() => curados);
+      return r.length ? { tipo: 'tours', tours: r.slice(0, 6) } : null;
+    }
     if (j.widget === 'lugares' && j.consulta) {
       const c = cerca || { lat: 20.9674, lng: -89.5926 };
       try {
@@ -138,13 +145,13 @@ export async function POST(req: NextRequest) {
   // 2) Entender el viaje: Grok primero (de pago, sin tope diario), Gemini de respaldo.
   if (dicho && process.env.XAI_API_KEY && !adj) {
     try {
-      const formato = `Responde SOLO un JSON con estas llaves: respuesta (string), origen (string, vacío si no cambió), origenAqui (boolean), destino (string, vacío si no cambió), vehiculo ("ninguno"|"standard"|"comfort"|"xl"), tarifa (número, 0 si no dijo), pago ("ninguno"|"cash"|"card"), listo (boolean), widget ("ninguno"|"lugares"|"emergencia"), consulta (string, vacío si widget no es lugares).`;
+      const formato = `Responde SOLO un JSON con estas llaves: respuesta (string), origen (string, vacío si no cambió), origenAqui (boolean), destino (string, vacío si no cambió), vehiculo ("ninguno"|"standard"|"comfort"|"xl"), tarifa (número, 0 si no dijo), pago ("ninguno"|"cash"|"card"), listo (boolean), widget ("ninguno"|"lugares"|"tours"|"emergencia"), consulta (string, vacío si widget no es lugares ni tours).`;
       const r = await fetch('https://api.x.ai/v1/chat/completions', {
         method: 'POST', headers: { authorization: `Bearer ${process.env.XAI_API_KEY}`, 'content-type': 'application/json' },
         body: JSON.stringify({
           model: process.env.PEDIR_MODELO || 'grok-4.20-0309-non-reasoning',
           messages: [
-            { role: 'system', content: sistema(ctx) + '\n' + formato },
+            { role: 'system', content: sistema(ctx, curados.length > 0) + '\n' + formato },
             ...historial.map((t) => ({ role: t.autor === 'ia' ? 'assistant' : 'user', content: String(t.texto).slice(0, 500) })),
             { role: 'user', content: dicho },
           ],
@@ -173,7 +180,7 @@ export async function POST(req: NextRequest) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${k}`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sistema(ctx) }] },
+          systemInstruction: { parts: [{ text: sistema(ctx, curados.length > 0) }] },
           contents,
           generationConfig: { temperature: 0.2, maxOutputTokens: 600, responseMimeType: 'application/json', responseSchema: ESQUEMA },
         }),

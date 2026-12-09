@@ -60,6 +60,11 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
   const [adjunto, setAdjunto] = useState<Adjunto | null>(null);
   const [menuMas, setMenuMas] = useState(false);
   const [aviso, setAviso] = useState<'' | 'proveedores' | 'aliados' | 'socios'>('');
+  const [aliados, setAliados] = useState<TourW[] | null>(null);
+  useEffect(() => {
+    if (aviso !== 'aliados' || aliados) return;
+    fetch(`/api/aliados?lat=${estado.lat ?? ''}&lng=${estado.lng ?? ''}`).then((r) => r.json()).then((d) => setAliados(d.tours || [])).catch(() => setAliados([]));
+  }, [aviso, aliados, estado.lat, estado.lng]);
   const inFotos = useRef<HTMLInputElement>(null);
   const elegir = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; e.target.value = ''; setMenuMas(false);
@@ -213,7 +218,13 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
           <motion.div className="rm-cajon" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 30, mass: .8 }}>
             <div className="rm-cajon-in">
-              {aviso ? (
+              {aviso === 'aliados' && aliados && aliados.length > 0 ? (
+                <div className="rm-cajon-aviso">
+                  <p className="rm-cajon-t">Experiencias cerca de ti</p>
+                  <WidgetIA w={{ tipo: 'tours', tours: aliados }} estado={estado} onLugar={() => {}} />
+                  <button type="button" className="rm-cajon-volver" onClick={() => { setAviso(''); haptic('toque'); }}>Volver</button>
+                </div>
+              ) : aviso ? (
                 <div className="rm-cajon-aviso">
                   <p className="rm-cajon-t">{aviso === 'proveedores' ? 'Proveedores' : aviso === 'aliados' ? 'Aliados' : 'Socios'}</p>
                   <p className="rm-cajon-d">{aviso === 'proveedores' ? 'Aquí vas a encontrar a quienes dan servicio en tu zona: mandados, comida, farmacia y más.'
@@ -357,7 +368,7 @@ function WidgetIA({ w, estado, onLugar }: { w: Widget; estado: Estado; onLugar: 
             </a>
           ))}
         </div>
-        <p className="rm-w-nota">Reservas y pagos seguros con Viator{w.destino ? ` · ${w.destino}` : ''}</p>
+        <p className="rm-w-nota">Reservas y pagos seguros con Viator</p>
       </motion.div>
     );
   }
