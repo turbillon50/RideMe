@@ -96,6 +96,17 @@ export function Entrada({ modo }: { modo: Modo }) {
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [codigoDeEntrada, setCodigoDeEntrada] = useState(false); // código por dispositivo nuevo al entrar
+  const [factor, setFactor] = useState<'email_code' | 'totp' | 'backup_code'>('email_code'); // segundo paso al entrar
+  // Segundo paso: si la persona activó su app autenticadora, se la pedimos; si no, código al correo.
+  const pedirSegundo = async (r: any) => {
+    const lista = (r.supportedSecondFactors || []) as any[];
+    if (r.status === 'needs_second_factor' && lista.some((x) => x.strategy === 'totp')) { setFactor('totp'); setCodigo(''); setPaso('codigo'); return true; }
+    const f = lista.find((x) => x.strategy === 'email_code');
+    if (!f) return false;
+    await signIn!.prepareSecondFactor({ strategy: 'email_code', emailAddressId: f.emailAddressId } as any);
+    setFactor('email_code'); setCodigoDeEntrada(true); setPaso('codigo');
+    return true;
+  };
 
   const destino = () => destinoSeguro(params.get('redirect_url'), modo);
 
@@ -131,6 +142,7 @@ export function Entrada({ modo }: { modo: Modo }) {
     try {
       const r = await (signIn as any).authenticateWithPasskey({ flow: 'discoverable' });
       if (r.status === 'complete') await terminar(r.createdSessionId, 'in');
+      else if (r.status === 'needs_second_factor' && (await pedirSegundo(r))) { /* pide su código */ }
       else setError('No pudimos entrar con tu huella. Usa tu contraseña.');
     } catch (e: any) {
       if (e?.name !== 'NotAllowedError') setError(mensaje(e));
@@ -160,15 +172,12 @@ export function Entrada({ modo }: { modo: Modo }) {
         const r: any = await signIn!.create({ identifier: usuario.trim(), password: clave });
         if (r.status === 'complete') return terminar(r.createdSessionId, 'in');
         if (r.status === 'needs_second_factor' || r.status === 'needs_client_trust') {
-          const f = (r.supportedSecondFactors || []).find((x: any) => x.strategy === 'email_code');
-          if (!f) { setError('Tu cuenta pide otra verificación. Escríbenos desde Ayuda.'); return; }
-          await signIn!.prepareSecondFactor({ strategy: 'email_code', emailAddressId: f.emailAddressId } as any);
-          setCodigoDeEntrada(true); setPaso('codigo');
+          if (!(await pedirSegundo(r))) setError('Tu cuenta pide otra verificación. Escríbenos desde Ayuda.');
           return;
         }
         setError('No pudimos terminar la entrada. Intenta de nuevo.');
       } else if (modo === 'entrar' && paso === 'codigo') {
-        const r = await signIn!.attemptSecondFactor({ strategy: 'email_code', code: codigo.trim() } as any);
+        const r = await signIn!.attemptSecondFactor({ strategy: factor, code: codigo.trim() } as any);
         if (r.status === 'complete') return terminar(r.createdSessionId, 'in');
         setError('El código no terminó la entrada. Pide otro.');
       }
@@ -192,10 +201,14 @@ export function Entrada({ modo }: { modo: Modo }) {
   };
 
   const qs = params.get('redirect_url') ? `?redirect_url=${encodeURIComponent(params.get('redirect_url')!)}` : '';
-  const titulo = paso === 'codigo' ? 'Revisa tu correo'
+  const titulo = paso === 'codigo' && factor === 'totp' ? 'Tu código de seguridad'
+    : paso === 'codigo' && factor === 'backup_code' ? 'Código de respaldo'
+    : paso === 'codigo' ? 'Revisa tu correo'
     : paso === 'usuario' ? 'Elige tu usuario'
     : modo === 'crear' ? 'Crea tu cuenta' : 'Entra a RideMe';
-  const sub = paso === 'codigo'
+  const sub = paso === 'codigo' && factor === 'totp' ? 'Abre tu app autenticadora (Google Authenticator, 1Password…) y escribe los 6 dígitos de RideMe.'
+    : paso === 'codigo' && factor === 'backup_code' ? 'Escribe uno de los códigos de respaldo que guardaste al activar la verificación en dos pasos.'
+    : paso === 'codigo'
     ? (codigoDeEntrada ? 'Es la primera vez que entras desde este equipo. Te mandamos un código de 6 dígitos.' : 'Te mandamos un código de 6 dígitos para confirmar tu correo.')
     : paso === 'usuario' ? 'Es como te verán los conductores y pasajeros.'
     : conGoogleActivo ? 'Toca la G para entrar con Google en un segundo.' : modo === 'crear' ? 'Usuario, correo y contraseña. Listo en un minuto.' : 'Con tu usuario o correo y tu contraseña.';
@@ -252,8 +265,8 @@ export function Entrada({ modo }: { modo: Modo }) {
           {paso === 'codigo' && (
             <label className="rm-campo">
               <span>Código</span>
-              <input className="rm-codigo" value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                inputMode="numeric" autoComplete="one-time-code" placeholder="000000" autoFocus />
+              <input className="rm-codigo" value={codigo} onChange={(e) => setCodigo(factor === 'backup_code' ? e.target.value.replace(/[^a-z0-9]/gi, '').slice(0, 12).toLowerCase() : e.target.value.replace(/\D/g, '').slice(0, 6))}
+                inputMode={factor === "backup_code" ? "text" : "numeric"} autoComplete="one-time-code" placeholder={factor === "backup_code" ? "abcd1234" : "000000"} autoFocus />
             </label>
           )}
 
@@ -271,7 +284,12 @@ export function Entrada({ modo }: { modo: Modo }) {
               paso === 'codigo' ? 'Confirmar' : paso === 'usuario' ? 'Listo' : modo === 'crear' ? 'Crear mi cuenta' : 'Entrar'}
           </button>
 
-          {paso === 'codigo' && <button type="button" className="rm-link" onClick={reenviar}>Mandar otro código</button>}
+          {paso === 'codigo' && factor === 'email_code' && <button type="button" className="rm-link" onClick={reenviar}>Mandar otro código</button>}
+          {paso === 'codigo' && factor !== 'email_code' && (
+            <button type="button" className="rm-link" onClick={() => { setFactor(factor === 'totp' ? 'backup_code' : 'totp'); setCodigo(''); setError(''); }}>
+              {factor === 'totp' ? 'No tengo mi teléfono: usar un código de respaldo' : 'Usar mi app autenticadora'}
+            </button>
+          )}
           {modo === 'entrar' && paso === 'datos' && conLlave && (
             <button type="button" className="rm-llave" onClick={conPasskey} disabled={!listo || ocupado}>
               <Huella /> Entrar con huella o Face ID

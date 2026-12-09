@@ -6,6 +6,7 @@ import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUser, useClerk } from '@clerk/nextjs';
 import { haptic } from '@/lib/haptics';
+import { DosPasos } from '@/components/DosPasos';
 import { useRouter } from 'next/navigation';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { useI18n } from '@/lib/i18n';
@@ -258,6 +259,7 @@ export default function ProfilePage() {
         {/* Soporte + Cerrar sesión */}
         <Section title="Seguridad">
           <Llave />
+          <DosPasos />
         </Section>
 
         <Section title="Cuenta">
