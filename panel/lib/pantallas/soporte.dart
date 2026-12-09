@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../casa/diales.dart';
@@ -7,8 +9,9 @@ import '../datos/api.dart';
 import '../marco/marco.dart';
 import 'piezas_pantalla.dart';
 
-/// NIVEL 6 — Mensajes con los usuarios. LOS CONTESTA UNA PERSONA, NUNCA UN BOT
-/// (Ley del Panel §9 Nivel 6). Aquí no hay respuestas automáticas.
+/// Soporte en vivo de RideMe (Luis, 8-dic-2026: "lígale una IA para soporte en tiempo real").
+/// La IA contesta al momento y se presenta como IA; cuando hace falta pasa la conversación
+/// a una persona. En cuanto el dueño contesta aquí, la conversación queda en sus manos.
 class Soporte extends StatefulWidget {
   const Soporte({super.key});
   @override
@@ -22,29 +25,59 @@ class _SoporteState extends State<Soporte> {
   String? _hilo;
   final _respuesta = TextEditingController();
   bool _mandando = false;
+  Map<String, Map<String, dynamic>> _modos = {};
+  Timer? _vivo;
 
   @override
   void initState() {
     super.initState();
     _trae();
+    // En vivo: se refresca solo mientras la pantalla está abierta.
+    _vivo = Timer.periodic(const Duration(seconds: 5), (_) => _trae(callado: true));
+  }
+
+  Future<void> _modo(String modo) async {
+    if (_hilo == null) return;
+    final ctrl = MarcoCtrl.de(context);
+    try {
+      await Api.yo.post('/rideme/soporte-modo', {'hilo': _hilo, 'modo': modo});
+      ctrl.avisa(modo == 'ia' ? 'La IA sigue con esta conversación.' : 'Conversación cerrada.', tipo: 'bien');
+      ctrl.recargaContadores();
+      if (modo == 'cerrado') setState(() => _hilo = null);
+      await _trae();
+    } on ErrorDeCasa catch (e) {
+      ctrl.avisa(e.mensaje, tipo: 'mal');
+    }
   }
 
   @override
   void dispose() {
+    _vivo?.cancel();
     _respuesta.dispose();
     super.dispose();
   }
 
-  Future<void> _trae() async {
-    setState(() {
-      _cargando = true;
-      _error = null;
-    });
+  Future<void> _trae({bool callado = false}) async {
+    if (!callado) {
+      setState(() {
+        _cargando = true;
+        _error = null;
+      });
+    }
     try {
       final m = await Api.yo.lista('mensajes', limite: 500);
+      Map<String, Map<String, dynamic>> modos = _modos;
+      try {
+        final h = await Api.yo.get('/rideme/soporte-hilos');
+        modos = {
+          for (final x in ((h['hilos'] ?? []) as List).cast<Map>())
+            '${x['hilo']}': x.cast<String, dynamic>()
+        };
+      } on ErrorDeCasa catch (_) {}
       if (!mounted) return;
       setState(() {
         _mensajes = m;
+        _modos = modos;
         _cargando = false;
       });
     } on ErrorDeCasa catch (e) {
@@ -136,8 +169,17 @@ class _SoporteState extends State<Soporte> {
                   paraLectores: 'Volver a los mensajes',
                   alTocar: () => setState(() => _hilo = null)),
               Expanded(
-                child: TituloSeccion(cliente, nota: 'Lo contestas tú, no un robot'),
+                child: TituloSeccion(cliente,
+                    nota: _modos[_hilo]?['modo'] == 'persona'
+                        ? 'La llevas tú: la IA ya no contesta${_modos[_hilo]?['motivo'] != null ? ' · ${_modos[_hilo]!['motivo']}' : ''}'
+                        : 'La IA contesta al momento. Si escribes tú, la conversación queda en tus manos.'),
               ),
+              if (puedeContestar && _modos[_hilo]?['modo'] == 'persona')
+                Boton('Que la IA siga', secundario: true, tono: Tono.callado, alTocar: () => _modo('ia')),
+              if (puedeContestar) ...[
+                const SizedBox(width: 8),
+                Boton('Cerrar', secundario: true, tono: Tono.callado, alTocar: () => _modo('cerrado')),
+              ],
             ],
           ),
           const SizedBox(height: Diales.aire),
@@ -153,9 +195,11 @@ class _SoporteState extends State<Soporte> {
                   margin: const EdgeInsets.only(bottom: 9),
                   padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
                   decoration: BoxDecoration(
-                    color: m['por_persona'] == true
-                        ? p.acento.withValues(alpha: p.esOscuro ? 0.17 : 0.11)
-                        : p.superficie,
+                    color: m['autor'] == 'ia'
+                        ? p.acento2.withValues(alpha: p.esOscuro ? 0.09 : 0.07)
+                        : m['por_persona'] == true
+                            ? p.acento.withValues(alpha: p.esOscuro ? 0.17 : 0.11)
+                            : p.superficie,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                         color: m['por_persona'] == true
@@ -170,7 +214,7 @@ class _SoporteState extends State<Soporte> {
                           style: Letra.chico(p).copyWith(color: p.texto)),
                       const SizedBox(height: 3),
                       Text(
-                          '${m['por_persona'] == true ? m['cliente_nombre'] : 'Cliente'}'
+                          '${m['autor'] == 'ia' ? 'Asistente (IA)' : m['por_persona'] == true ? m['cliente_nombre'] : 'Cliente'}'
                           ' · ${cuando(m['cuando'])}',
                           style: Letra.nota(p)),
                     ],
@@ -213,17 +257,19 @@ class _SoporteState extends State<Soporte> {
     return Cuerpo(
       children: [
         TituloSeccion(
-          'Mensajes',
+          'Soporte en vivo',
           icono: 'soporte',
-          nota: 'Lo que te escriben desde la app',
+          nota: 'Lo que te escriben pasajeros y conductores desde la app',
           acciones: [
             BotonIcono('refrescar', paraLectores: 'Volver a cargar', alTocar: _trae),
           ],
         ),
         const SizedBox(height: Diales.aire),
 
-        const Recado('Aquí contesta una persona. Nunca mandamos respuestas automáticas '
-            'en tu nombre.', tipo: 'cuidado'),
+        const Recado('La IA contesta al momento con los datos reales de cada quien y dice que es IA. '
+            'Cuando alguien necesita a una persona (dinero, objetos olvidados, quejas, seguridad) '
+            'aquí te sale "Sin contestar" y te llega un correo. Lo que tú escribes le aparece al momento en la app.',
+            tipo: 'cuidado'),
         const SizedBox(height: Diales.aire),
 
         if (_error != null)

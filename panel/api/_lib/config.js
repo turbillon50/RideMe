@@ -17,6 +17,7 @@ const MODULOS = {
   viajes:        { on: true,  nombre: 'Viajes',                grupo: 'giro' },
   pasajeros:     { on: true,  nombre: 'Pasajeros',             grupo: 'giro' },
   cuotas:        { on: true,  nombre: 'Cuotas y cobranza',     grupo: 'giro' },
+  soporte:       { on: true,  nombre: 'Soporte en vivo',       grupo: 'giro' },
 
   // ── El negocio del chofer (solo lo ve quien tiene su cuenta de conductor ligada) ──
   mi_negocio:    { on: true,  nombre: 'Mi negocio',            grupo: 'chofer' },
@@ -49,7 +50,6 @@ const MODULOS = {
   caja:          { on: false, nombre: 'Caja y cortes',         grupo: 'giro' },
   inventario:    { on: false, nombre: 'Inventario',            grupo: 'giro' },
   promociones:   { on: false, nombre: 'Promociones y premios', grupo: 'giro' },
-  soporte:       { on: false, nombre: 'Mensajes',              grupo: 'giro' },
   sucursales:    { on: false, nombre: 'Sucursales',            grupo: 'giro' },
   reportes:      { on: false, nombre: 'Reportes',              grupo: 'giro' },
   contratos:     { on: false, nombre: 'Contratos y documentos', grupo: 'giro' },
@@ -81,6 +81,9 @@ const TABLAS = {
     campos: ['vehiculo','tenencia','pago_monto','pago_frecuencia','proximo_pago','pagos_restantes','aseguradora','seguro_costo','seguro_vence','verificacion_vence','tenencia_vence','km_actual','rendimiento_km_l','precio_gasolina','notas','foto'] },
   chofer_mantenimientos: { modulo: 'mantenimiento', etiqueta: 'servicio', propio: 'conductor_id',
     campos: ['fecha','servicio','km','costo','taller','proximo_km','proxima_fecha','notas','foto'], monto: 'costo' },
+  // Soporte en vivo: la app escribe aquí (cliente e IA) y el dueño contesta desde el panel
+  mensajes:    { modulo: 'soporte',     etiqueta: 'texto',
+    campos: ['hilo','cliente_nombre','texto','por_persona','leido'] },
   ubicaciones: { modulo: 'mapas',       etiqueta: 'nombre',
     campos: ['nombre','tipo','lat','lng','direccion'] },
   zonas:       { modulo: 'mapas',       etiqueta: 'nombre',

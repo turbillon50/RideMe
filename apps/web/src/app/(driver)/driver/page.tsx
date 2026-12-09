@@ -173,6 +173,9 @@ export default function DriverDashboard() {
             Saldo de tus cuotas: <span style={{ color:C.violet, fontWeight:800 }}>${cuenta.saldo.toLocaleString('es-MX')} MXN</span> · Ver detalle ›
           </button>
         )}
+        <button onClick={() => router.push('/ayuda')} style={{ width:'100%', marginBottom:14, padding:'12px 14px', borderRadius:12, border:`1px solid ${C.border}`, background:C.surface, color:C.text, fontSize:13, fontWeight:600, textAlign:'left', cursor:'pointer' }}>
+          ¿Necesitas ayuda? <span style={{ color:C.violet, fontWeight:800 }}>Soporte en vivo</span> ›
+        </button>
         {aviso && <p style={{ fontSize:13, color:C.violet, margin:'0 0 12px', fontWeight:600 }}>{aviso}</p>}
         <AnimatePresence>
           {pendingRide ? (

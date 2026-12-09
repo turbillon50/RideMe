@@ -147,6 +147,22 @@ async function manejar(ctx) {
     return ok(res, { viajes: h, conductores: d, cuotas: c, pasajeros: p });
   }
 
+  // ── Soporte en vivo: devolver la conversación a la IA o cerrarla ───────────────
+  if (ruta === 'rideme/soporte-modo' && metodo === 'POST') {
+    exige(yo, 'soporte', 'editar');
+    const b = await cuerpo(req);
+    if (!['ia', 'persona', 'cerrado'].includes(b.modo)) return json(res, 400, { error: 'Modo inválido.' });
+    const h = await uno(`update soporte_hilos set modo = $2, actualizado = now() where hilo = $1 returning hilo, modo`, [b.hilo, b.modo]);
+    if (!h) return json(res, 404, { error: 'No encontré esa conversación.' });
+    if (b.modo !== 'persona') await q(`update mensajes set leido = true where hilo = $1 and leido = false`, [b.hilo]);
+    await anota(yo, 'soporte', 'modo-' + b.modo, 'hilo', null, { hilo: b.hilo });
+    return ok(res, h);
+  }
+  if (ruta === 'rideme/soporte-hilos' && metodo === 'GET') {
+    exige(yo, 'soporte', 'ver');
+    return ok(res, { hilos: await q(`select hilo, rol, modo, motivo from soporte_hilos order by actualizado desc limit 300`) });
+  }
+
   // ── Darle a un conductor su panel de negocio ─────────────────────────────────
   if (ruta === 'rideme/acceso-chofer' && metodo === 'POST') {
     exige(yo, 'accesos', 'crear');

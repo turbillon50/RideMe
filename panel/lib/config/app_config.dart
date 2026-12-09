@@ -75,6 +75,7 @@ class AppConfig {
     Modulo('viajes', 'Viajes', 'pedidos', 'giro'),
     Modulo('pasajeros', 'Pasajeros', 'perfil', 'giro'),
     Modulo('cuotas', 'Cuotas y cobranza', 'caja', 'giro'),
+    Modulo('soporte', 'Soporte en vivo', 'soporte', 'giro'),
 
     // El negocio del chofer (solo con su conductor ligado)
     Modulo('mi_negocio', 'Mi negocio', 'reportes', 'chofer'),
@@ -107,7 +108,6 @@ class AppConfig {
     Modulo('caja', 'Caja y cortes', 'caja', 'giro', on: false),
     Modulo('inventario', 'Inventario', 'inventario', 'giro', on: false),
     Modulo('promociones', 'Promociones y premios', 'promociones', 'giro', on: false),
-    Modulo('soporte', 'Mensajes', 'soporte', 'giro', on: false),
     Modulo('sucursales', 'Sucursales', 'sucursales', 'giro', on: false),
     Modulo('reportes', 'Reportes', 'reportes', 'giro', on: false),
     Modulo('contratos', 'Contratos y documentos', 'contratos', 'giro', on: false),

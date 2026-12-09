@@ -36,6 +36,7 @@ export function MenuApp() {
     { href: '/app/schedule', t: 'Programar viaje', d: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2', priv: true },
     { href: '/app/history', t: 'Mis viajes', d: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2', priv: true },
     { href: '/app/profile', t: 'Mi cuenta y pagos', d: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0', priv: true },
+    { href: '/ayuda', t: 'Ayuda y soporte', d: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM9 10.5h.01M12 10.5h.01M15 10.5h.01' },
   ];
 
   return (

@@ -89,7 +89,7 @@ export function AjustesCuenta({ rol }: { rol: 'pasajero' | 'conductor' }) {
 
       <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, overflow: 'hidden' }}>
         <p style={{ margin: 0, padding: '12px 16px', color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' }}>Legal y cuenta</p>
-        {[['/terminos', 'Términos y condiciones'], ['/privacidad', 'Aviso de privacidad']].map(([h, t]) => (
+        {[['/ayuda', 'Ayuda y soporte en vivo'], ['/terminos', 'Términos y condiciones'], ['/privacidad', 'Aviso de privacidad']].map(([h, t]) => (
           <Link key={h} href={h} style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 16px', borderTop: `1px solid ${C.border}`, color: C.text, textDecoration: 'none', fontSize: 14, fontWeight: 600 }}>{t}<span style={{ color: C.muted }}>›</span></Link>
         ))}
         <Link href="/eliminar-cuenta" style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 16px', borderTop: `1px solid ${C.border}`, color: C.red, textDecoration: 'none', fontSize: 14, fontWeight: 700 }}>Eliminar mi cuenta<span>›</span></Link>
