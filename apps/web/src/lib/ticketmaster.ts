@@ -33,6 +33,12 @@ export async function eventos(c: { lat: number; lng: number }, radioKm: number, 
   };
   let j: any = await pedir({ latlong: `${c.lat},${c.lng}`, radius: String(Math.max(5, Math.round(radioKm))), unit: 'km' });
   let nacional = false;
-  if (!j?.page?.totalElements) { j = await pedir({ countryCode: 'MX' }); nacional = true; }
-  return { total: Number(j?.page?.totalElements) || 0, nacional, eventos: (j?._embedded?.events || []).map((e: any) => mapa(e, c)) as Evento[] };
+  if (!j?.page?.totalElements) { j = await pedir({ countryCode: 'MX', size: '120', sort: 'relevance,desc' }); nacional = true; }
+  const buenos = new Set(['Music', 'Sports', 'Arts & Theatre', 'Family']);
+  const vistos = new Set<string>();
+  const lista = ((j?._embedded?.events || []) as any[])
+    .filter((e) => buenos.has(e.classifications?.[0]?.segment?.name))
+    .filter((e) => { const k = String(e.name).toLowerCase().replace(/\s*[-–|:].*$/, '').trim(); if (vistos.has(k)) return false; vistos.add(k); return true; })
+    .slice(0, 24).map((e) => mapa(e, c));
+  return { total: Number(j?.page?.totalElements) || 0, nacional, eventos: lista as Evento[] };
 }

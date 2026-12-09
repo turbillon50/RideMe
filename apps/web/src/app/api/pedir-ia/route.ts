@@ -1,3 +1,5 @@
+import { eventos } from '@/lib/ticketmaster';
+import { operadores } from '@/lib/reloadly';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
@@ -24,8 +26,8 @@ const ESQUEMA = {
     tarifa: { type: 'NUMBER', description: 'Pesos que ofrece. 0 si no dijo.' },
     pago: { type: 'STRING', enum: ['ninguno', 'cash', 'card'], description: 'ninguno si no lo dijo.' },
     listo: { type: 'BOOLEAN', description: 'true cuando ya hay destino y la persona quiere pedir.' },
-    widget: { type: 'STRING', enum: ['ninguno', 'lugares', 'tours', 'emergencia'], description: 'La pieza que hay que mostrar.' },
-    consulta: { type: 'STRING', description: 'Si widget=lugares: qué buscar en el mapa, corto (ej. "farmacia", "tacos al pastor", "gasolinera"). Si widget=tours: qué experiencia busca, corto (ej. "cenotes"), o vacío.' },
+    widget: { type: 'STRING', enum: ['ninguno', 'lugares', 'tours', 'eventos', 'recargas', 'emergencia'], description: 'La pieza que hay que mostrar.' },
+    consulta: { type: 'STRING', description: 'Si widget=lugares: qué buscar en el mapa, corto (ej. "farmacia", "tacos al pastor", "gasolinera"). Si widget=tours: qué experiencia busca, corto (ej. "cenotes"), o vacío. Si widget=eventos: artista, equipo o tipo de evento, corto (ej. "U2", "futbol"), o vacío.' },
   },
   required: ['respuesta', 'listo'],
 };
@@ -47,7 +49,7 @@ Reglas:
 - Si ya hay destino y la persona quiere irse, listo=true y dile que revise y toque Pedir.
 - Si pide algo que no es un viaje (ayuda, quejas), contesta breve y dile que en el menú está Ayuda con una persona del equipo.
 - Si busca un lugar sin saber cuál (ej. "una farmacia", "dónde cenar", "un cajero"), widget=lugares con consulta corta, y dile que abajo están las opciones más cercanas. No inventes nombres de lugares.
-${conTours ? '- Si pregunta qué hacer, quiere un tour, excursión, actividad, cenotes, zonas arqueológicas o planes para el día: widget=tours con consulta corta, y dile en una frase que abajo tiene experiencias recomendadas por RideMe que reserva y paga directo con Viator. No inventes tours ni precios. Cenotes y zonas arqueológicas son tours, no lugares.\n' : '- Nunca uses widget=tours. Si pregunta por tours o excursiones, dile en una frase que pronto verá aquí experiencias recomendadas por RideMe y ofrécele llevarlo a donde quiera.\n'}- Si menciona peligro, emergencia, accidente, que se siente mal o que lo siguen: widget=emergencia y dile en una frase que tiene ayuda abajo. Si el contexto dice que hubo un golpe fuerte, pregúntale si está bien y usa widget=emergencia.
+${conTours ? '- Si pregunta qué hacer, quiere un tour, excursión, actividad, cenotes, zonas arqueológicas o planes para el día: widget=tours con consulta corta, y dile en una frase que abajo tiene experiencias recomendadas por RideMe que reserva y paga directo con Viator. No inventes tours ni precios. Cenotes y zonas arqueológicas son tours, no lugares.\n' : '- Nunca uses widget=tours. Si pregunta por tours o excursiones, dile en una frase que pronto verá aquí experiencias recomendadas por RideMe y ofrécele llevarlo a donde quiera.\n'}- Si pregunta por conciertos, eventos, partidos, shows, festivales o boletos: widget=eventos con consulta corta, y dile en una frase que abajo tiene eventos con boletos oficiales de Ticketmaster. No inventes eventos ni fechas.\n- Si quiere recargar saldo, tiempo aire o datos del celular: widget=recargas y dile en una frase que abajo están las compañías y montos (pronto podrá pagarla aquí mismo).\n- Si menciona peligro, emergencia, accidente, que se siente mal o que lo siguen: widget=emergencia y dile en una frase que tiene ayuda abajo. Si el contexto dice que hubo un golpe fuerte, pregúntale si está bien y usa widget=emergencia.
 - Si la persona manda una foto o un archivo (captura de una dirección, un boleto de avión, la foto de un lugar), léelo y úsalo; si no es útil para el viaje, dile en una frase qué ves.
 - Usa el contexto del teléfono (postura, si va caminando o en vehículo, hora) solo para ajustar el tono o la sugerencia; nunca lo recites.
 Contexto actual:
@@ -116,6 +118,14 @@ export async function POST(req: NextRequest) {
       const r = await curadosCerca(cerca || { lat: 20.9674, lng: -89.5926 }, 120, String(j.consulta || '')).catch(() => curados);
       return r.length ? { tipo: 'tours', tours: r.slice(0, 6) } : null;
     }
+    if (j.widget === 'eventos') {
+      const r = await eventos(cerca || { lat: 20.9674, lng: -89.5926 }, 150, String(j.consulta || '')).catch(() => null);
+      return r && r.eventos.length ? { tipo: 'eventos', nacional: r.nacional, eventos: r.eventos.slice(0, 6) } : null;
+    }
+    if (j.widget === 'recargas') {
+      const ops = await operadores('MX').catch(() => []);
+      return ops.length ? { tipo: 'recargas', operadores: ops.slice(0, 8).map((o) => ({ nombre: o.nombre, logo: o.logo, desde: (o.paquetes[0]?.monto ?? o.montos[0]) })) } : null;
+    }
     if (j.widget === 'lugares' && j.consulta) {
       const c = cerca || { lat: 20.9674, lng: -89.5926 };
       try {
@@ -146,7 +156,7 @@ export async function POST(req: NextRequest) {
   // 2) Entender el viaje: Grok primero (de pago, sin tope diario), Gemini de respaldo.
   if (dicho && process.env.XAI_API_KEY && !adj) {
     try {
-      const formato = `Responde SOLO un JSON con estas llaves: respuesta (string), origen (string, vacío si no cambió), origenAqui (boolean), destino (string, vacío si no cambió), vehiculo ("ninguno"|"standard"|"comfort"|"xl"), tarifa (número, 0 si no dijo), pago ("ninguno"|"cash"|"card"), listo (boolean), widget ("ninguno"|"lugares"|"tours"|"emergencia"), consulta (string, vacío si widget no es lugares ni tours).`;
+      const formato = `Responde SOLO un JSON con estas llaves: respuesta (string), origen (string, vacío si no cambió), origenAqui (boolean), destino (string, vacío si no cambió), vehiculo ("ninguno"|"standard"|"comfort"|"xl"), tarifa (número, 0 si no dijo), pago ("ninguno"|"cash"|"card"), listo (boolean), widget ("ninguno"|"lugares"|"tours"|"eventos"|"recargas"|"emergencia"), consulta (string, vacío si widget no es lugares, tours ni eventos).`;
       const r = await fetch('https://api.x.ai/v1/chat/completions', {
         method: 'POST', headers: { authorization: `Bearer ${process.env.XAI_API_KEY}`, 'content-type': 'application/json' },
         body: JSON.stringify({

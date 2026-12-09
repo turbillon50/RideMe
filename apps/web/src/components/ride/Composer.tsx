@@ -10,7 +10,9 @@ export type CambiosIA = { origen: string; origenAqui: boolean; destino: string; 
 // Widgets (Luis 9-dic-2026): la IA no solo contesta, saca la pieza que toca. Para sumar un servicio, se suma un widget.
 type LugarW = { nombre: string; direccion: string; km?: number; calificacion?: number; resenas?: number; abierto?: boolean; nivel?: number; resena?: string };
 type TourW = { titulo: string; precio?: number; calificacion?: number; resenas?: number; duracion?: string; foto?: string; url: string };
-type Widget = { tipo: 'lugares'; lugares: LugarW[] } | { tipo: 'tours'; destino?: string; tours: TourW[] } | { tipo: 'emergencia'; contacto?: { nombre?: string; tel?: string } };
+type Widget = { tipo: 'lugares'; lugares: LugarW[] } | { tipo: 'tours'; destino?: string; tours: TourW[] } | { tipo: 'emergencia'; contacto?: { nombre?: string; tel?: string } }
+  | { tipo: 'eventos'; nacional?: boolean; eventos: { id: string; nombre: string; fecha?: string; hora?: string; lugar?: string; ciudad?: string; foto?: string; url: string }[] }
+  | { tipo: 'recargas'; operadores: { nombre: string; logo?: string; desde?: number }[] };
 type Turno = { autor: 'yo' | 'ia'; texto: string; listo?: boolean; widget?: Widget; foto?: string };
 type Adjunto = { nombre: string; mime: string; data: string; vista?: string };
 type Estado = { pickup: string; destination: string; vehicleType: string; price: number; paymentMethod: string; lat?: number; lng?: number };
@@ -349,6 +351,42 @@ function WidgetIA({ w, estado, onLugar }: { w: Widget; estado: Estado; onLugar: 
       </motion.div>
     );
   }
+  if (w.tipo === 'eventos') {
+    if (!w.eventos.length) return null;
+    const f = (x?: string) => (x ? new Date(`${x}T12:00:00`).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }) : '');
+    return (
+      <motion.div className="rm-w" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 34, delay: .05 }}>
+        <div className="rm-w-tira" role="list">
+          {w.eventos.map((e) => (
+            <a key={e.id} role="listitem" className="rm-w-lugar rm-w-tour" href={e.url} target="_blank" rel="noopener sponsored" onClick={() => haptic('toque')}>
+              {e.foto && <span className="rm-w-foto"><img src={e.foto} alt="" loading="lazy" /></span>}
+              <b>{e.nombre}</b>
+              <small>{[f(e.fecha) + (e.hora ? ' · ' + e.hora : ''), e.ciudad].filter(Boolean).join(' · ')}</small>
+              <em>Ver boletos</em>
+            </a>
+          ))}
+        </div>
+        <p className="rm-w-nota">{w.nacional ? 'Grandes eventos en México · ' : ''}Boletos oficiales de Ticketmaster</p>
+      </motion.div>
+    );
+  }
+  if (w.tipo === 'recargas') {
+    if (!w.operadores.length) return null;
+    return (
+      <motion.div className="rm-w" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 34, delay: .05 }}>
+        <div className="rm-w-tira" role="list">
+          {w.operadores.map((o, i) => (
+            <a key={i} role="listitem" className="rm-w-lugar rm-w-rec" href="/aliados?p=reloadly" onClick={() => haptic('toque')}>
+              {o.logo ? <img src={o.logo} alt="" loading="lazy" /> : null}
+              <b>{o.nombre}</b>
+              <em>{o.desde ? `Desde $${Math.round(o.desde).toLocaleString('es-MX')}` : 'Ver montos'}</em>
+            </a>
+          ))}
+        </div>
+        <p className="rm-w-nota">Recargas al instante con Reloadly</p>
+      </motion.div>
+    );
+  }
   if (w.tipo === 'tours') {
     if (!w.tours.length) return null;
     return (
@@ -498,6 +536,8 @@ const CSS = `
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 9'%3E%3Cg fill='%23000'%3E%3Ccircle cx='4.5' cy='4.5' r='3.6'/%3E%3Ccircle cx='15' cy='4.5' r='3.6'/%3E%3Ccircle cx='25.5' cy='4.5' r='3.6'/%3E%3Ccircle cx='36' cy='4.5' r='3.6'/%3E%3Ccircle cx='46.5' cy='4.5' r='3.6'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
 .rm-w-cal strong{color:#fff;font-weight:800;font-size:12.5px}
 .rm-w-cal span+span::before{content:'·';margin-right:6px;opacity:.5}
+.rm-w-rec{min-width:150px}
+.rm-w-rec img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#fff;margin-bottom:6px}
 .rm-w-tour{text-decoration:none;padding:0 0 12px;overflow:hidden;background:linear-gradient(180deg,rgba(26,29,22,.97),rgba(16,18,14,.98))!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .rm-w-tour>b,.rm-w-tour>.rm-w-cal,.rm-w-tour>em{margin-left:14px;margin-right:14px}
 .rm-w-tour>b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
