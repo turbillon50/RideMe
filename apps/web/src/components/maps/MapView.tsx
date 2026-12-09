@@ -57,9 +57,13 @@ export function MapView({
   const fantasmas = useRef<{ m: any; lng: number; lat: number; rumbo: number }[]>([]);
   const [listo, setListo] = useState(false);
   const [sinGL, setSinGL] = useState(false);
+  // El botón de ubicarte solo aparece cuando moviste el mapa lejos de ti (o falta el permiso de GPS).
+  const [lejos, setLejos] = useState(false);
+  const focoRef = useRef<LngLat | null>(null);
 
   const gps = location ? { lat: location.latitude, lng: location.longitude } : null;
   const foco = gps || userLocation || origin || center;
+  focoRef.current = gps || userLocation || null;
 
   // Arranque del mapa
   useEffect(() => {
@@ -81,6 +85,13 @@ export function MapView({
           m.addLayer({ id: 'ruta-borde', type: 'line', source: 'ruta', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0B1100', 'line-width': 9, 'line-opacity': 0.9 } });
           m.addLayer({ id: 'ruta-linea', type: 'line', source: 'ruta', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#C6F432', 'line-width': 5 } });
           setListo(true);
+        });
+        m.on('moveend', (ev: any) => {
+          if (!ev?.originalEvent) return; // solo cuando la persona arrastró el mapa
+          const f = focoRef.current; if (!f) return;
+          const c = m.getCenter();
+          const dx = (c.lng - f.lng) * 111320 * Math.cos(f.lat * Math.PI / 180), dy = (c.lat - f.lat) * 110540;
+          setLejos(Math.hypot(dx, dy) > 250);
         });
         m.on('error', () => {});
       } catch { setSinGL(true); }
@@ -192,8 +203,8 @@ export function MapView({
         ? <img src={estatica} alt="Mapa" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         : <div ref={caja} style={{ position: 'absolute', inset: 0 }} />}
 
-      {showGpsButton && (
-        <button onClick={requestPermission} aria-label="Centrar en mi ubicación" className="rm-orb"
+      {showGpsButton && (!gps || lejos) && (
+        <button onClick={() => { const f = focoRef.current; if (f && mapa.current) { mapa.current.easeTo({ center: [f.lng, f.lat], duration: 600 }); setLejos(false); } else requestPermission(); }} aria-label="Centrar en mi ubicación" className="rm-orb"
           style={gpsArriba ? { position: 'absolute', top: 'calc(env(safe-area-inset-top) + 78px)', right: 16, width: 44, height: 44, zIndex: 2 } : { position: 'absolute', bottom: 80, right: 14, width: 46, height: 46, zIndex: 2 }}>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke={gps ? '#E4FF4A' : '#F2F5EE'} strokeWidth="2.2"
             style={isLoading ? { animation: 'spin 1s linear infinite' } : undefined}>
