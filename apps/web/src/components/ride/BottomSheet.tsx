@@ -174,7 +174,7 @@ export function BottomSheet({ onPuntos, onFase }: {
           transition={{ duration: .32, ease: [.16, 1, .3, 1] }}>
           <p className="rm-p-hola">{nombre ? `Hola, ${nombre}` : "Hola"}</p>
           <h1 className="rm-p-titulo">¿A dónde vamos?</h1>
-          <p className="rm-p-sub">Escríbelo o dilo con tu voz. Tú pones la tarifa.</p>
+          <p className="rm-p-sub">Escríbele o háblale a Seeker. Tú pones la tarifa.</p>
         </motion.div>
       ) : (
         <motion.div key="armar" className="rm-p-hoja"

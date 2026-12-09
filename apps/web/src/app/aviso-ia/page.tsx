@@ -10,9 +10,9 @@ export default function AvisoIAPage() {
   return (
     <Documento
       titulo="Asistente con inteligencia artificial y uso de datos"
-      intro={`En ${m.app} puedes pedir tu viaje escribiendo o hablando con un asistente de inteligencia artificial (IA). Aquí te explicamos qué hace, qué nunca hace solo y qué datos usa. Complementa el Aviso de privacidad y los Términos de ${m.operador}.`}
+      intro={`En ${m.app} puedes pedir tu viaje escribiendo o hablando con Seeker, nuestro asistente de inteligencia artificial (IA). Aquí te explicamos qué hace, qué nunca hace solo y qué datos usa. Complementa el Aviso de privacidad y los Términos de ${m.operador}.`}
       secciones={[
-        { t: 'Qué hace el asistente', p: [
+        { t: 'Qué hace Seeker', p: [
           'Entiende lo que escribes o dices y arma tu viaje: lugar de recogida, destino, tipo de vehículo, tarifa propuesta y forma de pago.',
           'Te muestra lugares y opciones; tú decides con tu dedo.',
           'Hablas con una máquina, no con una persona. Para hablar con alguien del equipo usa Ayuda en el menú.',

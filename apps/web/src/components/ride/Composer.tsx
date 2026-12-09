@@ -177,14 +177,14 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
   const mostrarPedir = !compacto && !!ultimo?.listo && puedePedir && !pensando;
 
   return (
-    <div className="rm-comp rm-escala" data-compacto={compacto ? '1' : '0'} role="region" aria-label="Pide tu viaje con la IA">
+    <div className="rm-comp rm-escala" data-compacto={compacto ? '1' : '0'} role="region" aria-label="Pide tu viaje con Seeker">
       {!(verHilo && (hilo.length > 0 || pensando)) && arriba}
       <AnimatePresence>
         {verHilo && (hilo.length > 0 || pensando) && (
           <motion.div className="rm-hilo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }}
             transition={{ type: 'spring', stiffness: 380, damping: 32 }}>
             <div className="rm-hilo-cab">
-              <span className="rm-hilo-sello"><i />RideMe IA</span>
+              <span className="rm-hilo-sello"><i />Seeker</span>
               <button type="button" onClick={() => { setVerHilo(false); haptic('toque'); }} aria-label="Ocultar conversación">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 9l6 6 6-6" /></svg>
               </button>
@@ -200,7 +200,7 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
                   {t.widget && <WidgetIA w={t.widget} estado={estado} onLugar={(l) => mandar({ texto: `Llévame a ${l.nombre}${l.direccion ? ', ' + l.direccion : ''}` })} />}
                 </div>
               ))}
-              {pensando && <p className="rm-bur rm-bur-ia rm-puntos" aria-label="Pensando"><span /><span /><span /></p>}
+              {pensando && <p className="rm-bur rm-bur-ia rm-puntos" aria-label="Seeker está pensando"><span /><span /><span /></p>}
             </div>
             {mostrarPedir && (
               <motion.button type="button" className="rm-comp-pedir" onClick={() => { haptic('exito'); onPedir(); }} disabled={pidiendo}
@@ -268,7 +268,7 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
               <input ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)}
                 onFocus={() => { if (hilo.length) setVerHilo(true); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviarTexto(); } }}
-                placeholder={compacto ? 'Cámbiale algo con tu voz o escribiendo…' : hilo.length ? 'Escríbele a la IA…' : 'Ej. Llévame al aeropuerto, ofrezco 180'} enterKeyHint="send" aria-label="Escribe a dónde vas" />
+                placeholder={compacto ? 'Cámbiale algo con tu voz o escribiendo…' : hilo.length ? 'Escríbele a Seeker…' : 'Pídeselo a Seeker: llévame al aeropuerto, ofrezco 180'} enterKeyHint="send" aria-label="Escribe a dónde vas" />
             </div>
             {texto.trim() || adjunto ? (
               <motion.button type="button" key="env" className="rm-comp-orb" onClick={enviarTexto} disabled={pensando} aria-label="Enviar"
