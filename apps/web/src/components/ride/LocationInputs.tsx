@@ -63,10 +63,15 @@ export function LocationInputs({ pickup, destination, onPickupChange, onDestinat
   const ref = cerca ?? { lat: 20.9674, lng: -89.5926 }
 
   useEffect(() => { onFoco?.(activo) }, [activo, onFoco])
+  // Modo búsqueda: mientras escribes una dirección, la hoja sube arriba y solo quedan los campos y las sugerencias.
+  useEffect(() => {
+    if (activo) document.body.dataset.buscando = '1'; else delete document.body.dataset.buscando
+    return () => { delete document.body.dataset.buscando }
+  }, [activo])
 
   useEffect(() => {
     const q = texto.trim()
-    if (!activo || q.length < 2 || texto === elegido.current) { setLista([]); setCargando(false); return }
+    if (!activo || q.length < 1 || texto === elegido.current) { setLista([]); setCargando(false); return }
     setCargando(true)
     const ctl = new AbortController()
     const t = setTimeout(async () => {
@@ -74,7 +79,7 @@ export function LocationInputs({ pickup, destination, onPickupChange, onDestinat
         const r = await buscarLugares(q, ref, ctl.signal)
         setLista(r); setBuscado(q); setMarca(-1); setCargando(false)
       } catch { /* cancelada por otra tecla */ }
-    }, 220)
+    }, 160)
     return () => { clearTimeout(t); ctl.abort() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [texto, activo, ref.lat, ref.lng])
@@ -143,10 +148,10 @@ export function LocationInputs({ pickup, destination, onPickupChange, onDestinat
     )
   }
 
-  const verLista = !!activo && (lista.length > 0 || cargando || texto.trim().length < 2 || (!cargando && buscado === texto.trim() && lista.length === 0))
+  const verLista = !!activo && (lista.length > 0 || cargando || texto.trim().length < 1 || (!cargando && buscado === texto.trim() && lista.length === 0))
 
   return (
-    <div className="relative flex flex-col gap-3">
+    <div className="rm-busca relative flex flex-col gap-3">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       {campo('origen')}
       <motion.button
@@ -165,13 +170,13 @@ export function LocationInputs({ pickup, destination, onPickupChange, onDestinat
         {verLista && (
           <motion.div initial={{ opacity: 0, y: -8, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: .99 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }} className="rm-lug" role="listbox" aria-label="Lugares">
-            <button type="button" className="rm-lug-fila rm-lug-aqui" onMouseDown={(e) => e.preventDefault()} onClick={usarAqui}>
+            {texto.trim().length < 1 && <button type="button" className="rm-lug-fila rm-lug-aqui" onMouseDown={(e) => e.preventDefault()} onClick={usarAqui}>
               <Icono tipo="aqui" />
               <span className="rm-lug-txt">
                 <span className="rm-lug-nom">{ubicando ? 'Buscándote…' : 'Usar mi ubicación actual'}</span>
                 <span className="rm-lug-dir">Con el GPS de tu teléfono</span>
               </span>
-            </button>
+            </button>}
             {cargando && lista.length === 0 && [0, 1, 2].map(i => (
               <div key={i} className="rm-lug-fila" aria-hidden><span className="rm-lug-ico rm-sk" /><span className="rm-lug-txt"><span className="rm-sk rm-sk-1" /><span className="rm-sk rm-sk-2" /></span></div>
             ))}
@@ -187,7 +192,7 @@ export function LocationInputs({ pickup, destination, onPickupChange, onDestinat
                 {distancia(l.km) && <span className="rm-lug-km">{distancia(l.km)}</span>}
               </button>
             ))}
-            {!cargando && texto.trim().length >= 2 && buscado === texto.trim() && lista.length === 0 && (
+            {!cargando && texto.trim().length >= 1 && buscado === texto.trim() && lista.length === 0 && (
               <p className="rm-lug-vacio">No encontramos “{texto.trim()}”. Prueba con la calle y la colonia.</p>
             )}
           </motion.div>
@@ -198,6 +203,15 @@ export function LocationInputs({ pickup, destination, onPickupChange, onDestinat
 }
 
 const CSS = `
+.rm-p-hoja .rm-campo-lug{background:#171B12;border-color:rgba(198,244,50,.38)}
+.rm-p-hoja .rm-campo-lug.is-on{background:#1D2216;border-color:#C6F432}
+.rm-p-hoja .rm-campo-lug input{color:#FFFFFF}
+.rm-p-hoja .rm-campo-lug input::placeholder{color:#A9B29E}
+.rm-p-hoja .rm-lug{background:#11140D;border-color:rgba(198,244,50,.32)}
+.rm-p-hoja .rm-lug-nom{color:#FFFFFF}
+.rm-p-hoja .rm-lug-dir{color:#BAC3AF}
+.rm-p-hoja .rm-lug-mark{color:#D4F75A}
+.rm-p-hoja .rm-lug-km{color:#FFFFFF;background:#1D2216}
 .rm-campo-lug{position:relative;display:flex;align-items:center;gap:12px;min-height:54px;padding:0 54px 0 16px;border-radius:16px;
  background:var(--surface-2);border:1.5px solid var(--border-hover);transition:border-color .15s,box-shadow .15s,background .15s}
 .rm-campo-lug.is-on{border-color:#C6F432;box-shadow:0 0 0 4px rgba(198,244,50,.18),0 10px 24px -12px rgba(0,0,0,.45);background:var(--surface)}
