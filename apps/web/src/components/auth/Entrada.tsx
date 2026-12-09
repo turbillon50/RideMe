@@ -1,4 +1,5 @@
 'use client';
+import { haptic } from '@/lib/haptics';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -78,6 +79,20 @@ function Ojo({ abierto }: { abierto: boolean }) {
   );
 }
 
+// Llave de este teléfono: 'espera' = ya tomamos la cara, falta amarrarla a la cuenta; 'amarrada' = ya entra con la cara.
+const LLAVE = 'rideme-llave';
+const llaveLocal = () => { try { return localStorage.getItem(LLAVE) || ''; } catch { return ''; } };
+const setLlaveLocal = (v: string) => { try { v ? localStorage.setItem(LLAVE, v) : localStorage.removeItem(LLAVE); } catch {} };
+
+function Cara() {
+  return (
+    <svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M6 15V10a4 4 0 0 1 4-4h5M33 6h5a4 4 0 0 1 4 4v5M42 33v5a4 4 0 0 1-4 4h-5M15 42h-5a4 4 0 0 1-4-4v-5" />
+      <path d="M17 18v3M31 18v3M24 19v8h-2M18 32c3.5 3 8.5 3 12 0" />
+    </svg>
+  );
+}
+
 export function Entrada({ modo }: { modo: Modo }) {
   const params = useSearchParams();
   const { isLoaded: listoIn, signIn, setActive: activarIn } = useSignIn();
@@ -134,18 +149,47 @@ export function Entrada({ modo }: { modo: Modo }) {
     } catch (e) { setError(mensaje(e)); setOcupado(false); }
   };
 
-  const [conLlave, setConLlave] = useState(false);
-  useEffect(() => { setConLlave(typeof window !== 'undefined' && !!(window as any).PublicKeyCredential); }, []);
-  const conPasskey = async () => {
-    if (!listo || !signIn || ocupado) return;
+  // Entrada (Luis 9-dic-2026): 1) tu cara  2) la esfera de Google  3) "Entrar de otra manera" con tus datos.
+  const [fase, setFase] = useState<'cara' | 'google' | 'otra'>('google');
+  const [yaAmarrada, setYaAmarrada] = useState(false);
+  useEffect(() => {
+    const hay = typeof window !== 'undefined' && !!(window as any).PublicKeyCredential;
+    const l = llaveLocal();
+    setYaAmarrada(l === 'amarrada');
+    setFase(hay && l !== 'espera' ? 'cara' : 'google');
+  }, []);
+
+  const crearLlave = async () => {
+    const { startRegistration } = await import('@simplewebauthn/browser');
+    const op = await fetch('/api/llave/crear').then((r) => r.json());
+    const resp = await startRegistration({ optionsJSON: op });
+    const r = await fetch('/api/llave/crear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(resp) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'No se pudo guardar tu Face ID.');
+    setLlaveLocal('espera'); haptic('exito'); setFase('google');
+  };
+  const entrarConLlave = async (): Promise<'listo' | 'nueva'> => {
+    const { startAuthentication } = await import('@simplewebauthn/browser');
+    const op = await fetch('/api/llave/entrar').then((r) => r.json());
+    const resp = await startAuthentication({ optionsJSON: op });
+    const r = await fetch('/api/llave/entrar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(resp) });
+    const d = await r.json();
+    if (r.status === 404 || d.pendiente) return 'nueva';
+    if (!r.ok || !d.ticket) throw new Error(d.error || 'No pudimos validar tu Face ID.');
+    const si: any = await signIn!.create({ strategy: 'ticket', ticket: d.ticket } as any);
+    if (si.status === 'complete') { haptic('exito'); await terminar(si.createdSessionId, 'in'); return 'listo'; }
+    throw new Error('Tu cuenta pide otra verificación. Entra con Google o con tus datos.');
+  };
+  const conCara = async () => {
+    if (!listo || ocupado) return;
     setError(''); setOcupado(true);
     try {
-      const r = await (signIn as any).authenticateWithPasskey({ flow: 'discoverable' });
-      if (r.status === 'complete') await terminar(r.createdSessionId, 'in');
-      else if (r.status === 'needs_second_factor' && (await pedirSegundo(r))) { /* pide su código */ }
-      else setError('No pudimos entrar con tu huella. Usa tu contraseña.');
+      if (yaAmarrada) {
+        if ((await entrarConLlave()) === 'nueva') { setLlaveLocal(''); setYaAmarrada(false); await crearLlave(); }
+      } else await crearLlave();
     } catch (e: any) {
-      if (e?.name !== 'NotAllowedError') setError(mensaje(e));
+      haptic('error');
+      setError(e?.name === 'NotAllowedError' ? 'No se tomó tu cara. Toca otra vez, o entra de otra manera.' : e?.message || mensaje(e));
     } finally { setOcupado(false); }
   };
 
@@ -221,17 +265,34 @@ export function Entrada({ modo }: { modo: Modo }) {
         <span>Ride<b>Me</b></span>
       </Link>
 
+      {paso === 'datos' && fase === 'cara' ? (
+        <section className="rm-caja rm-caja--cara">
+          <h1>{yaAmarrada ? 'Entra con tu cara' : 'Tu cara es tu llave'}</h1>
+          <p className="rm-sub">{yaAmarrada ? 'Un toque y estás dentro.' : 'Toca y mira tu teléfono. Desde hoy entras a RideMe solo con tu cara.'}</p>
+          <button type="button" className="rm-cara" onClick={conCara} disabled={!listo || ocupado} aria-label="Entrar con Face ID o huella">
+            <span className="rm-g-brillo" aria-hidden />
+            {ocupado ? <span className="rm-giro rm-giro--claro" aria-label="Cargando" /> : <Cara />}
+          </button>
+          <p className="rm-cara-pie">Face ID o huella</p>
+          {error && <p className="rm-error" role="alert">{error}</p>}
+          <button type="button" className="rm-link rm-otra" onClick={() => { setError(''); setFase(conGoogleActivo ? 'google' : 'otra'); }}>Entrar de otra manera</button>
+        </section>
+      ) : (
       <section className="rm-caja">
         <h1>{titulo}</h1>
-        <p className="rm-sub">{sub}</p>
+        <p className="rm-sub">{paso === 'datos' && fase === 'google' && conGoogleActivo ? (llaveLocal() === 'espera' ? 'Tu cara ya quedó. Ahora toca la G y listo.' : 'Toca la G y entras en un segundo.') : sub}</p>
 
         {paso === 'datos' && conGoogleActivo && (
           <>
             <BotonGoogle onClick={conGoogle} ocupado={!listo || ocupado} />
-            <div className="rm-o"><span />o con tu usuario<span /></div>
+            {fase === 'google' && (
+              <button type="button" className="rm-link rm-otra" onClick={() => { setError(''); setFase('otra'); }}>Entrar de otra manera</button>
+            )}
+            {fase === 'otra' && <div className="rm-o"><span />con tus datos<span /></div>}
           </>
         )}
 
+        {!(paso === 'datos' && conGoogleActivo && fase === 'google') && (
         <form onSubmit={enviar} className="rm-form" noValidate>
           {paso === 'datos' && (
             <>
@@ -290,12 +351,9 @@ export function Entrada({ modo }: { modo: Modo }) {
               {factor === 'totp' ? 'No tengo mi teléfono: usar un código de respaldo' : 'Usar mi app autenticadora'}
             </button>
           )}
-          {modo === 'entrar' && paso === 'datos' && conLlave && (
-            <button type="button" className="rm-llave" onClick={conPasskey} disabled={!listo || ocupado}>
-              <Huella /> Entrar con huella o Face ID
-            </button>
-          )}
         </form>
+        )}
+        {paso === 'datos' && fase === 'google' && conGoogleActivo && error && <p className="rm-error" role="alert">{error}</p>}
 
         {paso === 'datos' && (
           <p className="rm-cambio">
@@ -308,6 +366,7 @@ export function Entrada({ modo }: { modo: Modo }) {
           <p className="rm-legal">Al crear tu cuenta aceptas los <Link href="/terminos">términos</Link> y el <Link href="/privacidad">aviso de privacidad</Link>.</p>
         )}
       </section>
+      )}
     </main>
   );
 }
@@ -370,4 +429,14 @@ const CSS = `
 .rm-cambio a,.rm-legal a{color:#D6FF3A;font-weight:800;text-decoration:none}
 .rm-cambio a:hover,.rm-legal a:hover{text-decoration:underline}
 .rm-legal{margin-top:12px;color:#A9B29E;font-size:12.5px;line-height:1.5}
+.rm-caja--cara{padding-top:38px;padding-bottom:22px}
+.rm-cara{position:relative;width:148px;height:148px;margin-top:6px;border-radius:44px;border:0;cursor:pointer;overflow:hidden;display:grid;place-items:center;color:#D6FF3A;
+ background:radial-gradient(circle at 34% 24%,#4a4a4a 0%,#1e1e1e 26%,#0a0a0a 60%,#000 100%);
+ box-shadow:0 24px 48px -16px rgba(0,0,0,.95),0 0 0 1px rgba(198,244,50,.4),0 0 40px -6px rgba(198,244,50,.32),inset 0 -14px 22px rgba(255,255,255,.06),inset 0 10px 16px rgba(255,255,255,.14);
+ transition:transform .16s var(--e-resorte),box-shadow .16s}
+.rm-cara:active{transform:scale(.93);box-shadow:0 8px 18px -8px rgba(0,0,0,.9),0 0 0 1px rgba(198,244,50,.5),inset 0 12px 20px rgba(0,0,0,.6)}
+.rm-cara svg{position:relative;filter:drop-shadow(0 0 10px rgba(214,255,58,.45))}
+.rm-cara-pie{margin:14px 0 4px;color:#9AA391;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.rm-giro--claro{border-color:rgba(214,255,58,.25);border-top-color:#D6FF3A}
+.rm-otra{margin-top:18px;color:#E6EBDF;font-weight:600;text-decoration:underline;text-decoration-color:rgba(214,255,58,.55);text-underline-offset:4px}
 `;

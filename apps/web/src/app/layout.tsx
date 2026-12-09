@@ -6,6 +6,7 @@ import { Providers } from './providers';
 import { Splash } from '@/components/Splash';
 import { Hapticos } from '@/components/Hapticos';
 import { Letra } from '@/components/Letra';
+import { AmarrarLlave } from '@/components/AmarrarLlave';
 
 export const metadata = {
   title: 'RideMe — Tú pones la tarifa',
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Splash />
         <Hapticos />
         <Letra />
+        {clerkEnabled && <AmarrarLlave />}
         <Providers>{children}</Providers>
       </body>
     </html>
