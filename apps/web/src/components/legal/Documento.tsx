@@ -3,8 +3,8 @@ import { MARCA, LEGAL_FECHA, LEGAL_VERSION } from '@/lib/marca';
 
 export function Documento({ titulo, intro, secciones }: { titulo: string; intro: string; secciones: { t: string; p: (string | string[])[] }[] }) {
   return (
-    <main className="mx-auto max-w-2xl px-5 pb-24 pt-10 text-[var(--ink)]">
-      <Link href="/" className="text-sm text-[var(--muted)]">← {MARCA.app}</Link>
+    <main className="mx-auto max-w-2xl px-5 pb-24 text-[var(--ink)]" style={{ paddingTop: "calc(env(safe-area-inset-top) + 14px)" }}>
+      <Link href="/" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/10 px-4 text-sm font-semibold text-[var(--ink)]">← {MARCA.app}</Link>
       <h1 className="mt-6 font-display text-3xl font-bold leading-tight sm:text-4xl">{titulo}</h1>
       <p className="mt-2 text-xs uppercase tracking-[0.14em] text-[var(--muted)]">Última actualización: {LEGAL_FECHA} · versión {LEGAL_VERSION}</p>
       <p className="mt-6 leading-relaxed text-[var(--muted)]">{intro}</p>

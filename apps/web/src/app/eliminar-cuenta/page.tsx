@@ -22,8 +22,8 @@ export default function EliminarCuentaPage() {
   };
 
   return (
-    <main className="mx-auto max-w-xl px-5 pb-24 pt-10 text-[var(--ink)]">
-      <Link href="/" className="text-sm text-[var(--muted)]">← {MARCA.app}</Link>
+    <main className="mx-auto max-w-xl px-5 pb-24 text-[var(--ink)]" style={{ paddingTop: "calc(env(safe-area-inset-top) + 14px)" }}>
+      <Link href="/" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/10 px-4 text-sm font-semibold text-[var(--ink)]">← {MARCA.app}</Link>
       <h1 className="mt-6 font-display text-3xl font-bold">Eliminar mi cuenta</h1>
       <p className="mt-4 leading-relaxed text-[var(--muted)]">
         Al eliminar tu cuenta borramos tu nombre, correo, teléfono, foto, direcciones guardadas, contacto de confianza y dispositivos para avisos, y cerramos tu sesión en todos lados. Si eres conductor, también tus documentos y tu ubicación.

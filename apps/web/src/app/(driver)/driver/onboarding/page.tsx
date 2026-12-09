@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
@@ -149,9 +148,14 @@ export default function OnboardingConductor() {
   );
 
   return (
-    <div style={{ minHeight: '100vh', background: C.bg, padding: '20px 18px 120px', maxWidth: 520, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-        <Link href="/" style={{ color: C.muted, fontSize: 13, textDecoration: 'none' }}>← {MARCA.app}</Link>
+    <div style={{ minHeight: '100vh', background: C.bg, padding: 'calc(env(safe-area-inset-top) + 10px) 18px 120px', maxWidth: 520, margin: '0 auto' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, minHeight: 44 }}>
+        <button type="button" aria-label="Regresar"
+          onClick={() => { if (paso > 0) { setError(''); setPaso(p => p - 1); } else if (window.history.length > 1) router.back(); else router.push('/app'); }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 14px 0 10px', borderRadius: 999, border: `1px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+          {paso > 0 ? 'Atrás' : 'Salir'}
+        </button>
         {paso === 4 && <button onClick={() => setPaso(5)} style={{ background: 'none', border: 'none', color: C.muted, fontSize: 13, cursor: 'pointer' }}>Saltar</button>}
       </div>
 
