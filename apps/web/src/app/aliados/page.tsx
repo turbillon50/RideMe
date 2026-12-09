@@ -132,7 +132,7 @@ export default function AliadosPage() {
                       {t.duracion ? <span> · {t.duracion}</span> : null}
                       {t.destino ? <span> · {t.destino}</span> : null}
                     </p>
-                    <p className="ali-card-p">{t.precio ? <>Desde <b>${n(t.precio)}</b> MXN</> : 'Ver precio'} <span>Reservar</span></p>
+                    <p className="ali-card-p"><em>{t.precio ? <>Desde <b>${n(t.precio)}</b> MXN</> : 'Ver precio'}</em><span>Reservar</span></p>
                   </div>
                 </a>
               ))}
@@ -154,7 +154,7 @@ export default function AliadosPage() {
                     <p className="ali-card-f">{fechaTxt(e.fecha)}{e.hora ? ` · ${e.hora}` : ''}</p>
                     <p className="ali-card-t">{e.nombre}</p>
                     <p className="ali-card-m">{[e.lugar, e.ciudad].filter(Boolean).join(' · ')}{e.km != null ? ` · ${n(e.km)} km` : ''}</p>
-                    <p className="ali-card-p">{e.desde ? <>Desde <b>${n(Math.round(e.desde))}</b> {e.moneda}</> : e.tipo || 'Boletos'} <span>Boletos</span></p>
+                    <p className="ali-card-p"><em>{e.desde ? <>Desde <b>${n(Math.round(e.desde))}</b> {e.moneda}</> : e.tipo || 'Evento'}</em><span>Boletos</span></p>
                   </div>
                 </a>
               ))}
@@ -236,6 +236,7 @@ const CSS = `
 .ali-card-m{margin:0;color:#98A28F;font-size:12.5px}
 .ali-card-m b{color:#fff}
 .ali-card-p{margin:4px 0 0;display:flex;align-items:center;justify-content:space-between;font-size:13.5px;color:#D9E0D2}
+.ali-card-p em{font-style:normal}
 .ali-card-p b{color:#fff;font-size:15px}
 .ali-card-p span{padding:7px 12px;border-radius:10px;background:rgba(198,244,50,.12);color:#D6FF3A;font-weight:800;font-size:12.5px}
 .ali-ops{display:grid;grid-template-columns:1fr;gap:10px}
