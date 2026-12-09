@@ -1,0 +1,32 @@
+// Aliado: Reloadly (recargas de tiempo aire y datos). Catálogo real de compañías y montos por país.
+let tok: { t: number; v: string } | null = null;
+const cache = new Map<string, { t: number; v: Operador[] }>();
+export type Operador = { id: number; nombre: string; logo?: string; montos: number[]; min?: number; max?: number; moneda?: string; datos: boolean; paquetes: { monto: number; texto: string }[] };
+
+async function token() {
+  if (tok && Date.now() - tok.t < 50 * 60_000) return tok.v;
+  const r = await fetch('https://auth.reloadly.com/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
+    body: JSON.stringify({ client_id: process.env.RELOADLY_CLIENT_ID, client_secret: process.env.RELOADLY_CLIENT_SECRET, grant_type: 'client_credentials', audience: 'https://topups.reloadly.com' }) });
+  const d: any = await r.json();
+  if (!d?.access_token) throw new Error('Reloadly sin acceso');
+  tok = { t: Date.now(), v: d.access_token };
+  return tok.v;
+}
+
+export async function operadores(pais = 'MX'): Promise<Operador[]> {
+  if (!process.env.RELOADLY_CLIENT_ID) return [];
+  const hit = cache.get(pais);
+  if (hit && Date.now() - hit.t < 6 * 3600_000) return hit.v;
+  const r = await fetch(`https://topups.reloadly.com/operators/countries/${pais}?includeBundles=true&includeData=true&includePin=false`, {
+    headers: { Authorization: `Bearer ${await token()}`, Accept: 'application/com.reloadly.topups-v1+json' }, signal: AbortSignal.timeout(12000) });
+  const d: any = await r.json();
+  const v: Operador[] = (Array.isArray(d) ? d : []).map((o: any) => ({
+    id: o.id ?? o.operatorId, nombre: o.name, logo: o.logoUrls?.[0],
+    montos: (o.localFixedAmounts?.length ? o.localFixedAmounts : o.fixedAmounts || []).slice(0, 12),
+    min: o.localMinAmount ?? o.minAmount, max: o.localMaxAmount ?? o.maxAmount,
+    moneda: o.destinationCurrencyCode, datos: !!(o.data || o.bundle),
+    paquetes: Object.entries(o.localFixedAmountsDescriptions || o.fixedAmountsDescriptions || {}).slice(0, 12).map(([m, t]) => ({ monto: Number(m), texto: String(t) })),
+  })).filter((o) => o.nombre);
+  cache.set(pais, { t: Date.now(), v });
+  return v;
+}

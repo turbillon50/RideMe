@@ -133,3 +133,19 @@ export async function recomendarIA(tours: Tour[], contexto: string): Promise<{ c
   }
   return elegidas.filter((e) => validos.has(e.c)).map((e) => ({ codigo: e.c, motivo: String(e.m || '').slice(0, 120) }));
 }
+
+/** Volumen real de Viator cerca de un punto: cuántas experiencias hay en los destinos dentro del radio. */
+export async function volumenViator(c: { lat: number; lng: number }, radioKm: number) {
+  const k = process.env.VIATOR_API_KEY;
+  if (!k) return { total: 0, destinos: [] as { nombre: string; km: number; total: number }[] };
+  const todos = await destinos(k);
+  const cerca = todos.filter((d) => d.tipo !== 'COUNTRY' && d.tipo !== 'REGION')
+    .map((d) => ({ ...d, km: kmEntre(c, d) })).filter((d) => d.km <= radioKm).sort((a, b) => a.km - b.km).slice(0, 6);
+  const res = await Promise.all(cerca.map(async (d) => {
+    const r = await fetch(`${API}/products/search`, { method: 'POST', headers: cabeceras(k), signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({ filtering: { destination: d.id }, pagination: { start: 1, count: 1 }, currency: 'MXN' }) }).catch(() => null);
+    const j: any = r?.ok ? await r.json().catch(() => null) : null;
+    return { nombre: d.nombre, km: Math.round(d.km), total: Number(j?.totalCount) || 0 };
+  }));
+  return { total: res.reduce((s, x) => s + x.total, 0), destinos: res };
+}

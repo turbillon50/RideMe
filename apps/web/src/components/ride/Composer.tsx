@@ -235,7 +235,7 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
                 <div className="rm-cajon-grid">
                   {onDireccion && <Pieza nombre="Dirección" icono="dir" onClick={() => { setMenuMas(false); haptic('toque'); onDireccion(); }} />}
                   <Pieza nombre="Proveedores" icono="prov" onClick={() => { setAviso('proveedores'); haptic('toque'); }} />
-                  <Pieza nombre="Aliados" icono="ali" onClick={() => { setAviso('aliados'); haptic('toque'); }} />
+                  <Pieza nombre="Aliados" icono="ali" onClick={() => { haptic('toque'); location.href = '/aliados'; }} />
                   <Pieza nombre="Socios" icono="soc" onClick={() => { setAviso('socios'); haptic('toque'); }} />
                   <Pieza nombre="Subir" icono="sub" onClick={() => { haptic('toque'); inFotos.current?.click(); }} />
                   <Pieza nombre="Ajustes" icono="aj" onClick={() => { setMenuMas(false); haptic('toque'); window.dispatchEvent(new Event('rm-abrir-menu')); }} />

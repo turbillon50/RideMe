@@ -200,12 +200,12 @@ export function MapViewGoogle({
 
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: '#0B0D0A' }}>
-      <div ref={caja} style={{ position: 'absolute', inset: 0 }} />
+      <div ref={caja} className="rm-mapa-g" style={{ position: 'absolute', inset: 0 }} />
 
       {showGpsButton && (!gps || lejos) && (
         <button onClick={() => { const f = focoRef.current; if (f && mapa.current) { mapa.current.panTo(f); mapa.current.setZoom(16); setLejos(false); } else requestPermission(); }}
           aria-label="Centrar en mi ubicación" className="rm-orb"
-          style={gpsArriba ? { position: 'absolute', top: 'calc(env(safe-area-inset-top) + 78px)', right: 16, width: 44, height: 44, zIndex: 2 } : { position: 'absolute', bottom: 80, right: 14, width: 46, height: 46, zIndex: 2 }}>
+          style={gpsArriba ? { position: 'absolute', top: 'calc(env(safe-area-inset-top) + 34px + 64px * var(--letra, 1))', right: 16, width: 44, height: 44, zIndex: 2 } : { position: 'absolute', bottom: 80, right: 14, width: 46, height: 46, zIndex: 2 }}>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke={gps ? ACENTO : '#F2F5EE'} strokeWidth="2.2" style={isLoading ? { animation: 'spin 1s linear infinite' } : undefined}>
             <circle cx="12" cy="12" r="3.2" /><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" />
           </svg>

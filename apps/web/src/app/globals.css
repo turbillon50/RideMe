@@ -320,7 +320,7 @@ button:not(:disabled):active, [role="button"]:active, .tocable:active, a[data-ha
 :focus-visible { outline: 2px solid #D6FF3A; outline-offset: 2px; }
 /* Letra a la medida de quien la lee: sigue el tamaño del teléfono y el que escoja en el menú.
    El mapa no se escala; todo lo que se lee, sí. */
-body:not(.rm-mapa) > * { zoom: var(--letra); }
+body:not(.rm-mapa):not(:has(.rm-mapa-g)) > * { zoom: var(--letra); }
 .rm-mapa .rm-escala { zoom: var(--letra); }
 
 .rm-vidrio { background: var(--vidrio); -webkit-backdrop-filter: var(--vidrio-blur); backdrop-filter: var(--vidrio-blur); box-shadow: var(--vidrio-luz), var(--vidrio-canto); }
