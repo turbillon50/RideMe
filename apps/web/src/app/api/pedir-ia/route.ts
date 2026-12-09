@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
-import { buscar, km } from '@/lib/lugares-motor';
+import { buscar, km, recomendados } from '@/lib/lugares-motor';
 
 // La IA de RideMe: entiende texto o audio y arma el viaje. Nunca pide ni cobra sola:
 // solo propone cambios; el pasajero confirma con su dedo.
@@ -108,6 +108,8 @@ export async function POST(req: NextRequest) {
     if (j.widget === 'lugares' && j.consulta) {
       const c = cerca || { lat: 20.9674, lng: -89.5926 };
       try {
+        const r = await recomendados(String(j.consulta).slice(0, 80), c).catch(() => null);
+        if (r && r.length) return { tipo: 'lugares', lugares: r };
         const l = await buscar(String(j.consulta).slice(0, 80), c);
         return { tipo: 'lugares', lugares: l.filter((x) => x.tipo !== 'calle' && x.tipo !== 'zona').slice(0, 6).map((x) => ({
           nombre: x.nombre, direccion: x.direccion, km: x.lat != null && x.lng != null ? Math.round(km(c, { lat: x.lat, lng: x.lng }) * 10) / 10 : undefined })) };

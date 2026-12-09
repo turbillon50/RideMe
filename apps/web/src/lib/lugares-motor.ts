@@ -142,3 +142,39 @@ export async function aqui(c: { lat: number; lng: number }) {
   const p = d?.features?.[0]?.properties;
   return p ? { nombre: p.name || 'Mi ubicación', direccion: p.full_address || p.place_formatted || '' } : null;
 }
+
+// Recomendaciones con reseñas (Google Places New · searchText). Solo cuando hay GOOGLE_PLACES_KEY.
+export type Cercano = { nombre: string; direccion: string; lat?: number; lng?: number; km?: number;
+  calificacion?: number; resenas?: number; abierto?: boolean; nivel?: number; resena?: string };
+const NIVEL: Record<string, number> = { PRICE_LEVEL_INEXPENSIVE: 1, PRICE_LEVEL_MODERATE: 2, PRICE_LEVEL_EXPENSIVE: 3, PRICE_LEVEL_VERY_EXPENSIVE: 4 };
+const cacheR = new Map<string, { t: number; v: Cercano[] }>();
+export async function recomendados(q: string, c: { lat: number; lng: number }): Promise<Cercano[] | null> {
+  if (!GOOGLE) return null;
+  const clave = `${quita(q)}|${c.lat.toFixed(2)},${c.lng.toFixed(2)}`;
+  const hit = cacheR.get(clave);
+  if (hit && Date.now() - hit.t < 10 * 60_000) return hit.v;
+  const d: any = await conTiempo(fetch('https://places.googleapis.com/v1/places:searchText', {
+    method: 'POST', cache: 'no-store',
+    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': GOOGLE,
+      'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.shortFormattedAddress,places.location,places.rating,places.userRatingCount,places.currentOpeningHours.openNow,places.priceLevel,places.reviews' },
+    body: JSON.stringify({ textQuery: q, languageCode: 'es', regionCode: 'MX', maxResultCount: 8,
+      locationBias: { circle: { center: { latitude: c.lat, longitude: c.lng }, radius: 8000 } } }),
+  }).then((r) => r.json()), 3500);
+  if (!d?.places) return null;
+  const v: Cercano[] = d.places.map((p: any) => {
+    const lat = p.location?.latitude, lng = p.location?.longitude;
+    const r = (p.reviews || []).find((x: any) => (x.rating ?? 0) >= 4 && (x.text?.text || '').length > 20) || (p.reviews || [])[0];
+    const t = String(r?.text?.text || '').replace(/\s+/g, ' ').trim();
+    return { nombre: p.displayName?.text || '', direccion: p.shortFormattedAddress || p.formattedAddress || '', lat, lng,
+      km: lat != null ? Math.round(km(c, { lat, lng }) * 10) / 10 : undefined,
+      calificacion: p.rating, resenas: p.userRatingCount, abierto: p.currentOpeningHours?.openNow, nivel: NIVEL[p.priceLevel],
+      resena: t ? (t.length > 110 ? t.slice(0, 108).replace(/\s\S*$/, '') + '…' : t) : undefined };
+  }).filter((x: Cercano) => x.nombre && (x.km == null || x.km < 40))
+    .sort((a: Cercano, b: Cercano) => {
+      const s = (x: Cercano) => (x.calificacion ?? 3.5) * Math.log10((x.resenas ?? 1) + 9) - (x.km ?? 5) * 0.25 + (x.abierto === false ? -3 : 0);
+      return s(b) - s(a);
+    }).slice(0, 6);
+  if (cacheR.size > 300) cacheR.clear();
+  cacheR.set(clave, { t: Date.now(), v });
+  return v;
+}

@@ -8,7 +8,7 @@ import { contexto } from '@/lib/sensores';
 
 export type CambiosIA = { origen: string; origenAqui: boolean; destino: string; vehiculo: '' | 'standard' | 'comfort' | 'xl'; tarifa: number; pago: '' | 'cash' | 'card' };
 // Widgets (Luis 9-dic-2026): la IA no solo contesta, saca la pieza que toca. Para sumar un servicio, se suma un widget.
-type LugarW = { nombre: string; direccion: string; km?: number };
+type LugarW = { nombre: string; direccion: string; km?: number; calificacion?: number; resenas?: number; abierto?: boolean; nivel?: number; resena?: string };
 type Widget = { tipo: 'lugares'; lugares: LugarW[] } | { tipo: 'emergencia'; contacto?: { nombre?: string; tel?: string } };
 type Turno = { autor: 'yo' | 'ia'; texto: string; listo?: boolean; widget?: Widget };
 type Estado = { pickup: string; destination: string; vehicleType: string; price: number; paymentMethod: string; lat?: number; lng?: number };
@@ -225,7 +225,16 @@ function WidgetIA({ w, estado, onLugar }: { w: Widget; estado: Estado; onLugar: 
           {w.lugares.map((l, i) => (
             <button key={i} type="button" role="listitem" className="rm-w-lugar" onClick={() => { haptic('toque'); onLugar(l); }}>
               <b>{l.nombre}</b>
-              <small>{l.direccion || 'Cerca de ti'}</small>
+              {l.calificacion != null && (
+                <span className="rm-w-cal">
+                  <i aria-hidden style={{ ['--p' as any]: `${Math.round((l.calificacion / 5) * 100)}%` }} />
+                  <strong>{l.calificacion.toFixed(1)}</strong>
+                  {l.resenas ? <span>{l.resenas >= 1000 ? (l.resenas / 1000).toFixed(1).replace('.0', '') + ' mil' : l.resenas} reseñas</span> : null}
+                  {l.nivel ? <span>{'$'.repeat(l.nivel)}</span> : null}
+                  {l.abierto != null && <span className={l.abierto ? 'rm-w-ab' : 'rm-w-ce'}>{l.abierto ? 'Abierto' : 'Cerrado'}</span>}
+                </span>
+              )}
+              {l.resena ? <q>{l.resena}</q> : <small>{l.direccion || 'Cerca de ti'}</small>}
               <em>{l.km != null ? `${l.km < 1 ? Math.round(l.km * 1000) + ' m' : l.km.toFixed(1) + ' km'} · ` : ''}Llévame aquí</em>
             </button>
           ))}
@@ -305,6 +314,14 @@ const CSS = `
  background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08)}
 .rm-w-lugar b{font-size:15px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rm-w-lugar small{font-size:12.5px;color:var(--tx2);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rm-w-cal{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--tx2)}
+.rm-w-cal i{width:52px;height:9px;flex:none;background:linear-gradient(90deg,#D6FF3A var(--p),rgba(255,255,255,.18) var(--p));
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 9'%3E%3Cg fill='%23000'%3E%3Ccircle cx='4.5' cy='4.5' r='3.6'/%3E%3Ccircle cx='15' cy='4.5' r='3.6'/%3E%3Ccircle cx='25.5' cy='4.5' r='3.6'/%3E%3Ccircle cx='36' cy='4.5' r='3.6'/%3E%3Ccircle cx='46.5' cy='4.5' r='3.6'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 9'%3E%3Cg fill='%23000'%3E%3Ccircle cx='4.5' cy='4.5' r='3.6'/%3E%3Ccircle cx='15' cy='4.5' r='3.6'/%3E%3Ccircle cx='25.5' cy='4.5' r='3.6'/%3E%3Ccircle cx='36' cy='4.5' r='3.6'/%3E%3Ccircle cx='46.5' cy='4.5' r='3.6'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
+.rm-w-cal strong{color:#fff;font-weight:800;font-size:12.5px}
+.rm-w-cal span+span::before{content:'·';margin-right:6px;opacity:.5}
+.rm-w-ab{color:#7CFFB2}.rm-w-ce{color:#FF8A80}
+.rm-w-lugar q{font-size:12.5px;color:var(--tx2);line-height:1.38;font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;quotes:'“' '”'}
 .rm-w-lugar em{font-style:normal;font-size:12px;font-weight:700;color:#D6FF3A;margin-top:4px}
 .rm-w-alerta{display:grid;gap:8px;padding:12px;border-radius:20px;background:rgba(255,69,58,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,69,58,.4)}
 .rm-w-alerta p{margin:0;color:#fff;font-weight:700;font-size:14.5px}
