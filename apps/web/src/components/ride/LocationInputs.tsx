@@ -68,12 +68,12 @@ export function LocationInputs({ pickup, destination, onPickupChange, onDestinat
       {campo('origen')}
       <motion.button
         onClick={onSwap}
-        className="absolute right-4 top-[54px] z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-muted hover:bg-muted/80"
+        className="rm-orb z-10 h-10 w-10" style={{ position: 'absolute', right: 16, top: 34 }}
         whileTap={{ scale: 0.9, rotate: 180 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
         aria-label="Intercambiar ubicaciones"
       >
-        <ArrowUpDown className="h-5 w-5 text-muted-foreground" />
+        <ArrowUpDown className="h-5 w-5" />
       </motion.button>
       {campo('destino')}
       <div className="absolute left-[1.625rem] top-[2.25rem] h-[calc(100%-3rem)] w-px bg-gradient-to-b from-primary to-secondary" aria-hidden="true" style={{ height: 48 }} />

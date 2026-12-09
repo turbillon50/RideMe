@@ -41,9 +41,9 @@ export function MenuApp() {
 
   return (
     <>
-      <button aria-label="Abrir menú" onClick={() => setAbierto(true)} className="surface-glass backdrop-blur-xl"
-        style={{ width: 40, height: 40, borderRadius: 14, border: '1px solid rgba(255,255,255,0.1)', display: 'grid', placeItems: 'center', color: C.text, cursor: 'pointer', boxShadow: '0 4px 14px rgba(0,0,0,.25)' }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+      <button aria-label="Abrir menú" onClick={() => setAbierto(true)} className="rm-orb"
+        style={{ width: 46, height: 46 }}>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
       </button>
       {abierto && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 300 }}>

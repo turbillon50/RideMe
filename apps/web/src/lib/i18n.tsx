@@ -112,7 +112,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>('es');
   useEffect(() => {
     const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('rideme-lang') : null;
-    if (stored === 'en' || stored === 'es') setLangState(stored);
+    // La app está en español de punta a punta; si quedó guardado 'en' de una prueba vieja, se regresa a español.
+    if (stored === 'en') { try { localStorage.setItem('rideme-lang', 'es'); } catch {} }
   }, []);
   const setLang = (l: Lang) => {
     setLangState(l);

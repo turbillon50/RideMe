@@ -127,16 +127,16 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
           cerca={center} onElegir={(_, s) => { fijados.current[s.nombre] = { lat: s.lat, lng: s.lng }; }} />
         {/* Tipo de viaje */}
         <div>
-          <p style={{ fontSize:11, color:'#9DA898', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Tipo de viaje</p>
-          <div style={{ display:'flex', gap:6 }}>
-            {([['standard','Estándar'],['airport','Aeropuerto '],['shared','Compartido ']] as const).map(([t,lbl]) => (
-              <button key={t} onClick={() => { setRideType(t);  }}
-                style={{ flex:1, padding:'7px 0', borderRadius:8, border:`1.5px solid ${rideType===t ? '#C6F432' : 'rgba(198,244,50,0.2)'}`, background: rideType===t ? 'rgba(198,244,50,0.15)' : 'transparent', color: rideType===t ? '#C6F432' : '#9DA898', fontSize:11, fontWeight:700, cursor:'pointer', transition:'all 0.2s' }}>
+          <p style={{ fontSize:11.5, color:'var(--text-secondary)', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Tipo de viaje</p>
+          <div style={{ display:'flex', gap:8 }}>
+            {([['standard','Estándar'],['airport','Aeropuerto'],['shared','Compartido']] as const).map(([t,lbl]) => (
+              <button key={t} type="button" onClick={() => { setRideType(t); }} className="rm-seg" data-on={rideType===t ? '1' : '0'}
+                aria-pressed={rideType===t} style={{ minHeight:40, fontSize:13 }}>
                 {lbl}
               </button>
             ))}
           </div>
-          {rideType === 'airport' && <p style={{ fontSize:11, color:'#E4F53A', marginTop:6 }}>Aeropuerto: mínimo $800 MXN · solo por reservación</p>}
+          {rideType === 'airport' && <p style={{ fontSize:12, color:'var(--accent-text)', fontWeight:600, marginTop:8 }}>Aeropuerto: mínimo $800 MXN · solo por reservación</p>}
         </div>
 
         <VehicleSelector selected={vehicleType} onSelect={setVehicleType} />
@@ -145,29 +145,28 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
         {/* Solicitar factura */}
         <label style={{ display:'flex', alignItems:'center', gap:8, cursor:'pointer' }}>
           <input type="checkbox" checked={invoiceRequested} onChange={e => setInvoiceRequested(e.target.checked)} />
-          <span style={{ fontSize:12, color:'#9DA898' }}>Necesito factura (CFDI)</span>
+          <span style={{ fontSize:13, color:'var(--text-secondary)', fontWeight:600 }}>Necesito factura (CFDI)</span>
         </label>
 
         {error && <p style={{ color: '#ef4444', fontSize: 13, textAlign: 'center' }}>{error}</p>}
         <motion.button onClick={handleSearch} data-haptic="exito"
           disabled={isSearching || !pickup || !destination}
-          className="w-full rounded-xl py-4 text-base font-semibold text-white disabled:opacity-50"
-          style={{ background: 'linear-gradient(135deg, #C6F432, #E4F53A)' }}
+          className="rm-cta"
           whileTap={{ scale: 0.98 }}
         >
           {isSearching ? (
             <span className="flex items-center justify-center gap-2">
-              <motion.span className="h-5 w-5 rounded-full border-2 border-white/30 border-t-white"
+              <motion.span className="h-5 w-5 rounded-full border-2 border-black/20 border-t-black"
                 animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} />
               {t('searching')}
             </span>
-          ) : t('search_driver')}
+          ) : (!pickup || !destination) ? 'Pon de dónde y a dónde' : t('search_driver')}
         </motion.button>
         {nearbyDriversCount > 0 && <DriversNearby count={nearbyDriversCount} />}
-        <p style={{ fontSize: 11, color: '#9DA898', textAlign: 'center', margin: 0, lineHeight: 1.5 }}>
-          {!isSignedIn && <>Te pedimos crear tu cuenta al confirmar. </>}Al pedir aceptas los <a href="/terminos" target="_blank" style={{ color: '#C6F432' }}>Términos</a> y el <a href="/privacidad" target="_blank" style={{ color: '#C6F432' }}>Aviso de privacidad</a>.
+        <p style={{ fontSize: 12, color: 'var(--text-secondary)', textAlign: 'center', margin: 0, lineHeight: 1.5 }}>
+          {!isSignedIn && <>Te pedimos crear tu cuenta al confirmar. </>}Al pedir aceptas los <a href="/terminos" target="_blank" style={{ color: 'var(--accent-text)', fontWeight: 700 }}>Términos</a> y el <a href="/privacidad" target="_blank" style={{ color: 'var(--accent-text)', fontWeight: 700 }}>Aviso de privacidad</a>.
         </p>
-        <Link href="/driver/onboarding" className="mx-auto text-[13px] font-semibold text-[#C6F432]">¿Tienes auto? Maneja con nosotros</Link>
+        <Link href="/driver/onboarding" className="mx-auto text-[14px] font-bold" style={{ color: 'var(--accent-text)' }}>¿Tienes auto? Maneja con nosotros</Link>
       </div>
     </motion.div>
   );

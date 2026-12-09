@@ -24,7 +24,6 @@ interface MapViewProps {
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
 const ESTILO = 'mapbox://styles/mapbox/light-v11';
-const LIMA = '#9BD10F';
 
 // Auto visto desde arriba: carrocería lima, cristales oscuros, faros.
 const AUTO = (color = '#C6F432') => `
@@ -189,11 +188,9 @@ export function MapView({
         : <div ref={caja} style={{ position: 'absolute', inset: 0 }} />}
 
       {showGpsButton && (
-        <button onClick={requestPermission} aria-label="Centrar en mi ubicación"
-          style={{ position: 'absolute', bottom: 80, right: 14, width: 40, height: 40, borderRadius: 12, zIndex: 2,
-            background: '#fff', border: '1px solid rgba(11,17,0,.12)', display: 'grid', placeItems: 'center',
-            cursor: 'pointer', boxShadow: '0 6px 16px rgba(0,0,0,.18)' }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={gps ? LIMA : '#0B1100'} strokeWidth="2.2"
+        <button onClick={requestPermission} aria-label="Centrar en mi ubicación" className="rm-orb"
+          style={{ position: 'absolute', bottom: 80, right: 14, width: 46, height: 46, zIndex: 2 }}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke={gps ? '#E4FF4A' : '#F2F5EE'} strokeWidth="2.2"
             style={isLoading ? { animation: 'spin 1s linear infinite' } : undefined}>
             <circle cx="12" cy="12" r="3.2" /><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" />
           </svg>

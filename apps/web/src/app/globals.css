@@ -223,3 +223,56 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 /* Texto sobre degradado lima siempre en tinta oscura (salvo texto recortado con degradado) */
 [class*="from-[#C6F432]"]:not(.bg-clip-text), [class*="from-[#E4F53A]"]:not(.bg-clip-text),
 [class*="from-[#C6F432]"]:not(.bg-clip-text) *, [class*="from-[#E4F53A]"]:not(.bg-clip-text) * { color: #0B1100 !important; }
+
+/* ── Craft RideMe (Luis 8-dic-2026): contraste fuerte, botones con volumen y brillo, nada deslavado ── */
+:root { --accent-text: #C6F432; --orb-glow: rgba(214, 245, 58, 0.45); }
+html.light { --accent-text: #3D5600; --text-secondary: rgba(20, 24, 32, 0.78); --text-muted: rgba(20, 24, 32, 0.6); --muted: #3F4652; }
+
+/* Esfera negra brillante con glifo lima (como los orbes de V-TV) */
+.rm-orb { position: relative; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; overflow: hidden;
+  color: #E4FF4A; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 35% 24%, #626859 0%, #1E231A 38%, #050605 80%);
+  box-shadow: 0 8px 18px -6px rgba(0,0,0,.55), 0 0 18px -4px var(--orb-glow), inset 0 -4px 8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.2);
+  transition: transform .14s cubic-bezier(.3,.7,.4,1), box-shadow .14s; }
+.rm-orb::before { content: ''; position: absolute; top: 6%; left: 18%; width: 64%; height: 40%; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); pointer-events: none; }
+.rm-orb > * { position: relative; }
+.rm-orb:hover { box-shadow: 0 10px 22px -6px rgba(0,0,0,.6), 0 0 24px -2px var(--orb-glow), inset 0 -4px 8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.22); }
+.rm-orb:active { transform: scale(.9) translateY(1px); box-shadow: 0 3px 8px -4px rgba(0,0,0,.6), inset 0 3px 8px rgba(0,0,0,.7); }
+.rm-orb--lima { color: #0B1100;
+  background: radial-gradient(circle at 34% 26%, #FFFFF0 0%, #FFFB8A 12%, #F4F53A 36%, #D2E21A 66%, #9DB00A 100%);
+  box-shadow: 0 10px 22px -8px rgba(214,240,40,.7), inset 0 -5px 10px rgba(90,100,0,.45), inset 0 2px 4px rgba(255,255,255,.6); }
+
+/* Botón principal: píldora amarilla glossy, texto negro */
+.rm-cta { position: relative; overflow: hidden; width: 100%; border: 0; border-radius: 18px; min-height: 58px; cursor: pointer;
+  font-family: var(--font-display); font-weight: 800; font-size: 17px; letter-spacing: -.01em; color: #0B1100;
+  background: linear-gradient(180deg, #FBFF7A 0%, #E6F53A 45%, #C9E01C 100%);
+  box-shadow: 0 14px 30px -12px rgba(200,230,20,.75), 0 0 0 1px rgba(80,100,0,.28), inset 0 -4px 0 rgba(80,100,0,.35), inset 0 1px 0 rgba(255,255,255,.7);
+  transition: transform .12s, box-shadow .12s, filter .12s; -webkit-tap-highlight-color: transparent; }
+.rm-cta::before { content: ''; position: absolute; left: 5%; right: 42%; top: 5px; height: 42%; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,0)); pointer-events: none; }
+.rm-cta > * { position: relative; }
+.rm-cta:active { transform: translateY(2px) scale(.99); box-shadow: 0 6px 14px -8px rgba(200,230,20,.6), inset 0 3px 6px rgba(80,100,0,.4); }
+.rm-cta:disabled { cursor: not-allowed; filter: saturate(.6) brightness(.93); color: rgba(11,17,0,.7); }
+
+/* Selector segmentado con volumen */
+.rm-seg { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 10px;
+  border-radius: 14px; cursor: pointer; font-weight: 700; font-size: 14px; color: var(--text-primary);
+  background: var(--surface); border: 1px solid var(--border-hover);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 3px 8px -4px rgba(0,0,0,.25);
+  transition: transform .12s, background .15s, color .15s, box-shadow .15s; -webkit-tap-highlight-color: transparent; }
+.rm-seg:active { transform: translateY(1px) scale(.98); }
+.rm-seg[data-on="1"] { color: #0B1100; border-color: transparent;
+  background: linear-gradient(180deg, #F6FF6E 0%, #CBE21C 100%);
+  box-shadow: 0 8px 18px -8px rgba(200,230,20,.7), inset 0 -3px 0 rgba(80,100,0,.35), inset 0 1px 0 rgba(255,255,255,.65); }
+html.light .rm-seg[data-on="1"] { color: #E4FF4A; background: linear-gradient(180deg, #2A3123 0%, #0B0F08 100%);
+  box-shadow: 0 8px 18px -8px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 2px #C6F432; }
+html.light .rm-seg { background: #FFFFFF; border-color: rgba(20,24,32,.16); }
+
+/* Red de seguridad en modo claro: el lima como TEXTO no se lee sobre blanco */
+html.light .text-primary, html.light .text-\[\#C6F432\], html.light .text-secondary { color: var(--accent-text) !important; }
+html.light [style*="color: rgb(198, 244, 50)"], html.light [style*="color: rgb(228, 245, 58)"], html.light [style*="color: rgb(217, 255, 102)"] { color: var(--accent-text) !important; }
+html.light [style*="color: rgb(157, 168, 152)"], html.light [style*="color: rgb(138, 148, 166)"] { color: var(--text-secondary) !important; }
+html.light .rm-seg[data-on="1"], html.light .rm-orb, html.light .rm-cta { -webkit-text-fill-color: currentColor; }
+html.light .rm-orb { color: #E4FF4A !important; }
+html.light .rm-orb--lima, html.light .rm-cta { color: #0B1100 !important; }

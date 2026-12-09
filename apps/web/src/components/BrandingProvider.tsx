@@ -31,7 +31,7 @@ function readCookie(name: string) {
 export function applyTheme(theme: 'dark' | 'light') {
   document.documentElement.classList.toggle('dark', theme === 'dark');
   document.documentElement.classList.toggle('light', theme === 'light');
-  localStorage.setItem('rideme_theme', theme);
+  try { localStorage.setItem('rideme_theme', theme); localStorage.setItem('rideme-theme', theme); } catch {}
   document.cookie = `rideme_theme=${theme}; path=/; max-age=31536000; SameSite=Lax`;
 }
 
@@ -48,7 +48,7 @@ export function applyBranding(branding: BrandingConfig) {
 
 export function BrandingProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
-    const savedTheme = localStorage.getItem('rideme_theme') || readCookie('rideme_theme');
+    const savedTheme = localStorage.getItem('rideme_theme') || localStorage.getItem('rideme-theme') || readCookie('rideme_theme');
     if (savedTheme === 'light' || savedTheme === 'dark') {
       applyTheme(savedTheme);
     }
@@ -60,7 +60,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         const branding = { ...DEFAULT_BRANDING, ...(data.branding ?? {}) } as BrandingConfig;
         applyBranding(branding);
-        const preferred = localStorage.getItem('rideme_theme') || readCookie('rideme_theme') || branding.theme;
+        const preferred = localStorage.getItem('rideme_theme') || localStorage.getItem('rideme-theme') || readCookie('rideme_theme') || branding.theme;
         applyTheme(preferred === 'light' ? 'light' : 'dark');
       })
       .catch(() => {

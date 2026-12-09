@@ -18,20 +18,18 @@ const vehicles: { type: VehicleType; label: string }[] = [
 
 export function VehicleSelector({ selected, onSelect }: VehicleSelectorProps) {
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-2">
       {vehicles.map((vehicle) => {
         const isSelected = selected === vehicle.type
         return (
           <motion.button
             key={vehicle.type}
             onClick={() => onSelect(vehicle.type)}
-            className={`relative flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-3 transition-colors ${
-              isSelected ? "gradient-border text-foreground" : "bg-muted text-muted-foreground"
-            }`}
+            type="button" className="rm-seg" data-on={isSelected ? '1' : '0'} aria-pressed={isSelected}
             whileTap={{ scale: 0.98 }}
           >
-            <Car className={`h-4 w-4 ${isSelected ? "text-primary" : ""}`} />
-            <span className="text-sm font-medium">{vehicle.label}</span>
+            <Car className="h-4 w-4" />
+            <span>{vehicle.label}</span>
           </motion.button>
         )
       })}

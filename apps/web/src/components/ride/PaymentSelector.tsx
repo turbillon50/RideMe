@@ -12,7 +12,7 @@ interface PaymentSelectorProps {
 
 export function PaymentSelector({ selected, onSelect }: PaymentSelectorProps) {
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-2">
       <PaymentOption
         label="Efectivo"
         icon={<Banknote className="h-5 w-5" />}
@@ -40,13 +40,11 @@ function PaymentOption({ label, icon, isSelected, onClick }: PaymentOptionProps)
   return (
     <motion.button
       onClick={onClick}
-      className={`relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 transition-colors ${
-        isSelected ? "gradient-border text-foreground" : "bg-muted text-muted-foreground"
-      }`}
+      type="button" className="rm-seg" data-on={isSelected ? '1' : '0'} aria-pressed={isSelected}
       whileTap={{ scale: 0.98 }}
     >
       {icon}
-      <span className="text-sm font-medium">{label}</span>
+      <span>{label}</span>
     </motion.button>
   )
 }
