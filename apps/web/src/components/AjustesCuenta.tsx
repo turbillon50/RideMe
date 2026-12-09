@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { activarAvisos, pushSoportado } from '@/lib/push-client';
 import { haptic, hapticosActivos, setHapticos } from '@/lib/haptics';
 
-const C = { surface: '#10140E', surface2: '#161B13', border: 'rgba(198,244,50,0.18)', lima: '#C6F432', text: '#F6F9F2', muted: '#9DA898', ink: '#0B1100', red: '#ef4444' };
+const C = { surface: '#0A0A0A', surface2: '#141414', border:'rgba(198,244,50,0.26)', lima: '#C6F432', text: '#FFFFFF', muted:'#C4CEBC', ink: '#0B1100', red: '#ef4444' };
 
 function Interruptor({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
       style={{ width: 48, height: 28, borderRadius: 99, border: 'none', padding: 3, background: on ? C.lima : 'rgba(157,168,152,0.3)', cursor: 'pointer', transition: 'background .2s', flexShrink: 0 }}>
-      <span style={{ display: 'block', width: 22, height: 22, borderRadius: '50%', background: on ? C.ink : '#F6F9F2', transform: `translateX(${on ? 20 : 0}px)`, transition: 'transform .2s', boxShadow: '0 1px 3px rgba(0,0,0,.4)' }} />
+      <span style={{ display: 'block', width: 22, height: 22, borderRadius: '50%', background: on ? C.ink : '#FFFFFF', transform: `translateX(${on ? 20 : 0}px)`, transition: 'transform .2s', boxShadow: '0 1px 3px rgba(0,0,0,.4)' }} />
     </button>
   );
 }

@@ -11,7 +11,7 @@ const drivers = [
 
 export function MapArea() {
   return (
-    <div className="relative h-[40vh] w-full overflow-hidden bg-[#0D0D14]">
+    <div className="relative h-[40vh] w-full overflow-hidden bg-[#000000]">
       {/* Dark map grid background */}
       <div className="absolute inset-0">
         <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
@@ -20,7 +20,7 @@ export function MapArea() {
               <path
                 d="M 40 0 L 0 0 0 40"
                 fill="none"
-                stroke="#1A1A24"
+                stroke="#141414"
                 strokeWidth="1"
               />
             </pattern>
@@ -35,31 +35,31 @@ export function MapArea() {
         <path
           d="M 0 50 Q 30 45 50 50 T 100 45"
           fill="none"
-          stroke="#1F1F2E"
+          stroke="#1C1C1C"
           strokeWidth="3"
         />
         <path
           d="M 50 0 Q 55 30 50 50 T 55 100"
           fill="none"
-          stroke="#1F1F2E"
+          stroke="#1C1C1C"
           strokeWidth="3"
         />
         <path
           d="M 20 0 Q 25 40 40 60 T 30 100"
           fill="none"
-          stroke="#1A1A28"
+          stroke="#141414"
           strokeWidth="2"
         />
         <path
           d="M 0 30 Q 40 35 70 25 T 100 30"
           fill="none"
-          stroke="#1A1A28"
+          stroke="#141414"
           strokeWidth="2"
         />
         <path
           d="M 70 0 Q 75 30 80 50 T 75 100"
           fill="none"
-          stroke="#1A1A28"
+          stroke="#141414"
           strokeWidth="2"
         />
       </svg>

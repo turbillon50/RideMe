@@ -6,13 +6,14 @@ import { MapView } from "@/components/maps/MapView";
 import { useTripStore } from "@/store/tripStore";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { CompartirViaje } from "@/components/ride/CompartirViaje";
+import { BotonPanico } from "@/components/ride/BotonPanico";
 import { AvisosBanner } from "@/components/AvisosBanner";
 import { useI18n } from "@/lib/i18n";
 import { haptic } from "@/lib/haptics";
 
-const C = { bg: '#0B0E0A', surface: '#10140E', surface2: '#161B13',
-  border: 'rgba(198,244,50,0.18)', lima: '#C6F432', lima2: '#E4F53A',
-  ok: '#10b981', text: '#F6F9F2', muted: '#9DA898', ink: '#0B1100', red: '#ef4444' };
+const C = { bg: '#000000', surface: '#0A0A0A', surface2: '#141414',
+  border:'rgba(198,244,50,0.26)', lima: '#C6F432', lima2: '#E4F53A',
+  ok: '#10b981', text: '#FFFFFF', muted:'#C4CEBC', ink: '#0B1100', red: '#ef4444' };
 
 const ESTADO: Record<string, { t: string; c: string }> = {
   accepted: { t: 'Conductor confirmado · va por ti', c: C.lima },
@@ -148,7 +149,7 @@ export default function TripTrackingPage() {
           </motion.button>
         )}
 
-        {activo && <CompartirViaje rideId={ride.id} />}
+        {activo && <div data-compartir><CompartirViaje rideId={ride.id} /></div>}
 
         <AnimatePresence>
           {terminado && !ride.belongings_confirmed_at && !ratingSent && (
@@ -176,10 +177,9 @@ export default function TripTrackingPage() {
         )}
 
         {activo && (
-          <a href="tel:911" data-haptic="aviso" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px 0', borderRadius: 12, border: '1px solid rgba(239,68,68,0.45)', background: 'rgba(239,68,68,0.08)', color: C.red, fontWeight: 800, fontSize: 14, textDecoration: 'none' }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
-            Emergencia · llamar al 911
-          </a>
+          <div id="compartir-ancla">
+            <BotonPanico rideId={ride.id} rol="pasajero" onCompartir={() => document.querySelector('[data-compartir]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
+          </div>
         )}
       </div>
       <AvisosBanner texto="Activa los avisos y te decimos cuando tu conductor llegue." />

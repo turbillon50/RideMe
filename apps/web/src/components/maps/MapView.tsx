@@ -70,6 +70,8 @@ export function MapView({
         mapboxgl.accessToken = TOKEN; gl.current = mapboxgl;
         const m = new mapboxgl.Map({ container: caja.current, style: ESTILO, center: [foco.lng, foco.lat], zoom, attributionControl: false, pitchWithRotate: false });
         mapa.current = m;
+        // Si la hoja de abajo se abre o se cierra, el mapa se reacomoda sin dejar huecos.
+        try { const ro = new ResizeObserver(() => { try { m.resize(); } catch {} }); if (caja.current) ro.observe(caja.current); (m as any).__ro = ro; } catch {}
         m.on('load', () => {
           if (!vivo) return;
           m.addSource('ruta', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -80,7 +82,7 @@ export function MapView({
         m.on('error', () => {});
       } catch { setSinGL(true); }
     })();
-    return () => { vivo = false; try { mapa.current?.remove(); } catch {} mapa.current = null; };
+    return () => { vivo = false; try { mapa.current?.__ro?.disconnect(); mapa.current?.remove(); } catch {} mapa.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -198,8 +200,8 @@ export function MapView({
       )}
 
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 56, zIndex: 1,
-        background: 'linear-gradient(to top, var(--bg, #0A0C09), transparent)', pointerEvents: 'none' }} />
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        background: 'linear-gradient(to top, var(--bg, #000000), transparent)', pointerEvents: 'none' }} />
+      <style dangerouslySetInnerHTML={{ __html: `@keyframes spin { to { transform: rotate(360deg); } }` }} />
     </div>
   );
 }

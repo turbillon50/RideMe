@@ -2,8 +2,8 @@
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 
-const C = { bg:'#0B0E0A',surface:'#10140E',border:'rgba(198,244,50,0.18)',
-  violet:'#C6F432',cyan:'#E4F53A',text:'#F6F9F2',muted:'#9DA898',mp:'#009ee3' };
+const C = { bg:'#000000',surface:'#0A0A0A',border:'rgba(198,244,50,0.26)',
+  violet:'#C6F432',cyan:'#E4F53A',text:'#FFFFFF',muted:'#C4CEBC',mp:'#009ee3' };
 
 export default function MercadoPagoPage() {
   const router = useRouter();
@@ -20,7 +20,7 @@ export default function MercadoPagoPage() {
 
   return (
     <div style={{ minHeight:'100vh', background:C.bg, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:28 }}>
-      <button onClick={() => router.back()} style={{ position:'absolute', top:24, left:24, background:'none', border:'none', color:C.muted, cursor:'pointer', fontSize:13 }}>← Atrás</button>
+      <button onClick={() => router.back()} style={{ position:'absolute', top:'calc(env(safe-area-inset-top) + 20px)', left:24, background:'none', border:'none', color:C.muted, cursor:'pointer', fontSize:13 }}>← Atrás</button>
 
       <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} style={{ textAlign:'center', maxWidth:380 }}>
         <div style={{ width:80, height:80, borderRadius:24, background:C.mp+'22', border:`2px solid ${C.mp}`, display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 24px', fontSize:36 }}>

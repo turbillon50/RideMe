@@ -16,17 +16,17 @@ const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&a
 
 function marco(titulo: string, cuerpo: string, boton?: { texto: string; url: string }) {
   return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;background:#0B0E0A;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;background:#0B0E0A;"><tr><td align="center">
-<table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#13170F;border-radius:18px;border:1px solid rgba(198,244,50,.14);">
+<body style="margin:0;background:#000000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;background:#000000;"><tr><td align="center">
+<table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#141414;border-radius:18px;border:1px solid rgba(198,244,50,.14);">
 <tr><td style="padding:26px 32px;border-bottom:1px solid rgba(255,255,255,.06);">
-  <span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;background:#C6F432;color:#0B0E0A;border-radius:10px;font-weight:900;">R</span>
-  <span style="color:#F2F5EA;font-weight:800;font-size:17px;margin-left:10px;vertical-align:middle;">RideMe</span>
+  <span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;background:#C6F432;color:#000000;border-radius:10px;font-weight:900;">R</span>
+  <span style="color:#FFFFFF;font-weight:800;font-size:17px;margin-left:10px;vertical-align:middle;">RideMe</span>
 </td></tr>
-<tr><td style="padding:30px 32px;color:#F2F5EA;">
+<tr><td style="padding:30px 32px;color:#FFFFFF;">
   <h1 style="margin:0 0 14px;font-size:21px;">${titulo}</h1>
   ${cuerpo}
-  ${boton ? `<a href="${boton.url}" style="display:inline-block;margin-top:22px;padding:13px 26px;background:#C6F432;color:#0B0E0A;border-radius:12px;text-decoration:none;font-weight:800;font-size:15px;">${boton.texto}</a>` : ''}
+  ${boton ? `<a href="${boton.url}" style="display:inline-block;margin-top:22px;padding:13px 26px;background:#C6F432;color:#000000;border-radius:12px;text-decoration:none;font-weight:800;font-size:15px;">${boton.texto}</a>` : ''}
 </td></tr>
 <tr><td style="padding:18px 32px;border-top:1px solid rgba(255,255,255,.06);color:rgba(242,245,234,.4);font-size:11px;text-align:center;">
   ${esc(MARCA.operador)} · <a href="${APP}" style="color:#C6F432;text-decoration:none;">${MARCA.dominio}</a> · Dudas: ${MARCA.correoSoporte}
@@ -35,7 +35,7 @@ function marco(titulo: string, cuerpo: string, boton?: { texto: string; url: str
 
 function renglon(a: string, b: string, fuerte = false) {
   return `<tr><td style="padding:7px 0;color:rgba(242,245,234,.6);font-size:14px;">${esc(a)}</td>
-<td style="padding:7px 0;text-align:right;font-size:14px;color:#F2F5EA;${fuerte ? 'font-weight:800;' : ''}">${esc(b)}</td></tr>`;
+<td style="padding:7px 0;text-align:right;font-size:14px;color:#FFFFFF;${fuerte ? 'font-weight:800;' : ''}">${esc(b)}</td></tr>`;
 }
 
 async function conductor(sql: Sql, driverId: string) {

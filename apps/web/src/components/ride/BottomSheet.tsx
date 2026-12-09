@@ -5,7 +5,8 @@ import { geocodificar, type LngLat } from "@/lib/mapbox";
 import { useRef } from "react";
 import { useAuth } from "@clerk/nextjs";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { haptic } from "@/lib/haptics";
 import { useRouter } from "next/navigation";
 import { LocationInputs } from "./LocationInputs";
 import { VehicleSelector } from "./VehicleSelector";
@@ -19,7 +20,7 @@ import { useI18n } from "@/lib/i18n";
 type VehicleType = "standard" | "comfort" | "xl";
 type PaymentMethod = "cash" | "card";
 
-export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriversCount?: number; onPuntos?: (p: { origen?: LngLat; destino?: LngLat }) => void }) {
+export function BottomSheet({ nearbyDriversCount = 0, onPuntos, abierto = false, onAbierto }: { nearbyDriversCount?: number; onPuntos?: (p: { origen?: LngLat; destino?: LngLat }) => void; abierto?: boolean; onAbierto?: (v: boolean) => void }) {
   const router = useRouter();
   const { location } = useGeolocation({ watch: true });
   const { t } = useI18n();
@@ -39,6 +40,7 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
 
   // Ubica en el mapa lo que escribe el pasajero (Mérida como referencia) y traza la ruta.
   const [puntos, setPuntos] = useState<{ origen?: LngLat; destino?: LngLat }>({});
+  const yaAbrio = useRef(false);
   const fijados = useRef<Record<string, LngLat>>({}); // lugares elegidos de la lista: no se vuelven a buscar
   const ubicar = (txt: string) => fijados.current[txt] ? Promise.resolve(fijados.current[txt]) : txt.trim().length >= 3 ? geocodificar(txt, center) : Promise.resolve(null);
   useEffect(() => {
@@ -46,6 +48,7 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
       const [o, d] = await Promise.all([ubicar(pickup), ubicar(destination)]);
       const p = { origen: o ?? (d ? center : undefined), destino: d ?? undefined };
       setPuntos(p); onPuntos?.(p);
+      if (p.destino && !yaAbrio.current) { yaAbrio.current = true; onAbierto?.(true); }
     }, 650);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -54,6 +57,16 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
   // Si no tiene cuenta: guardamos el viaje que armó, crea su cuenta y regresa a confirmarlo (no pierde nada).
   const { isSignedIn } = useAuth();
   const BORRADOR = 'rideme-borrador';
+  // Lo que el pasajero dejó como preferido en su perfil llega ya marcado (sin esconder la elección).
+  useEffect(() => {
+    if (!isSignedIn) return;
+    try { if (sessionStorage.getItem(BORRADOR)) return; } catch {}
+    fetch('/api/user/profile').then(r => r.json()).then(d => {
+      const u = d?.user; if (!u) return;
+      if (u.preferred_vehicle === 'standard' || u.preferred_vehicle === 'comfort' || u.preferred_vehicle === 'xl') setVehicleType(u.preferred_vehicle);
+      if (u.preferred_payment === 'cash' || u.preferred_payment === 'card') setPaymentMethod(u.preferred_payment);
+    }).catch(() => {});
+  }, [isSignedIn]);
   useEffect(() => {
     try {
       const b = JSON.parse(sessionStorage.getItem(BORRADOR) || 'null');
@@ -113,18 +126,38 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
 
   return (
     <motion.div
-      className="flex-1 rounded-t-3xl bg-card px-5 pb-28 pt-6"
+      className="rm-hoja flex-1 px-5"
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 132px)' }}
       initial={{ y: 100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ type: "spring", stiffness: 100, damping: 20 }}
     >
-      <div className="mb-6 flex justify-center">
-        <div className="h-1 w-12 rounded-full bg-muted" />
-      </div>
-      <div className="flex flex-col gap-5">
+      {/* Asa: se toca o se arrastra para abrir/cerrar las opciones y darle aire al mapa */}
+      <motion.button type="button" className="rm-asa" aria-label={abierto ? 'Ver más mapa' : 'Ver opciones del viaje'} aria-expanded={abierto}
+        drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={0.25} dragSnapToOrigin
+        onDragEnd={(_, i) => { if (i.offset.y < -30 && !abierto) { onAbierto?.(true); haptic('toque') } else if (i.offset.y > 30 && abierto) { onAbierto?.(false); haptic('toque') } }}
+        onClick={() => { onAbierto?.(!abierto); haptic('toque') }}>
+        <span className="rm-asa-barra" />
+      </motion.button>
+      <div className="flex flex-col gap-3">
         <LocationInputs pickup={pickup} destination={destination}
           onPickupChange={setPickup} onDestinationChange={setDestination} onSwap={handleSwap}
           cerca={center} onElegir={(_, s) => { fijados.current[s.nombre] = { lat: s.lat, lng: s.lng }; }} />
+        <VehicleSelector selected={vehicleType} onSelect={setVehicleType} />
+        <AnimatePresence initial={false}>
+        {!abierto && (
+          <motion.button key="resumen" type="button" className="rm-ajustar" onClick={() => { onAbierto?.(true); haptic('toque') }}
+            initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: .22 }}>
+            <span>Tu tarifa <b>${price}</b> · {paymentMethod === 'cash' ? 'Efectivo' : 'Tarjeta'}{rideType !== 'standard' ? (rideType === 'airport' ? ' · Aeropuerto' : ' · Compartido') : ''}</span>
+            <span className="rm-ajustar-ir">Ajustar
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 15l6-6 6 6" /></svg>
+            </span>
+          </motion.button>
+        )}
+        {abierto && (
+        <motion.div key="opciones" className="flex flex-col gap-5" style={{ overflow: 'hidden' }}
+          initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
         {/* Tipo de viaje */}
         <div>
           <p style={{ fontSize:11.5, color:'var(--text-secondary)', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Tipo de viaje</p>
@@ -139,7 +172,6 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
           {rideType === 'airport' && <p style={{ fontSize:12, color:'var(--accent-text)', fontWeight:600, marginTop:8 }}>Aeropuerto: mínimo $800 MXN · solo por reservación</p>}
         </div>
 
-        <VehicleSelector selected={vehicleType} onSelect={setVehicleType} />
         <PriceSelector price={price} onPriceChange={setPrice} />
         <PaymentSelector selected={paymentMethod} onSelect={setPaymentMethod} />
         {/* Solicitar factura */}
@@ -147,6 +179,9 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
           <input type="checkbox" checked={invoiceRequested} onChange={e => setInvoiceRequested(e.target.checked)} />
           <span style={{ fontSize:13, color:'var(--text-secondary)', fontWeight:600 }}>Necesito factura (CFDI)</span>
         </label>
+        </motion.div>
+        )}
+        </AnimatePresence>
 
         {error && <p style={{ color: '#ef4444', fontSize: 13, textAlign: 'center' }}>{error}</p>}
         <motion.button onClick={handleSearch} data-haptic="exito"
@@ -170,4 +205,22 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos }: { nearbyDriver
       </div>
     </motion.div>
   );
+}
+
+// Hoja inferior con volumen y asa
+if (typeof document !== 'undefined' && !document.getElementById('rm-hoja-css')) {
+  const st = document.createElement('style'); st.id = 'rm-hoja-css';
+  st.textContent = `
+.rm-hoja{position:relative;margin-top:-22px;z-index:5;border-radius:28px 28px 0 0;background:var(--surface);
+ box-shadow:0 -18px 40px -18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);border-top:1px solid var(--border-hover)}
+.rm-asa{display:flex;justify-content:center;align-items:center;width:100%;height:34px;margin-bottom:6px;border:0;background:transparent;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.rm-asa:active{cursor:grabbing}
+.rm-asa-barra{width:46px;height:5px;border-radius:99px;background:var(--text-muted);transition:width .15s,background .15s}
+.rm-asa:hover .rm-asa-barra,.rm-asa:active .rm-asa-barra{width:62px;background:#C6F432}
+.rm-ajustar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:2px 4px;border:0;background:transparent;cursor:pointer;
+ color:var(--text-secondary);font-size:13.5px;font-weight:600;overflow:hidden}
+.rm-ajustar b{color:var(--text-primary);font-weight:800}
+.rm-ajustar-ir{display:flex;align-items:center;gap:4px;color:var(--accent-text);font-weight:800;flex-shrink:0;padding:6px 10px;border-radius:999px;background:rgba(198,244,50,.1);border:1px solid rgba(198,244,50,.3)}
+`;
+  document.head.appendChild(st);
 }

@@ -60,7 +60,7 @@ async function notifyAdmin(ticket: SupportTicket) {
     to,
     subject: 'RideMe soporte - nuevo reporte',
     html: `
-      <div style="font-family:Arial,sans-serif;background:#0A0A0F;color:#fff;padding:24px">
+      <div style="font-family:Arial,sans-serif;background:#000000;color:#fff;padding:24px">
         <h1 style="color:#C6F432">Nuevo ticket RideMe</h1>
         <p><strong>Usuario:</strong> ${escapeHtml(ticket.user_ref || 'anonimo')}</p>
         <p><strong>Mensaje:</strong></p>
@@ -80,7 +80,7 @@ async function notifyUser(ticket: SupportTicket, reply: string, resolved: boolea
     to: ticket.user_ref,
     subject: resolved ? 'RideMe soporte - ticket resuelto' : 'RideMe soporte - respuesta',
     html: `
-      <div style="font-family:Arial,sans-serif;background:#0A0A0F;color:#fff;padding:24px">
+      <div style="font-family:Arial,sans-serif;background:#000000;color:#fff;padding:24px">
         <h1 style="color:#C6F432">Soporte RideMe</h1>
         <p>Tenemos una actualizacion sobre tu reporte.</p>
         ${reply ? `<p style="white-space:pre-wrap">${escapeHtml(reply)}</p>` : ''}

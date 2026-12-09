@@ -22,6 +22,7 @@ export default function PassengerMapPage() {
   const [mounted, setMounted] = useState(false);
   const [puntos, setPuntos] = useState<{ origen?: { lat: number; lng: number }; destino?: { lat: number; lng: number } }>({});
   const [ruta, setRuta] = useState<{ km: number; min: number } | null>(null);
+  const [hojaAbierta, setHojaAbierta] = useState(false);
   useEffect(() => { setMounted(true); }, []);
   // Cuenta nueva sin sus datos (entró por "Entrar" y se registró ahí): primero la bienvenida corta.
   const { isSignedIn } = useAuth();
@@ -59,7 +60,7 @@ export default function PassengerMapPage() {
   return (
     <div className="mx-auto flex min-h-screen max-w-[430px] flex-col overflow-x-hidden bg-background md:max-w-none md:pl-20">
       {/* Map area */}
-      <div className="relative w-full" style={{ height: '42vh' }}>
+      <div className="relative w-full" style={{ height: hojaAbierta ? '30vh' : 'max(260px, calc(100dvh - 470px))', transition: 'height .38s cubic-bezier(.2,.8,.2,1)' }}>
         <MapView
           center={center}
           userLocation={location ? { lat: location.latitude, lng: location.longitude } : undefined}
@@ -80,7 +81,7 @@ export default function PassengerMapPage() {
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <MenuApp />
-              <div className="flex items-center surface-glass backdrop-blur-xl rounded-2xl px-3 py-1.5 border border-[rgba(255,255,255,0.08)]">
+              <div className="flex items-center surface-glass backdrop-blur-xl rounded-2xl px-3 py-1.5 border border-[var(--border)]">
                 <Logo size={24} />
               </div>
             </div>
@@ -93,7 +94,7 @@ export default function PassengerMapPage() {
       </div>
 
       {/* Bottom sheet — always visible */}
-      <BottomSheet nearbyDriversCount={nearbyDrivers.length} onPuntos={setPuntos} />
+      <BottomSheet nearbyDriversCount={nearbyDrivers.length} onPuntos={setPuntos} abierto={hojaAbierta} onAbierto={setHojaAbierta} />
 
       <BottomNav role="passenger" />
     </div>

@@ -57,7 +57,7 @@ export function AddressInput({ value, onChange, onSelect, placeholder, icon = ''
     onSelect?.(s);
   };
 
-  const C = { surface2:'#161B13', border:'rgba(198,244,50,0.2)', text:'#F6F9F2', muted:'#9DA898', violet:'#C6F432', cyan:'#E4F53A' };
+  const C = { surface2:'#141414', border:'rgba(198,244,50,0.26)', text:'#FFFFFF', muted:'#C4CEBC', violet:'#C6F432', cyan:'#E4F53A' };
 
   return (
     <div style={{ position:'relative' }}>
@@ -83,7 +83,7 @@ export function AddressInput({ value, onChange, onSelect, placeholder, icon = ''
       <AnimatePresence>
         {open && suggestions.length > 0 && (
           <motion.div initial={{ opacity:0,y:-4 }} animate={{ opacity:1,y:0 }} exit={{ opacity:0,y:-4 }}
-            style={{ position:'absolute',top:'calc(100% + 4px)',left:0,right:0,background:'#10140E',border:`1px solid ${C.border}`,borderRadius:12,overflow:'hidden',zIndex:50,boxShadow:'0 8px 32px rgba(0,0,0,0.5)' }}>
+            style={{ position:'absolute',top:'calc(100% + 4px)',left:0,right:0,background:'#0A0A0A',border:`1px solid ${C.border}`,borderRadius:12,overflow:'hidden',zIndex:50,boxShadow:'0 8px 32px rgba(0,0,0,0.5)' }}>
             {suggestions.map(s => (
               <button key={s.id} onClick={() => handleSelect(s)}
                 style={{ width:'100%',padding:'12px 14px',background:'none',border:'none',borderBottom:`1px solid ${C.border}`,color:C.text,textAlign:'left',cursor:'pointer',display:'block',fontSize:13,lineHeight:1.4 }}>
@@ -94,7 +94,7 @@ export function AddressInput({ value, onChange, onSelect, placeholder, icon = ''
           </motion.div>
         )}
       </AnimatePresence>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <style dangerouslySetInnerHTML={{ __html: `@keyframes spin { to { transform: rotate(360deg); } }` }} />
     </div>
   );
 }

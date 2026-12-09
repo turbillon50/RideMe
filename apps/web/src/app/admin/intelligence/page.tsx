@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 
 const C = {
-  void: '#060705', bg: '#0B0E0A', surface: '#10140E', surface2: '#161B13',
-  border: 'rgba(198,244,50,0.18)', violet: '#C6F432', cyan: '#E4F53A',
-  gold: '#E4F53A', text: '#F6F9F2', muted: '#9DA898',
+  void: '#060705', bg: '#000000', surface: '#0A0A0A', surface2: '#141414',
+  border:'rgba(198,244,50,0.26)', violet: '#C6F432', cyan: '#E4F53A',
+  gold: '#E4F53A', text: '#FFFFFF', muted:'#C4CEBC',
   green: '#10b981', red: '#ef4444', orange: '#f97316',
 };
 

@@ -6,20 +6,29 @@ import { LogoMark } from '@/components/Logo';
 import { MARCA } from '@/lib/marca';
 
 // Ley de la Casa: hamburguesa en una esquina, el usuario (nombre/foto o "Entrar") en la otra.
-const C = { bg: '#0B0E0A', line: 'rgba(198,244,50,0.18)', lima: '#C6F432', text: '#F6F9F2', muted: '#9DA898', ink: '#0B1100' };
+const C = { bg: '#000000', line: 'rgba(198,244,50,0.18)', lima: '#C6F432', text: '#FFFFFF', muted:'#C4CEBC', ink: '#0B1100' };
 const I = ({ d }: { d: string }) => <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 
 export function BotonUsuario() {
   const { isSignedIn, isLoaded } = useAuth();
   const { user } = useUser();
-  if (!isLoaded) return <div style={{ width: 40, height: 40 }} />;
+  // La foto que la persona subió en su perfil de RideMe manda sobre la de Clerk.
+  const [fotoApp, setFotoApp] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isSignedIn) return;
+    try { const g = sessionStorage.getItem('rideme-foto'); if (g) setFotoApp(g); } catch {}
+    fetch('/api/user/profile').then(r => r.json()).then(d => { const u = d?.user?.avatar_url; if (u) { setFotoApp(u); try { sessionStorage.setItem('rideme-foto', u); } catch {} } }).catch(() => {});
+  }, [isSignedIn]);
+  if (!isLoaded) return <div style={{ width: 46, height: 46 }} />;
   if (!isSignedIn) return (
-    <Link href="/sign-in?redirect_url=/app" data-haptic="toque" className="surface-glass backdrop-blur-xl" style={{ display: 'inline-flex', alignItems: 'center', height: 40, padding: '0 14px', borderRadius: 14, border: '1px solid rgba(255,255,255,0.1)', color: C.text, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>Entrar</Link>
+    <Link href="/sign-in?redirect_url=/app" data-haptic="toque" className="surface-glass backdrop-blur-xl" style={{ display: 'inline-flex', alignItems: 'center', height: 40, padding: '0 14px', borderRadius: 14, border: '1px solid var(--border)', color: C.text, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>Entrar</Link>
   );
   const ini = (user?.firstName?.[0] || user?.primaryEmailAddress?.emailAddress?.[0] || '?').toUpperCase();
+  const clerkFoto = user?.hasImage ? user.imageUrl : null;
+  const foto = fotoApp || clerkFoto;
   return (
-    <Link href="/app/profile" aria-label="Mi perfil" data-haptic="toque" style={{ display: 'inline-flex', width: 40, height: 40, borderRadius: '50%', overflow: 'hidden', border: `2px solid ${C.lima}`, background: C.lima, alignItems: 'center', justifyContent: 'center', color: C.ink, fontWeight: 800, textDecoration: 'none', boxShadow: '0 4px 14px rgba(0,0,0,.35)' }}>
-      {user?.imageUrl && !user.imageUrl.includes('default') ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={user.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : ini}
+    <Link href="/app/profile" aria-label="Mi perfil" data-haptic="toque" className="rm-avatar">
+      {foto ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={foto} alt="" /> : <span>{ini}</span>}
     </Link>
   );
 }
@@ -86,7 +95,7 @@ export function MenuApp() {
               {isSignedIn && <button onClick={() => signOut({ redirectUrl: '/app' })} style={{ textAlign: 'left', background: 'none', border: 'none', color: C.muted, fontSize: 13, padding: 0, cursor: 'pointer' }}>Cerrar sesión</button>}
             </div>
           </div>
-          <style>{`@keyframes rmCajon{from{transform:translateX(-100%)}to{transform:none}}@keyframes rmFade{from{opacity:0}to{opacity:1}}`}</style>
+          <style dangerouslySetInnerHTML={{ __html: `@keyframes rmCajon{from{transform:translateX(-100%)}to{transform:none}}@keyframes rmFade{from{opacity:0}to{opacity:1}}` }} />
         </div>
       )}
     </>

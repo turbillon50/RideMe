@@ -12,8 +12,8 @@ import { useDriverStore } from "@/store/driverStore";
 import { useI18n } from "@/lib/i18n";
 import { useUser } from "@clerk/nextjs";
 
-const C = { bg:'#0B0E0A',surface:'#10140E',surface2:'#161B13',border:'rgba(198,244,50,0.18)',
-  violet:'#C6F432',cyan:'#E4F53A',gold:'#E4F53A',green:'#10b981',red:'#ef4444',text:'#F6F9F2',muted:'#9DA898' };
+const C = { bg:'#000000',surface:'#0A0A0A',surface2:'#141414',border:'rgba(198,244,50,0.26)',
+  violet:'#C6F432',cyan:'#E4F53A',gold:'#E4F53A',green:'#10b981',red:'#ef4444',text:'#FFFFFF',muted:'#C4CEBC' };
 
 interface PendingRide {
   id: string; origin_address: string; destination_address: string;

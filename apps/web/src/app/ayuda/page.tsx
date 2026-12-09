@@ -8,7 +8,7 @@ import { MARCA } from '@/lib/marca';
 
 // Soporte en vivo: contesta una IA al momento con tus datos reales; si hace falta, una persona del equipo
 // toma la conversación aquí mismo. (Luis, 8-dic-2026: "lígale una IA para soporte en tiempo real".)
-const C = { bg: '#0B0E0A', surface: '#13170F', surface2: '#1A2015', line: 'rgba(198,244,50,0.16)', lima: '#C6F432', text: '#F6F9F2', muted: '#9DA898', ink: '#0B1100', persona: '#7DD3FC' };
+const C = { bg: '#000000', surface: '#141414', surface2: '#1A2015', line: 'rgba(198,244,50,0.16)', lima: '#C6F432', text: '#FFFFFF', muted:'#C4CEBC', ink: '#0B1100', persona: '#7DD3FC' };
 type M = { id: string; autor: 'cliente' | 'ia' | 'persona'; texto: string; cuando: string };
 
 const SUGERENCIAS = ['¿Cómo pido un viaje?', 'Me cobraron de más', 'Olvidé algo en el auto', '¿Cuánto debo a RideMe?', 'Quiero hablar con una persona'];
@@ -61,7 +61,7 @@ export default function Ayuda() {
   return (
     <div style={{ minHeight: '100dvh', background: C.bg, color: C.text, display: 'flex', flexDirection: 'column' }}>
       <header style={{ position: 'sticky', top: 0, zIndex: 5, display: 'flex', alignItems: 'center', gap: 12, padding: 'calc(env(safe-area-inset-top) + 12px) 16px 12px', background: 'rgba(11,14,10,.92)', backdropFilter: 'blur(16px)', borderBottom: `1px solid ${C.line}` }}>
-        <Link href="/app" aria-label="Regresar" data-haptic="toque" style={{ width: 38, height: 38, borderRadius: 12, display: 'grid', placeItems: 'center', border: '1px solid rgba(255,255,255,.1)', color: C.text, textDecoration: 'none' }}>
+        <Link href="/app" aria-label="Regresar" data-haptic="toque" style={{ width: 38, height: 38, borderRadius: 12, display: 'grid', placeItems: 'center', border: '1px solid var(--border)', color: C.text, textDecoration: 'none' }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </Link>
         <LogoMark size={34} />
@@ -114,7 +114,7 @@ export default function Ayuda() {
         })}
 
         {pensando && modo !== 'persona' && (
-          <div style={{ display: 'inline-flex', gap: 5, padding: '14px 16px', borderRadius: '18px 18px 18px 6px', background: C.surface, border: '1px solid rgba(255,255,255,.06)' }}>
+          <div style={{ display: 'inline-flex', gap: 5, padding: '14px 16px', borderRadius: '18px 18px 18px 6px', background: C.surface, border: '1px solid var(--border)' }}>
             {[0, 1, 2].map((i) => <span key={i} style={{ width: 7, height: 7, borderRadius: 9, background: C.muted, animation: `rmPunto 1s ${i * 0.15}s infinite ease-in-out` }} />)}
           </div>
         )}
@@ -135,7 +135,7 @@ export default function Ayuda() {
           </div>
         </form>
       )}
-      <style>{`@keyframes rmPunto{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}@keyframes rmFade{from{opacity:0}to{opacity:1}}`}</style>
+      <style dangerouslySetInnerHTML={{ __html: `@keyframes rmPunto{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}@keyframes rmFade{from{opacity:0}to{opacity:1}}` }} />
     </div>
   );
 }

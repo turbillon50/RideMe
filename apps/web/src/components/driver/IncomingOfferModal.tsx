@@ -61,7 +61,7 @@ export function IncomingOfferModal({ ride, onAccept, onCounter, onReject }: Inco
             animate={{ y: 0, scale: 1 }}
             exit={{ y: '100%', scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            className="w-full max-w-md bg-[#111118] border border-[rgba(255,255,255,0.1)] rounded-3xl overflow-hidden"
+            className="w-full max-w-md bg-[var(--surface)] border border-[var(--border)] rounded-3xl overflow-hidden"
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-[rgba(198,244,50,0.2)] to-[rgba(228,245,58,0.1)] px-5 pt-5 pb-4">
@@ -98,7 +98,7 @@ export function IncomingOfferModal({ ride, onAccept, onCounter, onReject }: Inco
                     <div className="w-2 h-2 rounded-full bg-[#C6F432]" />
                   </div>
                   <div>
-                    <div className="text-xs text-[#8B8B9E] font-medium">Recogida</div>
+                    <div className="text-xs text-[#C4CEBC] font-medium">Recogida</div>
                     <div className="text-sm font-medium leading-tight">{ride.originAddress}</div>
                   </div>
                 </div>
@@ -108,14 +108,14 @@ export function IncomingOfferModal({ ride, onAccept, onCounter, onReject }: Inco
                     <MapPin size={11} className="text-[#E4F53A]" />
                   </div>
                   <div>
-                    <div className="text-xs text-[#8B8B9E] font-medium">Destino</div>
+                    <div className="text-xs text-[#C4CEBC] font-medium">Destino</div>
                     <div className="text-sm font-medium leading-tight">{ride.destinationAddress}</div>
                   </div>
                 </div>
               </div>
 
               {distanceKm && (
-                <div className="flex items-center gap-2 text-xs text-[#8B8B9E] px-3 py-2 bg-[#1A1A24] rounded-xl">
+                <div className="flex items-center gap-2 text-xs text-[#C4CEBC] px-3 py-2 bg-[#141414] rounded-xl">
                   <Clock size={13} /> Distancia aproximada: {distanceKm} km
                 </div>
               )}
@@ -128,11 +128,11 @@ export function IncomingOfferModal({ ride, onAccept, onCounter, onReject }: Inco
                     exit={{ height: 0, opacity: 0 }} className="overflow-hidden"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-[#8B8B9E] font-mono text-lg">$</span>
+                      <span className="text-[#C4CEBC] font-mono text-lg">$</span>
                       <input
                         type="number" value={counterPrice}
                         onChange={e => setCounterPrice(e.target.value)}
-                        className="flex-1 bg-[#1A1A24] border border-[rgba(198,244,50,0.3)] rounded-xl px-4 py-2.5 text-white font-mono text-lg font-bold focus:outline-none focus:border-[#C6F432]"
+                        className="flex-1 bg-[#141414] border border-[rgba(198,244,50,0.3)] rounded-xl px-4 py-2.5 text-white font-mono text-lg font-bold focus:outline-none focus:border-[#C6F432]"
                         placeholder="Tu precio"
                         step="0.50"
                       />

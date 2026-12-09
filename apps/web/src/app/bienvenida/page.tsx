@@ -9,7 +9,7 @@ import { haptic } from '@/lib/haptics';
 
 // Después de crear su cuenta, el pasajero deja lo mínimo para viajar: datos, cómo paga y avisos. Luego regresa
 // al mapa con el viaje que estaba armando. (Luis, 8-dic-2026: "entras, ves, te registras, método de pago, tus datos".)
-const C = { bg: '#0B0E0A', surface: '#10140E', surface2: '#161B13', line: 'rgba(198,244,50,0.2)', lima: '#C6F432', lima2: '#E4F53A', text: '#F6F9F2', muted: '#9DA898', ink: '#0B1100', red: '#ef4444' };
+const C = { bg: '#000000', surface: '#0A0A0A', surface2: '#141414', line: 'rgba(198,244,50,0.2)', lima: '#C6F432', lima2: '#E4F53A', text: '#FFFFFF', muted:'#C4CEBC', ink: '#0B1100', red: '#ef4444' };
 const PASOS = ['Tus datos', 'Cómo pagas', 'Avisos'];
 const PAGOS = [
   { id: 'cash', t: 'Efectivo', s: 'Le pagas al conductor al llegar.' },

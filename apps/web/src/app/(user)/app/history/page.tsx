@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { BottomNav } from '@/components/layout/BottomNav';
 
-const C = { bg:'#0B0E0A',surface:'#10140E',border:'rgba(198,244,50,0.18)',violet:'#C6F432',cyan:'#E4F53A',green:'#10b981',red:'#ef4444',text:'#F6F9F2',muted:'#9DA898' };
+const C = { bg:'#000000',surface:'#0A0A0A',border:'rgba(198,244,50,0.26)',violet:'#C6F432',cyan:'#E4F53A',green:'#10b981',red:'#ef4444',text:'#FFFFFF',muted:'#C4CEBC' };
 
 const STATUS_LABEL: Record<string,{l:string;c:string}> = {
   completed: { l:'Completado', c:'#10b981' },
@@ -27,7 +27,7 @@ export default function HistoryPage() {
 
   return (
     <div style={{ minHeight:'100vh', background:C.bg, paddingBottom:80 }}>
-      <div style={{ position:'sticky',top:0,zIndex:40,background:C.bg,borderBottom:`1px solid ${C.border}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12 }}>
+      <div style={{ position:'sticky',top:0,zIndex:40,background:C.bg,borderBottom:`1px solid ${C.border}`,padding:'calc(env(safe-area-inset-top) + 14px) 20px 14px',display:'flex',alignItems:'center',gap:12 }}>
         <button onClick={()=>router.back()} style={{ background:'none',border:'none',color:C.muted,cursor:'pointer',padding:4 }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
         </button>

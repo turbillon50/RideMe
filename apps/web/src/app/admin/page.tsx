@@ -20,11 +20,11 @@ interface Stats { kpis: Kpis; recentRides: Ride[]; ridesByDay: DayRide[]; }
 
 // ─── paleta HUD (inline styles — Tailwind v4 arbitrary classes no generan en prod) ─
 const C = {
-  void: '#060705', bg: '#0B0E0A', surface: '#10140E', surface2: '#161B13',
-  border: 'rgba(198,244,50,0.18)', borderCyan: 'rgba(228,245,58,0.18)',
+  void: '#060705', bg: '#000000', surface: '#0A0A0A', surface2: '#141414',
+  border:'rgba(198,244,50,0.26)', borderCyan: 'rgba(228,245,58,0.18)',
   violet: '#C6F432', cyan: '#E4F53A', gold: '#E4F53A',
   red: '#ef4444', green: '#10b981',
-  textPrimary: '#F6F9F2', textMuted: '#9DA898',
+  textPrimary: '#FFFFFF', textMuted: '#C4CEBC',
 };
 
 // ─── utilidades ───────────────────────────────────────────────────────────────
@@ -63,7 +63,7 @@ function CommandMap({ drivers }: { drivers: Driver[] }) {
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: C.green, display: 'inline-block' }} /> En línea ({online.length})
         </span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: C.textMuted }}>
-          <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#6b7280', display: 'inline-block' }} /> Desconectados ({offline.length})
+          <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#8E9886', display: 'inline-block' }} /> Desconectados ({offline.length})
         </span>
       </div>
     </div>
@@ -321,7 +321,7 @@ export default function AdminC4() {
                   <tr key={d.id} style={{ borderBottom: `1px solid ${C.border}` }}>
                     <td style={{ padding: '9px 12px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <div style={{ width: 7, height: 7, borderRadius: '50%', background: d.is_online ? C.green : '#6b7280', flexShrink: 0 }} />
+                        <div style={{ width: 7, height: 7, borderRadius: '50%', background: d.is_online ? C.green : '#8E9886', flexShrink: 0 }} />
                         <span style={{ fontSize: 10, color: d.is_online ? C.green : C.textMuted }}>{d.is_online ? 'en línea' : 'offline'}</span>
                       </div>
                     </td>

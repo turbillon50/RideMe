@@ -155,6 +155,7 @@ async function manejar(ctx) {
     const h = await uno(`update soporte_hilos set modo = $2, actualizado = now() where hilo = $1 returning hilo, modo`, [b.hilo, b.modo]);
     if (!h) return json(res, 404, { error: 'No encontré esa conversación.' });
     if (b.modo !== 'persona') await q(`update mensajes set leido = true where hilo = $1 and leido = false`, [b.hilo]);
+    if (b.modo === 'cerrado') await q(`update alertas_panico set estado = 'atendida', actualizada = now() where hilo = $1 and estado = 'activa'`, [b.hilo]).catch(() => {});
     await anota(yo, 'soporte', 'modo-' + b.modo, 'hilo', null, { hilo: b.hilo });
     return ok(res, h);
   }

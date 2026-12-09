@@ -19,7 +19,7 @@ export function LogoMark({ size = 32, className = '' }: { size?: number; classNa
 }
 
 export function Logo({ size = 30, className = '', tono = 'auto' }: { size?: number; className?: string; tono?: 'auto' | 'claro' | 'oscuro' }) {
-  const color = tono === 'claro' ? '#0B1100' : tono === 'oscuro' ? '#F6F9F2' : 'var(--ink, #F6F9F2)';
+  const color = tono === 'claro' ? '#0B1100' : tono === 'oscuro' ? '#FFFFFF' : 'var(--ink, #FFFFFF)';
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoMark size={size} />

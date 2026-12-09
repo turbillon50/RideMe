@@ -29,6 +29,13 @@ async function queHacerHoy(yo) {
     add({ clave: 'auto-vence', cuantos: v.n, urgencia: 1, modulo: 'mi_auto', ruta: '/mi_auto',
       texto: 'Tu auto tiene un pago o un vencimiento cerca', accion: 'Revisar' });
   }
+  // Pánico: lo primero que ve el dueño si alguien pidió ayuda
+  if (puede(yo, 'soporte') && !(yo && yo.driver_id)) {
+    const [p] = await q(`select count(*)::int as c from alertas_panico where estado = 'activa' and creada > now() - interval '12 hours'`).catch(() => [{ c: 0 }]);
+    add({ clave: 'panico', cuantos: p.c, urgencia: 0, modulo: 'soporte', ruta: '/soporte',
+      texto: p.c === 1 ? 'ALERTA DE PÁNICO: alguien pidió ayuda en un viaje' : `ALERTA DE PÁNICO: ${p.c} personas pidieron ayuda`,
+      accion: 'Atender ya' });
+  }
   if (puede(yo, 'conductores') && !(yo && yo.driver_id)) {
     const [r] = await q(`select count(*)::int as c from drivers where approval_status = 'pending' and not borrado`);
     add({ clave: 'por-revisar', cuantos: r.c, urgencia: 1, modulo: 'conductores', ruta: '/conductores?estado=por revisar',

@@ -8,8 +8,8 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { AvisosBanner } from "@/components/AvisosBanner";
 import { haptic } from "@/lib/haptics";
 
-const C = { bg: '#0B0E0A', surface: '#10140E', border: 'rgba(198,244,50,0.18)',
-  violet: '#C6F432', cyan: '#E4F53A', text: '#F6F9F2', muted: '#9DA898' };
+const C = { bg: '#000000', surface: '#0A0A0A', border:'rgba(198,244,50,0.26)',
+  violet: '#C6F432', cyan: '#E4F53A', text: '#FFFFFF', muted:'#C4CEBC' };
 
 const STEPS = [
   "Publicando tu solicitud...",

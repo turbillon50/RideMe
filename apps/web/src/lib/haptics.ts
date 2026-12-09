@@ -1,6 +1,7 @@
 // Hápticos: vibración corta en el celular. Android/Chrome la soporta; iOS Safari la ignora sin error.
-type Patron = 'toque' | 'exito' | 'aviso' | 'error' | 'llegada';
+type Patron = 'suave' | 'toque' | 'exito' | 'aviso' | 'error' | 'llegada';
 const PATRONES: Record<Patron, number | number[]> = {
+  suave: 5,
   toque: 8,
   exito: [12, 40, 18],
   aviso: [20, 60, 20],

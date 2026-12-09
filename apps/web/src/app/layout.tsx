@@ -16,7 +16,7 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0A0C09',
+  themeColor: '#000000',
 };
 
 const pk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || '';
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             __html: `
   (function(){
     try {
-      var t = localStorage.getItem('rideme-theme') || 'dark';
+      var t = 'dark'; // RideMe vive en negro absoluto (Luis 8-dic-2026): un solo tema, estable en todas partes
       document.documentElement.classList.remove('dark','light');
       document.documentElement.classList.add(t);
     } catch(e) {}
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="RideMe" />
-        <meta name="theme-color" content="#0A0C09" />
+        <meta name="theme-color" content="#000000" />
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
         <link rel="icon" href="/brand/icon-192.png" sizes="192x192" />

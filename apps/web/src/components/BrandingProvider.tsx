@@ -28,11 +28,12 @@ function readCookie(name: string) {
     ?.split('=')[1];
 }
 
-export function applyTheme(theme: 'dark' | 'light') {
-  document.documentElement.classList.toggle('dark', theme === 'dark');
-  document.documentElement.classList.toggle('light', theme === 'light');
-  try { localStorage.setItem('rideme_theme', theme); localStorage.setItem('rideme-theme', theme); } catch {}
-  document.cookie = `rideme_theme=${theme}; path=/; max-age=31536000; SameSite=Lax`;
+export function applyTheme(_theme: 'dark' | 'light') {
+  // Un solo tema: negro absoluto (Luis 8-dic-2026). Se ignora lo guardado antes.
+  document.documentElement.classList.add('dark');
+  document.documentElement.classList.remove('light');
+  try { localStorage.setItem('rideme_theme', 'dark'); localStorage.setItem('rideme-theme', 'dark'); } catch {}
+  document.cookie = `rideme_theme=dark; path=/; max-age=31536000; SameSite=Lax`;
 }
 
 export function applyBranding(branding: BrandingConfig) {

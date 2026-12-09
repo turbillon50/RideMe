@@ -5,21 +5,21 @@ import { AjustesCuenta } from '@/components/AjustesCuenta';
 import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUser, useClerk } from '@clerk/nextjs';
+import { haptic } from '@/lib/haptics';
 import { useRouter } from 'next/navigation';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { useI18n } from '@/lib/i18n';
 
 const C = {
-  bg:'#0B0E0A',surface:'#10140E',surface2:'#161B13',border:'rgba(198,244,50,0.18)',
+  bg:'#000000',surface:'#0A0A0A',surface2:'#141414',border:'rgba(198,244,50,0.26)',
   violet:'#C6F432',cyan:'#E4F53A',gold:'#E4F53A',green:'#10b981',red:'#ef4444',
-  text:'#F6F9F2',muted:'#9DA898',
+  text:'#FFFFFF',muted:'#C4CEBC',
 };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ background:C.surface,border:`1px solid ${C.border}`,borderRadius:16,marginBottom:12,overflow:'hidden' }}>
-      <p style={{ fontSize:10,color:C.muted,textTransform:'uppercase',letterSpacing:'0.12em',padding:'12px 16px 0',margin:0,fontWeight:700 }}>{title}</p>
+    <div style={{ background:C.surface,border:`1px solid ${C.border}`,borderRadius:18,marginBottom:14,overflow:'hidden',boxShadow:'inset 0 1px 0 rgba(255,255,255,.06), 0 14px 30px -18px rgba(0,0,0,.7)' }}>
+      <p style={{ fontSize:11.5,color:C.violet,textTransform:'uppercase',letterSpacing:'0.12em',padding:'14px 16px 0',margin:0,fontWeight:800 }}>{title}</p>
       {children}
     </div>
   );
@@ -38,11 +38,35 @@ function Row({ icon, label, value, action, onClick, color }: any) {
   );
 }
 
+function Llave() {
+  const { user } = useUser();
+  const [estado, setEstado] = useState<'' | 'creando' | 'lista' | 'error'>('');
+  const [soporta, setSoporta] = useState(false);
+  useEffect(() => { setSoporta(typeof window !== 'undefined' && !!(window as any).PublicKeyCredential); }, []);
+  const tiene = (user?.passkeys?.length ?? 0) > 0 || estado === 'lista';
+  const crear = async () => {
+    if (!user || estado === 'creando') return;
+    setEstado('creando');
+    try { await user.createPasskey(); await user.reload(); setEstado('lista'); haptic('exito'); }
+    catch (e: any) { setEstado(e?.name === 'NotAllowedError' ? '' : 'error'); }
+  };
+  if (!soporta) return <Row label="Huella o Face ID" value="Tu dispositivo no lo permite" />;
+  return (
+    <Row
+      label="Entrar con huella o Face ID"
+      value={tiene ? 'Activo en este dispositivo. Entras sin contraseña.' : estado === 'error' ? 'No se pudo activar. Intenta otra vez.' : 'Actívalo y entra sin escribir tu contraseña.'}
+      action={tiene ? 'Activo' : estado === 'creando' ? 'Activando…' : 'Activar'}
+      color={tiene ? C.violet : undefined}
+      onClick={tiene ? undefined : crear}
+    />
+  );
+}
+
 export default function ProfilePage() {
   const { user } = useUser();
   const { signOut } = useClerk();
   const router = useRouter();
-  const { t, lang, setLang } = useI18n();
+  const { t } = useI18n();
   const [dbUser, setDbUser] = useState<any>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -109,11 +133,11 @@ export default function ProfilePage() {
     <div style={{ minHeight:'100vh', background:C.bg, color:C.text, paddingBottom:80, fontFamily:'Inter,system-ui,sans-serif' }}>
 
       {/* Header */}
-      <div style={{ position:'sticky',top:0,zIndex:40,background:C.bg,borderBottom:`1px solid ${C.border}`,padding:'14px 20px',display:'flex',alignItems:'center',gap:12 }}>
+      <div style={{ position:'sticky',top:0,zIndex:40,background:C.bg,borderBottom:`1px solid ${C.border}`,padding:'calc(env(safe-area-inset-top) + 14px) 20px 14px',display:'flex',alignItems:'center',gap:12 }}>
         <button onClick={()=>router.back()} style={{ background:'none',border:'none',color:C.muted,cursor:'pointer',padding:4 }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
         </button>
-        <h1 style={{ fontSize:18,fontWeight:700,margin:0 }}>{t('my_profile')}</h1>
+        <h1 style={{ fontSize:18,fontWeight:700,margin:0 }}>Mi perfil</h1>
         <AnimatePresence>
           {saved && <motion.span initial={{opacity:0,scale:0.8}} animate={{opacity:1,scale:1}} exit={{opacity:0}} style={{ marginLeft:'auto',fontSize:12,color:C.green,fontWeight:700 }}>✓ Guardado</motion.span>}
         </AnimatePresence>
@@ -224,29 +248,6 @@ export default function ProfilePage() {
         <SupportButton variante="renglon" />
         <div style={{ marginTop: 14 }}><AjustesCuenta rol="pasajero" /></div>
 
-        {/* Apariencia e idioma */}
-        <Section title={t('appearance')}>
-          <div style={{ padding:'12px 16px',display:'flex',justifyContent:'space-between',alignItems:'center',borderTop:`1px solid ${C.border}` }}>
-            <div>
-              <p style={{ fontSize:13,color:C.text,margin:0,fontWeight:500 }}>Tema</p>
-              <p style={{ fontSize:11,color:C.muted,margin:'2px 0 0' }}>Claro u oscuro</p>
-            </div>
-            <ThemeToggle />
-          </div>
-          <div style={{ padding:'12px 16px',display:'flex',justifyContent:'space-between',alignItems:'center',borderTop:`1px solid ${C.border}` }}>
-            <div>
-              <p style={{ fontSize:13,color:C.text,margin:0,fontWeight:500 }}>{t('language')}</p>
-            </div>
-            <div style={{ display:'flex',gap:6 }}>
-              {(['es','en'] as const).map(l=>(
-                <button key={l} onClick={()=>setLang(l)} style={{ padding:'4px 12px',borderRadius:7,fontSize:12,fontWeight:700,cursor:'pointer',
-                  border:`1px solid ${lang===l?C.cyan:C.border}`,background:lang===l?C.cyan+'15':'transparent',color:lang===l?C.cyan:C.muted }}>
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
-        </Section>
 
         {/* Guardar */}
         <button onClick={handleSave} disabled={saving}
@@ -255,6 +256,10 @@ export default function ProfilePage() {
         </button>
 
         {/* Soporte + Cerrar sesión */}
+        <Section title="Seguridad">
+          <Llave />
+        </Section>
+
         <Section title="Cuenta">
           <Row icon="" label="Soporte" value="¿Necesitas ayuda?" action="→" onClick={()=>window.open('https://wa.me/521XXXXXXXXXX?text=Hola%20RideMe%20soporte','_blank')} />
           <Row icon="" label={t('sign_out')} onClick={()=>signOut(()=>router.push('/'))} color={C.red} />
@@ -262,7 +267,7 @@ export default function ProfilePage() {
       </div>
 
       <BottomNav role="passenger" />
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <style dangerouslySetInnerHTML={{ __html: `@keyframes spin { to { transform: rotate(360deg); } }` }} />
     </div>
   );
 }

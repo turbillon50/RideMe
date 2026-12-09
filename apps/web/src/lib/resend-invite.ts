@@ -3,8 +3,8 @@ import { ROLE_LABELS, type AppRole } from './invitations';
 
 // RideMe brand — morado #C6F432 sobre oscuro. SIN dorado (regla permanente).
 const BRAND = {
-  bg: '#0A0A0F',
-  card: '#111118',
+  bg: '#000000',
+  card: '#0A0A0A',
   accent: '#C6F432',
   text: '#FFFFFF',
   muted: 'rgba(255,255,255,0.55)',

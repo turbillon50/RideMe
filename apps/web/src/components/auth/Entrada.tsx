@@ -49,25 +49,22 @@ function BotonGoogle({ onClick, ocupado }: { onClick: () => void; ocupado: boole
   return (
     <button type="button" className="rm-g" onClick={onClick} disabled={ocupado} aria-label="Continuar con Google">
       <span className="rm-g-brillo" aria-hidden />
-      <svg viewBox="0 0 100 100" className="rm-g-letra" aria-hidden>
-        <defs>
-          <linearGradient id="rmgN" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#6b6b6b" />
-            <stop offset="0.42" stopColor="#141414" />
-            <stop offset="1" stopColor="#000" />
-          </linearGradient>
-          <linearGradient id="rmgB" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </linearGradient>
-          <clipPath id="rmgC">
-            <text x="52" y="74" textAnchor="middle" fontFamily="Sora, Figtree, system-ui, sans-serif" fontWeight="800" fontSize="78">G</text>
-          </clipPath>
-        </defs>
-        <text x="52" y="74" textAnchor="middle" fontFamily="Sora, Figtree, system-ui, sans-serif" fontWeight="800" fontSize="78" fill="url(#rmgN)">G</text>
-        <rect x="0" y="16" width="100" height="26" fill="url(#rmgB)" clipPath="url(#rmgC)" />
+      <svg viewBox="0 0 48 48" className="rm-g-letra" aria-hidden>
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
       </svg>
     </button>
+  );
+}
+
+function Huella() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+      <path d="M12 11v3.5a6 6 0 0 1-1.2 3.6" /><path d="M8.6 9.2A4 4 0 0 1 16 11v2.2a10 10 0 0 1-.9 4.1" />
+      <path d="M6.3 7.2A7 7 0 0 1 19 11v1.6" /><path d="M5 11v1.5a8 8 0 0 1-1 3.9" /><path d="M8 12.5a10 10 0 0 1-1.6 5.6" /><path d="M9.5 4.6A8.6 8.6 0 0 1 20.6 9" />
+    </svg>
   );
 }
 
@@ -124,6 +121,20 @@ export function Entrada({ modo }: { modo: Modo }) {
         redirectUrlComplete: destino(),
       });
     } catch (e) { setError(mensaje(e)); setOcupado(false); }
+  };
+
+  const [conLlave, setConLlave] = useState(false);
+  useEffect(() => { setConLlave(typeof window !== 'undefined' && !!(window as any).PublicKeyCredential); }, []);
+  const conPasskey = async () => {
+    if (!listo || !signIn || ocupado) return;
+    setError(''); setOcupado(true);
+    try {
+      const r = await (signIn as any).authenticateWithPasskey({ flow: 'discoverable' });
+      if (r.status === 'complete') await terminar(r.createdSessionId, 'in');
+      else setError('No pudimos entrar con tu huella. Usa tu contraseña.');
+    } catch (e: any) {
+      if (e?.name !== 'NotAllowedError') setError(mensaje(e));
+    } finally { setOcupado(false); }
   };
 
   const enviar = async (ev: React.FormEvent) => {
@@ -191,7 +202,7 @@ export function Entrada({ modo }: { modo: Modo }) {
 
   return (
     <main className="rm-entrada">
-      <style>{CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <Link href="/conoce" className="rm-marca" aria-label="RideMe">
         <img src="/brand/icon.svg" alt="" width={34} height={34} />
         <span>Ride<b>Me</b></span>
@@ -261,6 +272,11 @@ export function Entrada({ modo }: { modo: Modo }) {
           </button>
 
           {paso === 'codigo' && <button type="button" className="rm-link" onClick={reenviar}>Mandar otro código</button>}
+          {modo === 'entrar' && paso === 'datos' && conLlave && (
+            <button type="button" className="rm-llave" onClick={conPasskey} disabled={!listo || ocupado}>
+              <Huella /> Entrar con huella o Face ID
+            </button>
+          )}
         </form>
 
         {paso === 'datos' && (
@@ -286,16 +302,22 @@ const CSS = `
  background:linear-gradient(180deg,#0C0F07 0%,#000 100%);border:1px solid rgba(214,255,58,.28);border-radius:28px;padding:30px 22px 26px;
  box-shadow:0 0 0 1px rgba(0,0,0,1),0 30px 80px -30px rgba(190,255,20,.35),inset 0 1px 0 rgba(255,255,255,.08)}
 .rm-caja h1{font-family:var(--font-display);font-weight:800;font-size:30px;letter-spacing:-.025em;margin:0;color:#FFFFFF}
-.rm-sub{color:#C9D1C0;font-size:14.5px;margin:8px 0 24px;line-height:1.45;max-width:300px;font-weight:500}
-.rm-g{position:relative;width:136px;height:136px;border-radius:50%;border:0;cursor:pointer;overflow:hidden;
- background:radial-gradient(circle at 34% 26%,#FFFFF0 0%,#FFFB8A 12%,#FFF23A 34%,#F0E812 62%,#C9C200 88%,#A39C00 100%);
- box-shadow:0 22px 44px -14px rgba(255,236,40,.6),0 0 0 1px rgba(255,255,255,.18),inset 0 -12px 20px rgba(120,100,0,.45),inset 0 10px 16px rgba(255,255,255,.55);
+.rm-sub{color:#C4CEBC;font-size:14.5px;margin:8px 0 24px;line-height:1.45;max-width:300px;font-weight:500}
+.rm-g{position:relative;width:136px;height:136px;border-radius:50%;border:0;cursor:pointer;overflow:hidden;display:grid;place-items:center;
+ background:radial-gradient(circle at 34% 24%,#5a5a5a 0%,#262626 22%,#0b0b0b 55%,#000 82%,#141414 100%);
+ box-shadow:0 22px 44px -14px rgba(0,0,0,.9),0 0 0 1px rgba(198,244,50,.35),0 0 34px -6px rgba(198,244,50,.28),inset 0 -14px 22px rgba(255,255,255,.07),inset 0 10px 16px rgba(255,255,255,.16);
  transition:transform .16s cubic-bezier(.3,.7,.4,1),box-shadow .16s;-webkit-tap-highlight-color:transparent}
-.rm-g:hover{transform:translateY(-2px);box-shadow:0 28px 52px -14px rgba(255,236,40,.7),0 0 0 1px rgba(255,255,255,.22),inset 0 -12px 20px rgba(120,100,0,.45),inset 0 10px 16px rgba(255,255,255,.6)}
-.rm-g:active{transform:scale(.93) translateY(2px);box-shadow:0 8px 18px -8px rgba(255,236,40,.5),inset 0 -6px 12px rgba(120,100,0,.5),inset 0 12px 20px rgba(60,70,0,.25)}
+.rm-g:hover{transform:translateY(-2px);box-shadow:0 28px 52px -14px rgba(0,0,0,.95),0 0 0 1px rgba(198,244,50,.55),0 0 44px -4px rgba(198,244,50,.4),inset 0 -14px 22px rgba(255,255,255,.08),inset 0 10px 16px rgba(255,255,255,.2)}
+.rm-g:active{transform:scale(.93) translateY(2px);box-shadow:0 8px 18px -8px rgba(0,0,0,.9),0 0 0 1px rgba(198,244,50,.45),inset 0 -6px 12px rgba(255,255,255,.04),inset 0 12px 20px rgba(0,0,0,.6)}
 .rm-g:disabled{cursor:progress}
-.rm-g-brillo{position:absolute;top:7%;left:17%;width:66%;height:40%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,0));pointer-events:none}
-.rm-g-letra{position:relative;width:74%;height:74%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.rm-g-brillo{position:absolute;top:6%;left:18%;width:64%;height:38%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0));pointer-events:none}
+.rm-g-letra{position:relative;width:46%;height:46%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.rm-llave{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;margin-top:12px;border-radius:16px;cursor:pointer;
+ background:linear-gradient(180deg,#1C1C1C,#0A0A0A);border:1px solid rgba(198,244,50,.45);color:#FFFFFF;font-weight:700;font-size:15px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 22px -12px rgba(0,0,0,.9);transition:transform .14s,border-color .14s}
+.rm-llave svg{color:#D6FF3A}
+.rm-llave:hover{border-color:rgba(198,244,50,.75)}
+.rm-llave:active{transform:scale(.97)}
 .rm-o{display:flex;align-items:center;gap:12px;width:100%;color:#B9C2AE;font-size:12px;font-weight:700;margin:26px 0 16px;text-transform:uppercase;letter-spacing:.1em}
 .rm-o span{flex:1;height:1px;background:rgba(214,255,58,.25)}
 .rm-form{width:100%;display:flex;flex-direction:column;gap:14px;text-align:left}

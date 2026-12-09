@@ -83,10 +83,10 @@ async function avisarEquipo(nombre: string, texto: string) {
   await new Resend(k).emails.send({
     from: 'RideMe Soporte <soporte@rideme.ink>', to: para,
     subject: `Soporte: ${nombre} necesita a una persona`,
-    html: `<div style="font-family:Arial,sans-serif;background:#0B0E0A;color:#F2F5EA;padding:24px;border-radius:14px">
+    html: `<div style="font-family:Arial,sans-serif;background:#000000;color:#FFFFFF;padding:24px;border-radius:14px">
       <h2 style="color:#C6F432;margin:0 0 10px">Alguien necesita a una persona</h2>
       <p><strong>${esc(nombre)}</strong> escribió:</p>
-      <p style="white-space:pre-wrap;background:#13170F;padding:12px;border-radius:10px">${esc(texto)}</p>
+      <p style="white-space:pre-wrap;background:#141414;padding:12px;border-radius:10px">${esc(texto)}</p>
       <p style="color:#8E9886">Contéstale desde el panel, en Soporte en vivo. Tu respuesta le aparece al momento en la app.</p></div>`,
   });
 }

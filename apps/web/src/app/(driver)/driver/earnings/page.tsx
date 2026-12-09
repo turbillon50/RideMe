@@ -43,9 +43,9 @@ export default function EarningsPage() {
   return (
     <div className="min-h-screen bg-background pb-24 md:pl-20">
       {/* Header */}
-      <div className="safe-top px-4 pt-4 pb-4 border-b border-[rgba(255,255,255,0.06)]">
+      <div className="safe-top px-4 pt-4 pb-4 border-b border-[var(--border)]">
         <div className="flex items-center gap-3">
-          <Link href="/driver" className="text-[#8B8B9E] hover:text-white transition-colors">
+          <Link href="/driver" className="text-[#C4CEBC] hover:text-white transition-colors">
             <ArrowLeft size={22} />
           </Link>
           <h1 className="font-black text-xl">Mis Ganancias</h1>
@@ -59,7 +59,7 @@ export default function EarningsPage() {
           animate={{ opacity: 1, scale: 1 }}
           className="bg-gradient-to-br from-[rgba(198,244,50,0.15)] to-[rgba(228,245,58,0.08)] border border-[rgba(198,244,50,0.2)] rounded-3xl p-6 text-center"
         >
-          <p className="text-sm text-[#8B8B9E] mb-2">Este mes</p>
+          <p className="text-sm text-[#C4CEBC] mb-2">Este mes</p>
           <div className="text-5xl font-black font-mono bg-gradient-to-r from-[#C6F432] to-[#E4F53A] bg-clip-text text-transparent">
             {earnings ? <CountUp value={earnings.month_gross} /> : '...'}
           </div>
@@ -80,22 +80,22 @@ export default function EarningsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              className="bg-[#111118] border border-[rgba(255,255,255,0.06)] rounded-2xl p-4"
+              className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4"
             >
-              <div className="text-xs text-[#8B8B9E] mb-1">{p.label}</div>
+              <div className="text-xs text-[#C4CEBC] mb-1">{p.label}</div>
               <div className="text-2xl font-black font-mono text-white">
                 ${(p.gross ?? 0).toFixed(2)}
               </div>
-              <div className="text-xs text-[#4A4A5A] mt-1">{p.trips ?? 0} viajes</div>
+              <div className="text-xs text-[#8E9886] mt-1">{p.trips ?? 0} viajes</div>
             </motion.div>
           ))}
         </div>
 
         {/* Total */}
-        <div className="bg-[#111118] border border-[rgba(255,255,255,0.06)] rounded-2xl p-4 flex items-center justify-between">
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 flex items-center justify-between">
           <div>
             <div className="text-sm font-semibold">Total de viajes</div>
-            <div className="text-xs text-[#8B8B9E] mt-0.5">Desde que te uniste</div>
+            <div className="text-xs text-[#C4CEBC] mt-0.5">Desde que te uniste</div>
           </div>
           <div className="text-2xl font-black font-mono text-[#E4F53A]">
             {earnings?.total_trips ?? 0}

@@ -119,7 +119,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLangState(l);
     try { localStorage.setItem('rideme-lang', l); } catch {}
   };
-  const t = (k: TKey) => T[lang][k] ?? T.es[k] ?? String(k);
+  // RideMe va solo en español: aunque alguien guarde otro idioma, se muestra español.
+  const t = (k: TKey) => T.es[k] ?? String(k);
   return <Ctx.Provider value={{ t, lang, setLang }}>{children}</Ctx.Provider>;
 }
 

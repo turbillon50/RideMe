@@ -43,13 +43,13 @@ export function CompartirViaje({ rideId }: { rideId: string }) {
           {estado === 'cargando' ? 'Generando liga…' : estado === 'copiado' ? 'Liga copiada' : 'Compartir mi viaje'}
         </button>
         {contacto.tel && (
-          <button onClick={aContacto} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1px solid rgba(198,244,50,0.2)', background: 'transparent', color: '#F6F9F2', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+          <button onClick={aContacto} style={{ flex: 1, padding: '12px 0', borderRadius: 12, border: '1px solid rgba(198,244,50,0.2)', background: 'transparent', color: '#FFFFFF', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
             Avisar a {contacto.nombre?.split(' ')[0] || 'mi contacto'}
           </button>
         )}
       </div>
       {estado === 'error' && <p style={{ margin: 0, color: '#ef4444', fontSize: 12 }}>No se pudo generar la liga. Intenta de nuevo.</p>}
-      <p style={{ margin: 0, color: '#9DA898', fontSize: 11 }}>Quien reciba la liga ve tu viaje y el auto en vivo, sin tus teléfonos. Deja de funcionar al terminar.</p>
+      <p style={{ margin: 0, color: '#C4CEBC', fontSize: 11 }}>Quien reciba la liga ve tu viaje y el auto en vivo, sin tus teléfonos. Deja de funcionar al terminar.</p>
     </div>
   );
 }

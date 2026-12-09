@@ -44,18 +44,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const actual = NAV.find(n => (n.href === '/admin' ? ruta === '/admin' : ruta.startsWith(n.href)))?.label ?? 'Panel';
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#060705', color: '#F6F9F2' }}>
-      <aside className="hidden md:flex" style={{ width: 220, flexShrink: 0, borderRight: '1px solid rgba(198,244,50,0.18)', background: '#0B0E0A', flexDirection: 'column', padding: '16px 10px', gap: 12, position: 'sticky', top: 0, height: '100vh' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', background: '#060705', color: '#FFFFFF' }}>
+      <aside className="hidden md:flex" style={{ width: 220, flexShrink: 0, borderRight: '1px solid rgba(198,244,50,0.18)', background: '#000000', flexDirection: 'column', padding: '16px 10px', gap: 12, position: 'sticky', top: 0, height: '100vh' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px 14px', borderBottom: '1px solid rgba(198,244,50,0.18)' }}>
           <LogoMark size={28} />
-          <div><p style={{ margin: 0, fontWeight: 800, fontSize: 15 }}>RideMe</p><p style={{ margin: 0, fontSize: 10, color: '#9DA898', letterSpacing: '.14em', textTransform: 'uppercase' }}>Panel de control</p></div>
+          <div><p style={{ margin: 0, fontWeight: 800, fontSize: 15 }}>RideMe</p><p style={{ margin: 0, fontSize: 10, color: '#C4CEBC', letterSpacing: '.14em', textTransform: 'uppercase' }}>Panel de control</p></div>
         </div>
         <Menu ruta={ruta} />
       </aside>
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <header className="md:hidden" style={{ position: 'sticky', top: 0, zIndex: 40, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', paddingTop: 'calc(10px + env(safe-area-inset-top))', background: 'rgba(11,14,10,.92)', backdropFilter: 'blur(10px)', borderBottom: '1px solid rgba(198,244,50,0.18)' }}>
-          <button aria-label="Abrir menú" onClick={() => setAbierto(true)} style={{ width: 40, height: 40, borderRadius: 12, border: '1px solid rgba(198,244,50,0.25)', background: '#10140E', color: '#F6F9F2', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
+          <button aria-label="Abrir menú" onClick={() => setAbierto(true)} style={{ width: 40, height: 40, borderRadius: 12, border: '1px solid rgba(198,244,50,0.25)', background: '#0A0A0A', color: '#FFFFFF', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
           </button>
           <LogoMark size={24} />
@@ -65,17 +65,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         {abierto && (
           <div className="md:hidden" style={{ position: 'fixed', inset: 0, zIndex: 50 }}>
             <div onClick={() => setAbierto(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.55)', animation: 'rmFade .2s ease' }} />
-            <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '78%', maxWidth: 300, background: '#0B0E0A', borderRight: '1px solid rgba(198,244,50,0.2)', padding: '16px 12px', paddingTop: 'calc(16px + env(safe-area-inset-top))', display: 'flex', flexDirection: 'column', gap: 14, animation: 'rmCajon .24s cubic-bezier(.2,.8,.2,1)', overflowY: 'auto' }}>
+            <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '78%', maxWidth: 300, background: '#000000', borderRight: '1px solid rgba(198,244,50,0.2)', padding: '16px 12px', paddingTop: 'calc(16px + env(safe-area-inset-top))', display: 'flex', flexDirection: 'column', gap: 14, animation: 'rmCajon .24s cubic-bezier(.2,.8,.2,1)', overflowY: 'auto' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 6px 12px', borderBottom: '1px solid rgba(198,244,50,0.18)' }}>
                 <LogoMark size={28} />
                 <p style={{ margin: 0, fontWeight: 800, flex: 1 }}>Panel de control</p>
-                <button aria-label="Cerrar menú" onClick={() => setAbierto(false)} style={{ background: 'none', border: 'none', color: '#9DA898', fontSize: 24, cursor: 'pointer', lineHeight: 1 }}>×</button>
+                <button aria-label="Cerrar menú" onClick={() => setAbierto(false)} style={{ background: 'none', border: 'none', color: '#C4CEBC', fontSize: 24, cursor: 'pointer', lineHeight: 1 }}>×</button>
               </div>
               <Menu ruta={ruta} onIr={() => setAbierto(false)} />
             </div>
           </div>
         )}
-        <style>{`@keyframes rmCajon{from{transform:translateX(-100%)}to{transform:none}}@keyframes rmFade{from{opacity:0}to{opacity:1}}`}</style>
+        <style dangerouslySetInnerHTML={{ __html: `@keyframes rmCajon{from{transform:translateX(-100%)}to{transform:none}}@keyframes rmFade{from{opacity:0}to{opacity:1}}` }} />
         <div style={{ overflowX: 'hidden' }}>{children}</div>
       </div>
     </div>

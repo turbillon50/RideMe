@@ -5,15 +5,15 @@
 @tailwind utilities;
 
 :root {
-  --bg: #0A0C09;
-  --surface: #11150F;
-  --surface-2: #171C14;
-  --surface-3: #1D2319;
-  --ink: #E8EDF4;
-  --muted: #8A94A6;
+  --bg: #000000;
+  --surface: #0A0A0A;
+  --surface-2: #141414;
+  --surface-3: #1C1C1C;
+  --ink: #FFFFFF;
+  --muted: #C4CEBC;
   --steel: #C6F432;
   --gold: #C6F432;
-  --line: rgba(232, 237, 244, 0.08);
+  --line: rgba(198, 244, 50, 0.26);
   --glow: rgba(198, 244, 50, 0.18);
   --porcelain: #C6F432;
   --porcelain-ink: #0B1100;
@@ -26,11 +26,11 @@
   --accent-hover: #D9FF66;
   --secondary: #C6F432;
   --secondary-hover: #D9FF66;
-  --border: rgba(232, 237, 244, 0.08);
-  --border-hover: rgba(232, 237, 244, 0.16);
-  --text-primary: #E8EDF4;
-  --text-secondary: rgba(232, 237, 244, 0.62);
-  --text-muted: rgba(232, 237, 244, 0.38);
+  --border: rgba(198, 244, 50, 0.26);
+  --border-hover: rgba(198, 244, 50, 0.45);
+  --text-primary: #FFFFFF;
+  --text-secondary: #C4CEBC;
+  --text-muted: #8E9886;
   --success: #4ADE80;
   --warning: #FACC15;
   --error: #F87171;
@@ -52,7 +52,7 @@ html.light {
   --bg: #EEF2EA;
   --surface: #FFFFFF;
   --surface-2: #E9EDE4;
-  --surface-3: #DDD6C8;
+  --surface-3: #DCE0D8;
   --ink: #141820;
   --muted: #5C6573;
   --steel: #3C5478;
@@ -199,12 +199,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 
 /* Splash de carga */
 .rm-splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
-  background: radial-gradient(ellipse at 50% 38%, rgba(198,244,50,.16), transparent 58%), #0A0C09;
+  background: radial-gradient(ellipse at 50% 38%, rgba(198,244,50,.16), transparent 58%), #000000;
   transition: opacity .45s ease, visibility .45s; }
 .rm-splash[data-fase="saliendo"] { opacity: 0; visibility: hidden; }
 .rm-splash-in { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .rm-splash-mark { animation: rm-pop .7s cubic-bezier(.2,.9,.25,1.2) both; filter: drop-shadow(0 18px 40px rgba(198,244,50,.35)); }
-.rm-splash-word { font-family: var(--font-display); font-weight: 800; font-size: 30px; letter-spacing: -.04em; color: #F6F9F2;
+.rm-splash-word { font-family: var(--font-display); font-weight: 800; font-size: 30px; letter-spacing: -.04em; color: #FFFFFF;
   animation: rm-up .6s .15s ease both; }
 .rm-splash-word span { color: #C6F432; }
 .rm-splash-bar { width: 120px; height: 3px; border-radius: 99px; background: rgba(246,249,242,.1); overflow: hidden; animation: rm-up .6s .25s ease both; }
@@ -225,7 +225,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 [class*="from-[#C6F432]"]:not(.bg-clip-text) *, [class*="from-[#E4F53A]"]:not(.bg-clip-text) * { color: #0B1100 !important; }
 
 /* ── Craft RideMe (Luis 8-dic-2026): contraste fuerte, botones con volumen y brillo, nada deslavado ── */
-:root { --accent-text: #C6F432; --orb-glow: rgba(214, 245, 58, 0.45); }
+:root { --accent-text: #D6FF3A; --orb-glow: rgba(214, 245, 58, 0.45); }
 html.light { --accent-text: #3D5600; --text-secondary: rgba(20, 24, 32, 0.78); --text-muted: rgba(20, 24, 32, 0.6); --muted: #3F4652; }
 
 /* Esfera negra brillante con glifo lima (como los orbes de V-TV) */
@@ -276,3 +276,18 @@ html.light [style*="color: rgb(157, 168, 152)"], html.light [style*="color: rgb(
 html.light .rm-seg[data-on="1"], html.light .rm-orb, html.light .rm-cta { -webkit-text-fill-color: currentColor; }
 html.light .rm-orb { color: #E4FF4A !important; }
 html.light .rm-orb--lima, html.light .rm-cta { color: #0B1100 !important; }
+
+/* ── Microinteracciones de la casa: todo botón se hunde al tocarlo y regresa suave ── */
+button, a[data-haptic], [role="button"] { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), a[data-haptic], [role="button"] {
+  transition: transform .16s cubic-bezier(.3,.7,.4,1), background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+button:not(:disabled):active, a[data-haptic]:active, [role="button"]:active { transform: scale(.965); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* Avatar de la persona: esfera con aro lima y brillo, misma familia que los orbes */
+.rm-avatar{position:relative;display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;overflow:hidden;text-decoration:none;
+  background:radial-gradient(circle at 34% 26%,#FFFFF0 0%,#F4FF8A 18%,#D6F53A 50%,#A9C80C 100%);color:#0B1100;font-weight:800;font-size:17px;
+  box-shadow:0 0 0 2.5px #000,0 0 0 4.5px #C6F432,0 10px 22px -8px rgba(0,0,0,.7),0 0 20px -4px rgba(214,255,58,.5)}
+.rm-avatar img{width:100%;height:100%;object-fit:cover}
+.rm-avatar::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%);pointer-events:none}

@@ -15,7 +15,6 @@ const passengerNav: NavItem[] = [
   { href: '/app', icon: Map, label: 'Mapa' },
   { href: '/app/schedule', icon: Clock, label: 'Programar' },
   { href: '/app/history', icon: History, label: 'Historial' },
-  { href: '/app/profile', icon: User, label: 'Perfil' },
 ];
 
 const driverNav: NavItem[] = [
@@ -36,7 +35,7 @@ export function BottomNav({ role = 'passenger' }: BottomNavProps) {
   return (
     <>
       <div className="fixed bottom-0 left-0 right-0 z-40 safe-bottom md:hidden">
-        <div className="border-t border-[rgba(255,255,255,0.06)] bg-surface/95 px-2 pb-1 pt-2 backdrop-blur-xl">
+        <div className="border-t border-[var(--border)] bg-surface/95 px-2 pb-1 pt-2 backdrop-blur-xl">
           <div className="mx-auto flex max-w-md items-center justify-around">
             {items.map((item) => {
               const active = pathname === item.href || (item.href !== '/app' && item.href !== '/driver' && pathname.startsWith(item.href));

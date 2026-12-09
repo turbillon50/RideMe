@@ -13,9 +13,9 @@ import { haptic } from '@/lib/haptics';
 // Guarda cada paso (servidor + este dispositivo) y retoma donde te quedaste.
 
 const C = {
-  bg: '#0B0E0A', surface: '#10140E', surface2: '#161B13',
-  border: 'rgba(198,244,50,0.2)', lima: '#C6F432', lima2: '#E4F53A',
-  text: '#F6F9F2', muted: '#9DA898', ok: '#10b981', red: '#ef4444', ink: '#0B1100',
+  bg: '#000000', surface: '#0A0A0A', surface2: '#141414',
+  border:'rgba(198,244,50,0.26)', lima: '#C6F432', lima2: '#E4F53A',
+  text: '#FFFFFF', muted:'#C4CEBC', ok: '#10b981', red: '#ef4444', ink: '#0B1100',
 };
 const PASOS = ['Bienvenida', 'Tus datos', 'Tu vehículo', 'Documentos', 'Permisos', 'Acuerdo'];
 const CLAVE = 'rideme-onb-conductor';

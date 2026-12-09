@@ -3,12 +3,13 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { MapView } from "@/components/maps/MapView";
+import { BotonPanico } from "@/components/ride/BotonPanico";
 import { useDriverStore } from "@/store/driverStore";
 import { useGeolocation } from "@/hooks/useGeolocation";
 
-const C = { bg:'#0B0E0A',surface:'#10140E',surface2:'#161B13',
-  border:'rgba(198,244,50,0.18)',violet:'#C6F432',cyan:'#E4F53A',
-  gold:'#E4F53A',green:'#10b981',red:'#ef4444',text:'#F6F9F2',muted:'#9DA898' };
+const C = { bg:'#000000',surface:'#0A0A0A',surface2:'#141414',
+  border:'rgba(198,244,50,0.26)',violet:'#C6F432',cyan:'#E4F53A',
+  gold:'#E4F53A',green:'#10b981',red:'#ef4444',text:'#FFFFFF',muted:'#C4CEBC' };
 
 const STATUS_FLOW = ['accepted','arrived','in_progress','completed'];
 
@@ -154,6 +155,8 @@ export default function DriverTripPage() {
           )}
         </AnimatePresence>
 
+        {ride && ['accepted','arrived','in_progress'].includes(status) && <BotonPanico rideId={rideId || undefined} rol="conductor" />}
+
         {/* Botón de llamada */}
         {ride?.passenger_phone && status !== 'completed' && (
           <a href={`tel:${ride.passenger_phone}`}
@@ -208,7 +211,7 @@ function Navegar({ lat, lng, texto }: { lat: number | string; lng: number | stri
   const g = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving&dir_action=navigate`;
   const w = `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
   const base: React.CSSProperties = { flex:1, display:'grid', placeItems:'center', height:44, borderRadius:12, fontSize:13.5, fontWeight:700,
-    textDecoration:'none', border:'1px solid rgba(255,255,255,.1)', background:'rgba(255,255,255,.04)', color:'#EEF2E8' };
+    textDecoration:'none', border:'1px solid var(--border)', background:'rgba(255,255,255,.04)', color:'#EEF2E8' };
   return (
     <div style={{ marginBottom:10 }}>
       <p style={{ margin:'0 0 8px', textAlign:'center', color:'#9AA593', fontSize:12.5, fontWeight:600 }}>{texto}</p>

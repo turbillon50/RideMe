@@ -22,7 +22,7 @@ export function OfferCard({ offer, index, onAccept, onReject, loading }: OfferCa
       initial={{ opacity: 0, y: 20, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay: index * 0.08, type: 'spring', stiffness: 400, damping: 30 }}
-      className="bg-[#111118] border border-[rgba(255,255,255,0.08)] rounded-2xl p-4 hover:border-[rgba(198,244,50,0.3)] transition-colors"
+      className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 hover:border-[rgba(198,244,50,0.3)] transition-colors"
     >
       <div className="flex items-center gap-3 mb-4">
         {/* Avatar */}
@@ -38,12 +38,12 @@ export function OfferCard({ offer, index, onAccept, onReject, loading }: OfferCa
             {d ? `${d.firstName} ${d.lastName}` : 'Chofer'}
           </div>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="flex items-center gap-1 text-xs text-[#8B8B9E]">
+            <span className="flex items-center gap-1 text-xs text-[#C4CEBC]">
               <Star size={11} className="text-[#E4F53A] fill-[#E4F53A]" />
               {d?.ratingAverage?.toFixed(1) ?? '5.0'}
             </span>
-            <span className="text-[#4A4A5A]">·</span>
-            <span className="text-xs text-[#8B8B9E]">{d?.totalTrips ?? 0} viajes</span>
+            <span className="text-[#8E9886]">·</span>
+            <span className="text-xs text-[#C4CEBC]">{d?.totalTrips ?? 0} viajes</span>
           </div>
         </div>
 
@@ -60,9 +60,9 @@ export function OfferCard({ offer, index, onAccept, onReject, loading }: OfferCa
 
       {/* Vehicle info */}
       {d?.vehicle && (
-        <div className="flex items-center gap-2 mb-4 px-3 py-2 bg-[#1A1A24] rounded-xl">
+        <div className="flex items-center gap-2 mb-4 px-3 py-2 bg-[#141414] rounded-xl">
           <div className="w-2 h-2 rounded-full" style={{ backgroundColor: getColorDot(d.vehicle.color) }} />
-          <span className="text-xs text-[#8B8B9E]">
+          <span className="text-xs text-[#C4CEBC]">
             {d.vehicle.make} {d.vehicle.model} · {d.vehicle.color} · {d.vehicle.plateNumber}
           </span>
         </div>
@@ -71,7 +71,7 @@ export function OfferCard({ offer, index, onAccept, onReject, loading }: OfferCa
       {/* ETA + Actions */}
       <div className="flex items-center gap-3">
         {etaMin && (
-          <div className="flex items-center gap-1.5 text-xs text-[#8B8B9E]">
+          <div className="flex items-center gap-1.5 text-xs text-[#C4CEBC]">
             <Clock size={13} />
             <span>{etaMin} min</span>
           </div>
@@ -103,5 +103,5 @@ function getColorDot(color: string): string {
     blanco: '#FFFFFF', negro: '#1A1A1A', gris: '#888', rojo: '#FF4757',
     azul: '#C6F432', verde: '#2ED573', amarillo: '#E4F53A', naranja: '#FFA502',
   };
-  return map[color.toLowerCase()] ?? '#8B8B9E';
+  return map[color.toLowerCase()] ?? '#C4CEBC';
 }
