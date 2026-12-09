@@ -90,7 +90,7 @@ export function MenuApp() {
     setLetra(letraGuardada()); setVibra(hapticosActivos()); setConoce(sensoresActivos()); setAvisoSensor('');
     try { setFoto(sessionStorage.getItem('rideme-foto')); } catch {}
   }, [abierto]);
-  useEffect(() => { document.body.style.overflow = abierto ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [abierto]);
+  useEffect(() => { document.body.style.overflow = abierto ? 'hidden' : ''; if (abierto) document.body.dataset.menu = '1'; else delete document.body.dataset.menu; return () => { document.body.style.overflow = ''; delete document.body.dataset.menu; }; }, [abierto]);
   useEffect(() => {
     if (!abierto) return;
     const abre = () => setAbierto(true); window.addEventListener('rm-abrir-menu', abre);
@@ -197,8 +197,9 @@ export function MenuApp() {
 
 const CSS = `
 .rmm{position:fixed;inset:0;z-index:300}
-.rmm-velo{position:absolute;inset:0;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.rmm-cajon{position:absolute;top:8px;bottom:8px;left:8px;width:min(86vw,340px);border-radius:28px;overflow-y:auto;overscroll-behavior:contain;background:rgba(14,16,12,.84)!important;
+body[data-menu="1"] .rm-avatar,body[data-menu="1"] .rm-entrar{opacity:0;pointer-events:none;transition:opacity .18s}
+.rmm-velo{position:absolute;inset:0;background:rgba(0,0,0,.7);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.rmm-cajon{position:absolute;top:0;bottom:0;left:0;width:min(86vw,340px);border-radius:0 28px 28px 0;overflow-y:auto;overscroll-behavior:contain;background:#0E100C!important;border-right:1px solid rgba(198,244,50,.14);
  padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;color:#fff;touch-action:pan-y}
 .rmm-cajon>*{flex-shrink:0}
 .rmm-cab{display:flex;align-items:center;gap:10px;padding:6px 4px 14px}
