@@ -98,20 +98,23 @@ export default function ProfilePage() {
     });
   }, [user]);
 
+  const [fotoError, setFotoError] = useState('');
+  // Cualquier foto (cámara o galería); se recorta y baja de peso en el cel. Va a RideMe y a la cuenta (Clerk).
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]; if (!file) return;
-    setUploadingPhoto(true);
-    const form = new FormData();
-    form.append('file', file);
-    form.append('doc_type', 'photo_selfie');
-    const res = await fetch('/api/upload', { method:'POST', body:form });
-    const d = await res.json();
-    if (d.ok) {
-      setAvatarPreview(d.url);
-      await fetch('/api/user/profile', { method:'PATCH', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ avatar_url: d.url }) });
-    }
-    setUploadingPhoto(false);
+    const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
+    setUploadingPhoto(true); setFotoError('');
+    try {
+      const { fotoCuadrada } = await import('@/lib/foto');
+      const { blob, dataUrl } = await fotoCuadrada(file);
+      const r = await fetch('/api/user/profile', { method:'PATCH', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ avatar_url: dataUrl }) });
+      if (!r.ok) throw new Error('No se guardó tu foto. Intenta de nuevo.');
+      setAvatarPreview(dataUrl);
+      try { sessionStorage.setItem('rideme-foto', dataUrl); } catch {}
+      try { await user?.setProfileImage({ file: new File([blob], 'foto.jpg', { type: 'image/jpeg' }) }); } catch { /* la de RideMe ya quedó */ }
+    } catch (err: any) {
+      setFotoError(err?.message || 'No se pudo subir la foto.');
+    } finally { setUploadingPhoto(false); }
   };
 
   const handleSave = async () => {
@@ -168,8 +171,9 @@ export default function ProfilePage() {
               background:C.violet,border:`2px solid ${C.bg}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </button>
-            <input ref={fileRef} type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display:'none' }} capture="user" />
+            <input ref={fileRef} type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display:'none' }} />
           </div>
+          {fotoError && <p role="alert" style={{ fontSize:13,color:'#FF6B6B',margin:'8px 0 0',fontWeight:600 }}>{fotoError}</p>}
           <p style={{ fontSize:16,fontWeight:700,margin:'10px 0 2px' }}>{name || user?.fullName || 'Usuario'}</p>
           <p style={{ fontSize:12,color:C.muted,margin:0 }}>{user?.primaryEmailAddress?.emailAddress}</p>
           {dbUser?.referral_code && (
@@ -247,7 +251,7 @@ export default function ProfilePage() {
         </Section>
 
         <SupportButton variante="renglon" />
-        <div style={{ marginTop: 14 }}><AjustesCuenta rol="pasajero" /></div>
+        <div id="seguridad" style={{ marginTop: 14, scrollMarginTop: 80 }}><AjustesCuenta rol="pasajero" /></div>
 
 
         {/* Guardar */}

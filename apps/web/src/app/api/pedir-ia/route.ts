@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
+import { buscar, km } from '@/lib/lugares-motor';
 
 // La IA de RideMe: entiende texto o audio y arma el viaje. Nunca pide ni cobra sola:
 // solo propone cambios; el pasajero confirma con su dedo.
@@ -22,6 +23,8 @@ const ESQUEMA = {
     tarifa: { type: 'NUMBER', description: 'Pesos que ofrece. 0 si no dijo.' },
     pago: { type: 'STRING', enum: ['ninguno', 'cash', 'card'], description: 'ninguno si no lo dijo.' },
     listo: { type: 'BOOLEAN', description: 'true cuando ya hay destino y la persona quiere pedir.' },
+    widget: { type: 'STRING', enum: ['ninguno', 'lugares', 'emergencia'], description: 'La pieza que hay que mostrar.' },
+    consulta: { type: 'STRING', description: 'Si widget=lugares: qué buscar en el mapa, corto (ej. "farmacia", "tacos al pastor", "gasolinera").' },
   },
   required: ['respuesta', 'listo'],
 };
@@ -41,7 +44,9 @@ Reglas:
 - Nunca digas que ya pediste o cobraste: tú armas, la persona confirma con el botón.
 - Si ya hay destino y la persona quiere irse, listo=true y dile que revise y toque Pedir.
 - Si pide algo que no es un viaje (ayuda, quejas), contesta breve y dile que en el menú está Ayuda con una persona del equipo.
-- Si menciona peligro o emergencia: dile que llame al 911 de inmediato.
+- Si busca un lugar sin saber cuál (ej. "una farmacia", "dónde cenar", "un cajero"), widget=lugares con consulta corta, y dile que abajo están las opciones más cercanas. No inventes nombres de lugares.
+- Si menciona peligro, emergencia, accidente, que se siente mal o que lo siguen: widget=emergencia y dile en una frase que tiene ayuda abajo. Si el contexto dice que hubo un golpe fuerte, pregúntale si está bien y usa widget=emergencia.
+- Usa el contexto del teléfono (postura, si va caminando o en vehículo, hora) solo para ajustar el tono o la sugerencia; nunca lo recites.
 Contexto actual:
 ${ctx}`;
 }
@@ -58,13 +63,21 @@ export async function POST(req: NextRequest) {
   if (!texto && !audio) return NextResponse.json({ error: 'Escribe o habla' }, { status: 400 });
   const historial: Turno[] = Array.isArray(b.historial) ? b.historial.slice(-10) : [];
   const e = b.estado || {};
+  const cerca = Number.isFinite(e.lat) && Number.isFinite(e.lng) ? { lat: Number(e.lat), lng: Number(e.lng) } : null;
+  const cx = b.contexto && typeof b.contexto === 'object' ? b.contexto : {};
+  const sensor = [cx.hora && `Hora: ${String(cx.hora).slice(0, 8)}`, cx.postura && `Postura: ${String(cx.postura).slice(0, 24)}`,
+    cx.movimiento && `Movimiento: ${String(cx.movimiento).slice(0, 20)}`, cx.golpe && 'ATENCIÓN: el teléfono registró un golpe fuerte hace menos de un minuto'].filter(Boolean).join('. ');
 
   let guardadas = '';
+  let contacto: { nombre?: string; tel?: string } | undefined;
   try {
     const { userId } = auth();
     if (userId) {
-      const [u]: any[] = await getDb().query('SELECT home_address, work_address, name FROM users WHERE clerk_id=$1 LIMIT 1', [userId]);
-      if (u) guardadas = `Nombre: ${u.name || '—'}. Casa: ${u.home_address || 'no guardada'}. Trabajo: ${u.work_address || 'no guardado'}.`;
+      const [u]: any[] = await getDb().query('SELECT home_address, work_address, name, contacto_confianza_nombre, contacto_confianza_telefono FROM users WHERE clerk_id=$1 LIMIT 1', [userId]);
+      if (u) {
+        guardadas = `Nombre: ${u.name || '—'}. Casa: ${u.home_address || 'no guardada'}. Trabajo: ${u.work_address || 'no guardado'}.`;
+        if (u.contacto_confianza_telefono) contacto = { nombre: u.contacto_confianza_nombre || undefined, tel: u.contacto_confianza_telefono };
+      }
     }
   } catch { /* sin cuenta o sin base: sigue sin direcciones guardadas */ }
 
@@ -72,6 +85,7 @@ export async function POST(req: NextRequest) {
     `Recoger en: ${e.pickup || 'sin definir'}. Destino: ${e.destination || 'sin definir'}.`,
     `Vehículo: ${e.vehicleType || 'standard'}. Tarifa propuesta: $${e.price ?? '—'}. Pago: ${e.paymentMethod === 'card' ? 'tarjeta' : 'efectivo'}.`,
     guardadas || 'Sin cuenta o sin direcciones guardadas.',
+    sensor ? `Teléfono: ${sensor}.` : 'Sin datos del teléfono.',
   ].join('\n');
 
   // 1) Voz a texto (xAI STT; si falla, Gemini escucha el audio directo).
@@ -89,7 +103,20 @@ export async function POST(req: NextRequest) {
     } catch (err) { console.error('[pedir-ia] stt', err); }
   }
 
-  const responder = (j: any, tr: string) => NextResponse.json({
+  const armarWidget = async (j: any) => {
+    if (j.widget === 'emergencia') return { tipo: 'emergencia', contacto };
+    if (j.widget === 'lugares' && j.consulta) {
+      const c = cerca || { lat: 20.9674, lng: -89.5926 };
+      try {
+        const l = await buscar(String(j.consulta).slice(0, 80), c);
+        return { tipo: 'lugares', lugares: l.filter((x) => x.tipo !== 'calle' && x.tipo !== 'zona').slice(0, 6).map((x) => ({
+          nombre: x.nombre, direccion: x.direccion, km: x.lat != null && x.lng != null ? Math.round(km(c, { lat: x.lat, lng: x.lng }) * 10) / 10 : undefined })) };
+      } catch { return null; }
+    }
+    return null;
+  };
+  const responder = async (j: any, tr: string) => NextResponse.json({
+    widget: await armarWidget(j),
     transcripcion: String(tr || j.transcripcion || '').slice(0, 400),
     respuesta: String(j.respuesta || '').slice(0, 400),
     cambios: {
@@ -106,7 +133,7 @@ export async function POST(req: NextRequest) {
   // 2) Entender el viaje: Grok primero (de pago, sin tope diario), Gemini de respaldo.
   if (dicho && process.env.XAI_API_KEY) {
     try {
-      const formato = `Responde SOLO un JSON con estas llaves: respuesta (string), origen (string, vacío si no cambió), origenAqui (boolean), destino (string, vacío si no cambió), vehiculo ("ninguno"|"standard"|"comfort"|"xl"), tarifa (número, 0 si no dijo), pago ("ninguno"|"cash"|"card"), listo (boolean).`;
+      const formato = `Responde SOLO un JSON con estas llaves: respuesta (string), origen (string, vacío si no cambió), origenAqui (boolean), destino (string, vacío si no cambió), vehiculo ("ninguno"|"standard"|"comfort"|"xl"), tarifa (número, 0 si no dijo), pago ("ninguno"|"cash"|"card"), listo (boolean), widget ("ninguno"|"lugares"|"emergencia"), consulta (string, vacío si widget no es lugares).`;
       const r = await fetch('https://api.x.ai/v1/chat/completions', {
         method: 'POST', headers: { authorization: `Bearer ${process.env.XAI_API_KEY}`, 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -123,7 +150,7 @@ export async function POST(req: NextRequest) {
       const d: any = await r.json();
       const t = d?.choices?.[0]?.message?.content;
       if (!t) throw new Error(d?.error || 'grok sin respuesta');
-      return responder(JSON.parse(t), transcripcion);
+      return await responder(JSON.parse(t), transcripcion);
     } catch (err) { console.error('[pedir-ia] grok', err); }
   }
 
@@ -149,7 +176,7 @@ export async function POST(req: NextRequest) {
       const d: any = await r.json();
       const t = d?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || '').join('');
       if (!t) throw new Error(d?.error?.message || 'sin respuesta');
-      return responder(JSON.parse(t), transcripcion);
+      return await responder(JSON.parse(t), transcripcion);
     } catch (err) {
       console.error('[pedir-ia]', modelo, err);
     }

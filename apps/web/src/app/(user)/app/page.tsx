@@ -21,7 +21,7 @@ export default function PassengerMapPage() {
   const [puntos, setPuntos] = useState<{ origen?: { lat: number; lng: number }; destino?: { lat: number; lng: number } }>({});
   const [ruta, setRuta] = useState<{ km: number; min: number } | null>(null);
   const [fase, setFase] = useState<'inicio' | 'armar'>('inicio');
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => { setMounted(true); document.body.classList.add('rm-mapa'); return () => document.body.classList.remove('rm-mapa'); }, []);
 
   // Cuenta nueva sin sus datos: primero la bienvenida corta.
   const { isSignedIn } = useAuth();
@@ -63,12 +63,13 @@ export default function PassengerMapPage() {
       />
 
       {/* Arriba: menú en una esquina, tu foto en la otra. Nada más. */}
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20, padding: 'calc(14px + env(safe-area-inset-top)) 16px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
+      <div className="rm-escala" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20, padding: 'calc(14px + env(safe-area-inset-top)) 16px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
         <div style={{ pointerEvents: 'auto' }}><MenuApp /></div>
+        {!(ruta && fase === 'armar') && <span className="rm-marca-top" aria-label="RideMe">Ride<span>Me</span></span>}
         <AnimatePresence>
           {ruta && fase === 'armar' && (
             <motion.div key="ruta" initial={{ opacity: 0, y: -8, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }}
-              style={{ pointerEvents: 'auto', padding: '9px 14px', borderRadius: 999, background: '#000', border: '1px solid rgba(198,244,50,.45)', color: '#fff', fontWeight: 700, fontSize: 13.5, boxShadow: '0 10px 24px -10px rgba(0,0,0,.9)' }}>
+              className="rm-vidrio" style={{ pointerEvents: 'auto', padding: '10px 15px', borderRadius: 999, color: '#fff', fontWeight: 700, fontSize: 13.5 }}>
               <span style={{ color: '#D6FF3A' }}>{ruta.km.toFixed(1)} km</span> · {Math.max(1, Math.round(ruta.min))} min
             </motion.div>
           )}

@@ -247,7 +247,7 @@ export function BottomSheet({ onPuntos, onFase }: {
   return (
     <>
       <Composer arriba={arriba} compacto={fase === "armar"}
-        estado={{ pickup, destination, vehicleType, price, paymentMethod }} onCambios={aplicarIA}
+        estado={{ pickup, destination, vehicleType, price, paymentMethod, lat: center.lat, lng: center.lng }} onCambios={aplicarIA}
         onPedir={pedir} puedePedir={listoParaPedir} pidiendo={estado !== "listo"}
         extra={fase === "inicio" ? <button type="button" className="rm-p-manual" onClick={abrirManual}>o escribe la dirección</button> : null} />
       <style dangerouslySetInnerHTML={{ __html: CSS }} />

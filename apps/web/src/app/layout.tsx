@@ -5,6 +5,7 @@ import { esMX } from '@clerk/localizations';
 import { Providers } from './providers';
 import { Splash } from '@/components/Splash';
 import { Hapticos } from '@/components/Hapticos';
+import { Letra } from '@/components/Letra';
 
 export const metadata = {
   title: 'RideMe — Tú pones la tarifa',
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-screen bg-background text-foreground">
         <Splash />
         <Hapticos />
+        <Letra />
         <Providers>{children}</Providers>
       </body>
     </html>
