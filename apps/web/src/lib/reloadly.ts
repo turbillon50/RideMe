@@ -20,13 +20,19 @@ export async function operadores(pais = 'MX'): Promise<Operador[]> {
   const r = await fetch(`https://topups.reloadly.com/operators/countries/${pais}?includeBundles=true&includeData=true&includePin=false`, {
     headers: { Authorization: `Bearer ${await token()}`, Accept: 'application/com.reloadly.topups-v1+json' }, signal: AbortSignal.timeout(12000) });
   const d: any = await r.json();
-  const v: Operador[] = (Array.isArray(d) ? d : []).map((o: any) => ({
-    id: o.id ?? o.operatorId, nombre: o.name, logo: o.logoUrls?.[0],
-    montos: (o.localFixedAmounts?.length ? o.localFixedAmounts : o.fixedAmounts || []).slice(0, 12),
-    min: o.localMinAmount ?? o.minAmount, max: o.localMaxAmount ?? o.maxAmount,
-    moneda: o.destinationCurrencyCode, datos: !!(o.data || o.bundle),
-    paquetes: Object.entries(o.localFixedAmountsDescriptions || o.fixedAmountsDescriptions || {}).slice(0, 12).map(([m, t]) => ({ monto: Number(m), texto: String(t) })),
-  })).filter((o) => o.nombre);
+  const v: Operador[] = (Array.isArray(d) ? d : []).map((o: any) => {
+    // Montos en la moneda del país (MXN). Si Reloadly solo da el monto de envío (USD), se convierte con su tipo de cambio.
+    const fx = Number(o.fx?.rate) || 1, local = (o.localFixedAmounts || []).length > 0;
+    const aLocal = (m: number) => Math.round(local ? m : m * fx);
+    const desc = Object.entries(local ? o.localFixedAmountsDescriptions || {} : o.fixedAmountsDescriptions || {});
+    return {
+      id: o.id ?? o.operatorId, nombre: o.name, logo: o.logoUrls?.[0],
+      montos: (local ? o.localFixedAmounts : o.fixedAmounts || []).map(aLocal).filter((m: number, i: number, a: number[]) => a.indexOf(m) === i).slice(0, 12),
+      min: o.localMinAmount ?? (o.minAmount != null ? o.minAmount * fx : undefined), max: o.localMaxAmount ?? (o.maxAmount != null ? o.maxAmount * fx : undefined),
+      moneda: o.destinationCurrencyCode || 'MXN', datos: !!(o.data || o.bundle),
+      paquetes: desc.slice(0, 12).map(([m, t]) => ({ monto: aLocal(Number(m)), texto: String(t) })),
+    };
+  }).filter((o) => o.nombre);
   cache.set(pais, { t: Date.now(), v });
   return v;
 }
