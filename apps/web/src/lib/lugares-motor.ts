@@ -136,6 +136,16 @@ export async function buscar(q: string, c: { lat: number; lng: number }, sesion?
   return out;
 }
 
+// Pega un punto a la calle más cercana (para que la recogida quede en la banqueta y no a media manzana).
+// Usa el ajuste de Mapbox Directions: el primer waypoint sale ya sobre la vía. Solo si está a menos de 45 m.
+export async function pegarACalle(c: { lat: number; lng: number }): Promise<{ lat: number; lng: number; calle?: string } | null> {
+  if (!MAPBOX) return null;
+  const d: any = await conTiempo(fetch(`https://api.mapbox.com/directions/v5/mapbox/driving/${c.lng},${c.lat};${c.lng},${c.lat}?overview=false&access_token=${MAPBOX}`, { cache: 'no-store' }).then((r) => r.json()), 2500).catch(() => null);
+  const w = d?.waypoints?.[0];
+  if (!w?.location || !(typeof w.distance === 'number') || w.distance > 45) return null;
+  return { lng: w.location[0], lat: w.location[1], calle: w.name || undefined };
+}
+
 export async function aqui(c: { lat: number; lng: number }) {
   if (!MAPBOX) return null;
   const d: any = await fetch(`https://api.mapbox.com/search/geocode/v6/reverse?longitude=${c.lng}&latitude=${c.lat}&language=es&limit=1&access_token=${MAPBOX}`, { cache: 'no-store' }).then((r) => r.json()).catch(() => null);

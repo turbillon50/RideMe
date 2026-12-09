@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { trazarRuta, type LngLat } from '@/lib/mapbox';
-import { nombreDeAqui } from '@/lib/lugares';
+import { puntoEnCalle } from '@/lib/lugares';
 import { haptic } from '@/lib/haptics';
 import type { MapViewProps } from './tipos';
 
@@ -276,14 +276,21 @@ export function MapViewGoogle({
   useEffect(() => {
     if (fijar) document.body.dataset.fijando = '1'; else delete document.body.dataset.fijando;
     const m = mapa.current; if (!fijar || !m) return;
-    let n = 0;
+    let n = 0, pegando = false;
     const l1 = m.addListener('dragstart', () => { setMoviendo(true); setFijo(null); });
     const l2 = m.addListener('idle', async () => {
       setMoviendo(false);
+      if (pegando) { pegando = false; return; }
       const c = m.getCenter(); if (!c) return;
       const q = ++n, p = { lat: c.lat(), lng: c.lng() };
-      const a = await nombreDeAqui(p);
-      if (q === n) { setFijo({ nombre: a?.nombre || 'Punto en el mapa', lat: p.lat, lng: p.lng }); haptic('suave'); }
+      const a = await puntoEnCalle(p);
+      if (q !== n) return;
+      // Si el punto quedó a media manzana, el mapa se desliza solo hasta la banqueta más cercana.
+      if (a?.pegado && a.lat != null && a.lng != null) {
+        const dx = (a.lng - p.lng) * 111320 * Math.cos(p.lat * Math.PI / 180), dy = (a.lat - p.lat) * 110540;
+        if (Math.hypot(dx, dy) > 3) { pegando = true; m.panTo({ lat: a.lat, lng: a.lng }); }
+      }
+      setFijo({ nombre: a?.nombre || 'Punto en el mapa', lat: a?.lat ?? p.lat, lng: a?.lng ?? p.lng }); haptic('suave');
     });
     return () => { l1.remove(); l2.remove(); delete document.body.dataset.fijando; };
   }, [fijar, listo]);

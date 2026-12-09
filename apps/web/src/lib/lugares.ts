@@ -31,6 +31,9 @@ export function miUbicacion(): Promise<LngLat> {
   });
 }
 
+export async function puntoEnCalle(c: LngLat): Promise<{ nombre: string; direccion: string; lat?: number; lng?: number; pegado?: boolean }> {
+  try { const r = await fetch(`/api/lugares/aqui?lat=${c.lat}&lng=${c.lng}&pegar=1`); return await r.json(); } catch { return { nombre: 'Punto en el mapa', direccion: '' }; }
+}
 export async function nombreDeAqui(c: LngLat): Promise<{ nombre: string; direccion: string }> {
   try { const r = await fetch(`/api/lugares/aqui?lat=${c.lat}&lng=${c.lng}`); return await r.json(); } catch { return { nombre: 'Mi ubicación', direccion: '' }; }
 }
