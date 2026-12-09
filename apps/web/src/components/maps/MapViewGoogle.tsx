@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { trazarRuta, type LngLat } from '@/lib/mapbox';
+import { nombreDeAqui } from '@/lib/lugares';
+import { haptic } from '@/lib/haptics';
 import type { MapViewProps } from './tipos';
 
 const KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY ?? '';
@@ -27,14 +29,26 @@ function cargarGoogle(): Promise<any> {
   return carga;
 }
 
-const AUTO = `<svg viewBox="0 0 40 40" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
-  <rect x="11" y="4" width="18" height="32" rx="7" fill="${ACENTO}" stroke="#0B1100" stroke-width="1.6"/>
-  <path d="M13.5 12.5c2.2-2 10.8-2 13 0l-1.2 4.3h-10.6z" fill="#0B1100" opacity=".88"/>
-  <path d="M14.6 29.2h10.8l1-3.6c-2.2 1.3-10.6 1.3-12.8 0z" fill="#0B1100" opacity=".78"/>
-  <rect x="14.3" y="17.6" width="11.4" height="7.6" rx="2" fill="${ACENTO}" stroke="#0B1100" stroke-opacity=".25"/>
+// Auto visto desde arriba: carrocería negra con volumen, cristales, faros lima y sombra. Gira hacia donde va.
+const AUTO = `<svg viewBox="0 0 44 44" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="rmCarC" x1="0" x2="1"><stop offset="0" stop-color="#050605"/><stop offset=".22" stop-color="#2E322A"/><stop offset=".5" stop-color="#4A4F44"/><stop offset=".78" stop-color="#2E322A"/><stop offset="1" stop-color="#050605"/></linearGradient>
+    <linearGradient id="rmCarV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A33"/><stop offset="1" stop-color="#0A0F12"/></linearGradient>
+    <radialGradient id="rmCarS"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="22" cy="23" rx="13" ry="20" fill="url(#rmCarS)"/>
+  <rect x="12.5" y="3" width="19" height="37" rx="8" fill="url(#rmCarC)" stroke="#000" stroke-width=".8"/>
+  <rect x="10.6" y="12" width="2.6" height="4.2" rx="1.2" fill="#0B0D09"/><rect x="30.8" y="12" width="2.6" height="4.2" rx="1.2" fill="#0B0D09"/>
+  <path d="M14.6 11.2c2.6-2.4 12.2-2.4 14.8 0l-1.6 5.4H16.2z" fill="url(#rmCarV)"/>
+  <rect x="15.8" y="17.6" width="12.4" height="11" rx="3" fill="#1E2119" stroke="#000" stroke-opacity=".5" stroke-width=".6"/>
+  <path d="M16 30.4h12l-1.1 4.2c-2.6 1-7.2 1-9.8 0z" fill="url(#rmCarV)" opacity=".9"/>
+  <rect x="14.2" y="3.6" width="4.6" height="1.8" rx=".9" fill="${ACENTO}"/><rect x="25.2" y="3.6" width="4.6" height="1.8" rx=".9" fill="${ACENTO}"/>
+  <rect x="14.6" y="38" width="3.8" height="1.3" rx=".6" fill="#8A1C14"/><rect x="25.6" y="38" width="3.8" height="1.3" rx=".6" fill="#8A1C14"/>
+  <path d="M19 5.5c1.6-.5 4.4-.5 6 0v26c-1.6.4-4.4.4-6 0z" fill="#fff" opacity=".07"/>
 </svg>`;
-const pin = (letra: string, fondo: string, tinta: string) =>
-  `<div style="display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:${fondo};color:${tinta};font:800 13px/1 Sora,system-ui;box-shadow:0 6px 14px rgba(0,0,0,.35);border:2px solid #fff">${letra}</div>`;
+// Recogida: pin con volumen, negro con corazón lima y etiqueta. Destino: cuadro negro con borde lima. Hechos con código.
+const pinRecogida = (etiqueta: string) => `<div class="rm-pin rm-pin--a">${etiqueta ? `<span class="rm-pin-tag">${etiqueta}</span>` : ''}<span class="rm-pin-cab"><i></i></span><span class="rm-pin-palo"></span><span class="rm-pin-piso"></span></div>`;
+const pinDestino = () => `<div class="rm-pin rm-pin--b"><span class="rm-pin-cab"><i></i></span><span class="rm-pin-palo"></span><span class="rm-pin-piso"></span></div>`;
 
 type Ficha = {
   id: string; nombre: string; direccion: string; lat: number; lng: number;
@@ -139,9 +153,9 @@ export function MapViewGoogle({
     if (!listo || !m || !google) return;
     marcas.current.forEach((x) => (x.map = null)); marcas.current = [];
     const poner = (node: HTMLElement, p: LngLat, z = 3) => { const mk = new google.maps.marker.AdvancedMarkerElement({ map: m, position: p, content: node, zIndex: z }); marcas.current.push(mk); };
-    if (origin && !desdeAuto) poner(el(pin('A', '#0B1100', ACENTO)), origin, 6);
-    if (destination) poner(el(pin('B', ACENTO, '#0B1100')), destination, 6);
-    drivers.slice(0, 25).forEach((d) => { const n = el(AUTO, 'rm-car'); n.style.transform = `rotate(${d.heading ?? 0}deg)`; poner(n, { lat: d.latitude, lng: d.longitude }, 4); });
+    if (origin && !desdeAuto) poner(el(pinRecogida(destination ? 'Recogida' : 'Te recogen aquí')), origin, 6);
+    if (destination) poner(el(pinDestino()), destination, 6);
+    drivers.slice(0, 25).forEach((d) => { const n = el(`<div class="rm-car-g" style="transform:rotate(${d.heading ?? 0}deg)">${AUTO}</div>`, 'rm-car'); poner(n, { lat: d.latitude, lng: d.longitude }, 4); });
   }, [listo, origin?.lat, origin?.lng, destination?.lat, destination?.lng, drivers, desdeAuto]);
 
   // Conductor asignado: se desliza, no brinca
@@ -151,14 +165,14 @@ export function MapViewGoogle({
     if (!driverLocation) { if (auto.current) { cancelAnimationFrame(auto.current.raf); auto.current.m.map = null; auto.current = null; } return; }
     const to = driverLocation;
     if (!auto.current) {
-      const n = el(AUTO, 'rm-car');
+      const n = el(`<div class="rm-car-g">${AUTO}</div>`, 'rm-car');
       auto.current = { m: new google.maps.marker.AdvancedMarkerElement({ map: m, position: to, content: n, zIndex: 7 }), lat: to.lat, lng: to.lng, raf: 0 };
       return;
     }
     const a = auto.current; cancelAnimationFrame(a.raf);
     const de = { lat: a.lat, lng: a.lng };
     const dLat = to.lat - de.lat, dLng = (to.lng - de.lng) * Math.cos(de.lat * Math.PI / 180);
-    if (Math.hypot(dLat, dLng) * 111000 > 4) (a.m.content as HTMLElement).style.transform = `rotate(${Math.atan2(dLng, dLat) * 180 / Math.PI}deg)`;
+    if (Math.hypot(dLat, dLng) * 111000 > 4) ((a.m.content as HTMLElement).firstElementChild as HTMLElement).style.transform = `rotate(${Math.atan2(dLng, dLat) * 180 / Math.PI}deg)`;
     const t0 = performance.now(), dur = 1400;
     const paso = (t: number) => {
       const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -192,6 +206,42 @@ export function MapViewGoogle({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listo, origin?.lat, origin?.lng, destination?.lat, destination?.lng]);
 
+  // Fijar en el mapa (estilo Uber): el pin se queda en el centro, tú mueves el mapa y al soltar sale la dirección exacta.
+  const [fijar, setFijar] = useState<null | 'origen' | 'destino'>(null);
+  const [fijo, setFijo] = useState<{ nombre: string; lat: number; lng: number } | null>(null);
+  const [moviendo, setMoviendo] = useState(false);
+  useEffect(() => {
+    const f = (e: Event) => {
+      const campo = (e as CustomEvent).detail?.campo === 'destino' ? 'destino' : 'origen';
+      const m = mapa.current; if (!m) return;
+      const p = (campo === 'origen' ? origin : destination) || focoRef.current || foco;
+      m.setTilt(0); m.panTo(p); m.setZoom(18);
+      setFijo(null); setFijar(campo); haptic('toque');
+    };
+    window.addEventListener('rm-fijar', f);
+    return () => window.removeEventListener('rm-fijar', f);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [origin?.lat, origin?.lng, destination?.lat, destination?.lng]);
+  useEffect(() => {
+    if (fijar) document.body.dataset.fijando = '1'; else delete document.body.dataset.fijando;
+    const m = mapa.current; if (!fijar || !m) return;
+    let n = 0;
+    const l1 = m.addListener('dragstart', () => { setMoviendo(true); setFijo(null); });
+    const l2 = m.addListener('idle', async () => {
+      setMoviendo(false);
+      const c = m.getCenter(); if (!c) return;
+      const q = ++n, p = { lat: c.lat(), lng: c.lng() };
+      const a = await nombreDeAqui(p);
+      if (q === n) { setFijo({ nombre: a?.nombre || 'Punto en el mapa', lat: p.lat, lng: p.lng }); haptic('suave'); }
+    });
+    return () => { l1.remove(); l2.remove(); delete document.body.dataset.fijando; };
+  }, [fijar, listo]);
+  const confirmarFijo = () => {
+    if (!fijar || !fijo) return;
+    window.dispatchEvent(new CustomEvent('rm-fijado', { detail: { campo: fijar, ...fijo } }));
+    haptic('exito'); setFijar(null); setFijo(null);
+  };
+
   const llevame = () => {
     if (!ficha) return;
     window.dispatchEvent(new CustomEvent('rm-destino', { detail: { nombre: ficha.nombre, direccion: ficha.direccion, lat: ficha.lat, lng: ficha.lng } }));
@@ -203,6 +253,21 @@ export function MapViewGoogle({
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: '#0B0D0A' }}>
       <div ref={caja} className="rm-mapa-g" style={{ position: 'absolute', inset: 0 }} />
+      {fijar && (
+        <>
+          <div className={`rm-fijar-pin ${moviendo ? 'is-mov' : ''}`} aria-hidden
+            dangerouslySetInnerHTML={{ __html: fijar === 'origen' ? pinRecogida('') : pinDestino() }} />
+          <div className="rm-fijar-hoja" role="dialog" aria-label={fijar === 'origen' ? 'Fijar punto de recogida' : 'Fijar destino'}>
+            <p className="rm-fijar-tit">{fijar === 'origen' ? 'Mueve el mapa a donde te recogen' : 'Mueve el mapa a tu destino'}</p>
+            <p className="rm-fijar-dir">{moviendo ? 'Suelta para ver la dirección…' : fijo ? fijo.nombre : 'Buscando la dirección…'}</p>
+            <div className="rm-fijar-acc">
+              <button type="button" onClick={() => { setFijar(null); haptic('toque'); }}>Cancelar</button>
+              <button type="button" className="is-on" disabled={!fijo || moviendo} onClick={confirmarFijo}>
+                {fijar === 'origen' ? 'Confirmar recogida' : 'Confirmar destino'}</button>
+            </div>
+          </div>
+        </>
+      )}
 
       {showGpsButton && (!gps || lejos) && (
         <button onClick={() => { const f = focoRef.current; if (f && mapa.current) { mapa.current.panTo(f); mapa.current.setZoom(16); setLejos(false); } else requestPermission(); }}
@@ -271,7 +336,30 @@ export function MapViewGoogle({
 .rm-yo{position:relative;width:18px;height:18px}
 .rm-yo i{position:absolute;inset:0;border-radius:50%;background:${ACENTO};border:3px solid #0B1100;box-shadow:0 0 0 2px #fff,0 4px 10px rgba(0,0,0,.4)}
 .rm-yo::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:${ACENTO};animation:rmPulso 2s ease-out infinite}
-.rm-car svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.rm-car{transform:translateY(50%)}
+.rm-fijar-pin{position:absolute;left:50%;top:50%;z-index:60;transform:translate(-50%,calc(-100% + 3px));transition:transform .2s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.rm-fijar-pin.is-mov{transform:translate(-50%,calc(-100% - 10px))}
+.rm-fijar-pin .rm-pin{animation:none}
+.rm-fijar-hoja{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:70;padding:14px;border-radius:22px;
+ background:#10120E;border:1px solid rgba(198,244,50,.3);box-shadow:0 24px 60px -12px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.1)}
+.rm-fijar-tit{margin:0;color:#C4CEBC;font-size:12.5px;font-weight:700}
+.rm-fijar-dir{margin:4px 0 12px;color:#fff;font-size:17px;font-weight:800;line-height:1.25;min-height:22px}
+.rm-fijar-acc{display:flex;gap:8px}
+.rm-fijar-acc button{flex:1;min-height:46px;border-radius:14px;border:1px solid rgba(198,244,50,.3);background:#0B0D09;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.rm-fijar-acc button.is-on{flex:1.4;border:0;color:#0B1100;font-weight:800;background:linear-gradient(180deg,#F6FF8A,#D6F53A 50%,#B5D514)}
+.rm-fijar-acc button:disabled{opacity:.5}
+.rm-car-g{width:38px;height:38px;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.rm-pin{position:relative;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:rmPinIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes rmPinIn{from{transform:translateY(-14px) scale(.6);opacity:0}}
+.rm-pin-tag{margin-bottom:6px;padding:5px 10px;border-radius:999px;white-space:nowrap;font:800 12px/1 Sora,system-ui;color:#fff;letter-spacing:-.01em;
+ background:linear-gradient(180deg,#2A2E25,#0B0D09);box-shadow:0 6px 14px -4px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(198,244,50,.45)}
+.rm-pin-cab{position:relative;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 34% 28%,#5B6052 0%,#1D2119 45%,#030403 100%);box-shadow:0 8px 14px -6px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,255,255,.35),0 0 0 2px #fff}
+.rm-pin-cab i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F4FF9A,${ACENTO} 60%,#8FB80A);box-shadow:0 0 8px rgba(198,244,50,.8)}
+.rm-pin--b .rm-pin-cab{border-radius:9px}
+.rm-pin--b .rm-pin-cab i{border-radius:3px;background:#0B0D09;box-shadow:0 0 0 2.5px ${ACENTO}}
+.rm-pin-palo{width:3px;height:12px;margin-top:-1px;border-radius:0 0 2px 2px;background:linear-gradient(#1D2119,#000)}
+.rm-pin-piso{width:14px;height:5px;margin-top:-2px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(1px)}
 .rm-ficha{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:70;max-height:72%;overflow-y:auto;
   border-radius:24px;padding:14px 16px 16px;background:#10120E;color:#fff;border:1px solid rgba(198,244,50,.16);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 60px -12px rgba(0,0,0,.8);touch-action:pan-y}

@@ -190,6 +190,14 @@ export function LocationInputs({ pickup, destination, onPickupChange, onDestinat
                 <span className="rm-lug-dir">Con el GPS de tu teléfono</span>
               </span>
             </button>}
+            <button type="button" className="rm-lug-fila rm-lug-fijar" onMouseDown={(e) => e.preventDefault()}
+              onClick={() => { const c = activo; cerrar(); window.dispatchEvent(new CustomEvent('rm-fijar', { detail: { campo: c } })) }}>
+              <Icono tipo="aqui" />
+              <span className="rm-lug-txt">
+                <span className="rm-lug-nom">Fijar en el mapa</span>
+                <span className="rm-lug-dir">Mueve el mapa y pon el punto exacto</span>
+              </span>
+            </button>
             {cargando && lista.length === 0 && [0, 1, 2].map(i => (
               <div key={i} className="rm-lug-fila" aria-hidden><span className="rm-lug-ico rm-sk" /><span className="rm-lug-txt"><span className="rm-sk rm-sk-1" /><span className="rm-sk rm-sk-2" /></span></div>
             ))}

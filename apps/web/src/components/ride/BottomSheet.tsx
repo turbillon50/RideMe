@@ -41,6 +41,7 @@ export function BottomSheet({ onPuntos, onFase }: {
   const [estado, setEstado] = useState<Estado>("listo");
   const [error, setError] = useState("");
   const [manual, setManual] = useState(false);
+  const [pendiente, setPendiente] = useState<{ id: string; status: string } | null>(null);
   const arrastre = useDragControls();
   const [mas, setMas] = useState(false);
 
@@ -110,6 +111,17 @@ export function BottomSheet({ onPuntos, onFase }: {
     return () => window.removeEventListener('rm-destino', f);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickup, center.lat, center.lng]);
+  // Punto fijado moviendo el mapa.
+  useEffect(() => {
+    const f = (e: Event) => {
+      const d = (e as CustomEvent).detail; if (!d) return;
+      fijados.current[d.nombre] = { lat: d.lat, lng: d.lng };
+      if (d.campo === 'destino') setDestination(d.nombre); else setPickup(d.nombre);
+      setManual(true);
+    };
+    window.addEventListener('rm-fijado', f);
+    return () => window.removeEventListener('rm-fijado', f);
+  }, []);
   const aplicarIA = async (c: CambiosIA) => {
     if (!c) return;
     const tareas: Promise<void>[] = [];
@@ -130,6 +142,26 @@ export function BottomSheet({ onPuntos, onFase }: {
   const empezarDeNuevo = () => {
     haptic("toque"); setManual(false); setDestination(""); setPickup(""); setError(""); setMas(false);
     setPuntos({}); onPuntos?.({});
+  };
+
+  // Viaje que quedó abierto: se puede ver o soltar para pedir el nuevo.
+  const verPendiente = async () => {
+    if (!pendiente) return;
+    haptic("toque");
+    try {
+      const r = await fetch(`/api/rides/${pendiente.id}`); const d = await r.json();
+      if (d.data) useTripStore.getState().setActiveRide(d.data);
+    } catch {}
+    router.push(["searching", "negotiating"].includes(pendiente.status) ? "/app/offers" : "/app/trip");
+  };
+  const soltarPendiente = async () => {
+    if (!pendiente) return;
+    haptic("toque");
+    const r = await fetch(`/api/rides/${pendiente.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "cancel", cancelReason: "El pasajero pidió otro viaje" }) }).catch(() => null);
+    if (!r || !r.ok) { setError("No pudimos cancelar ese viaje. Ábrelo y cancélalo desde ahí."); return; }
+    useTripStore.getState().setActiveRide(null as any);
+    setPendiente(null); setError(""); haptic("exito");
   };
 
   const listoParaPedir = !!pickup && !!destination;
@@ -153,6 +185,9 @@ export function BottomSheet({ onPuntos, onFase }: {
         }),
       });
       const data = await res.json();
+      if (res.status === 409 && data.data?.ride_id) {
+        setPendiente({ id: data.data.ride_id, status: data.data.status || "searching" }); setEstado("listo"); haptic("aviso"); return;
+      }
       if (!res.ok) throw new Error(data.error || "No se pudo mandar tu viaje");
       const ride = data.data?.ride;
       setEstado("hecho"); haptic("exito");
@@ -243,6 +278,15 @@ export function BottomSheet({ onPuntos, onFase }: {
           </AnimatePresence>
 
           {error && <p className="rm-p-error" role="alert">{error}</p>}
+          {pendiente && (
+            <div className="rm-p-pend" role="alert">
+              <p><b>Tienes un viaje abierto.</b> {["searching", "negotiating"].includes(pendiente.status) ? "Sigue buscando chofer." : "Ya tiene chofer asignado."}</p>
+              <div>
+                <button type="button" onClick={verPendiente}>Ver ese viaje</button>
+                {["searching", "negotiating"].includes(pendiente.status) && <button type="button" className="is-on" onClick={soltarPendiente}>Cancelarlo y pedir este</button>}
+              </div>
+            </div>
+          )}
 
           <button type="button" className="rm-p-pedir" data-estado={estado} onClick={pedir} disabled={!listoParaPedir || estado !== "listo"}>
             {estado === "mandando" ? <><span className="rm-p-giro" aria-hidden /> Mandando a choferes…</>
@@ -329,7 +373,13 @@ const CSS = `
 .rm-p-nota{margin:8px 0 0;color:#D6FF3A;font-size:12.5px;font-weight:600}
 .rm-p-factura{display:flex;align-items:center;gap:8px;margin-top:10px;color:#FFFFFF;font-size:13.5px;font-weight:600;cursor:pointer}
 .rm-p-factura input{width:18px;height:18px;accent-color:#C6F432}
-.rm-p-error{margin:0;color:#FF6B5E;font-size:13.5px;font-weight:600;text-align:center}
+.rm-p-pend{border-radius:18px;padding:12px;background:#171B12;border:1px solid rgba(198,244,50,.35);display:flex;flex-direction:column;gap:10px}
+.rm-p-pend p{margin:0;color:#E8ECE2;font-size:14px;line-height:1.35}.rm-p-pend b{color:#FFFFFF}
+.rm-p-pend div{display:flex;gap:8px}
+.rm-p-pend button{flex:1;min-height:42px;border-radius:13px;border:1px solid rgba(198,244,50,.35);background:#0E100C;color:#FFFFFF;font-weight:700;font-size:13.5px;cursor:pointer}
+.rm-p-pend button.is-on{background:#C6F432;color:#0B1100;border-color:transparent}
+.rm-p-pend button:active{transform:scale(.97)}
+.rm-p-error{margin:0;color:#E8A49B;font-size:13.5px;font-weight:600;text-align:center}
 .rm-p-pedir{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:20px;cursor:pointer;
  font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:-.01em;color:#000;
  background:linear-gradient(180deg,#FBFF8A 0%,#E2F83C 42%,#BDDB16 100%);

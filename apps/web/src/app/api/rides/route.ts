@@ -22,9 +22,13 @@ export async function POST(req: NextRequest) {
   if (!body.originAddress || !body.destinationAddress) return NextResponse.json({ error: 'Escribe origen y destino' }, { status: 400 });
   if (!Number.isFinite(precio) || precio < 20 || precio > 20000) return NextResponse.json({ error: 'Propón un precio válido' }, { status: 400 });
   const sql = getDb();
+  // Una búsqueda que nadie tomó en 30 minutos ya no está viva: se cierra sola para no estorbar el siguiente viaje.
+  await sql.query(
+    `UPDATE rides SET status='cancelled', cancelled_at=NOW(), cancel_reason='Sin chofer: la búsqueda expiró', cancelled_by='passenger', updated_at=NOW()
+     WHERE passenger_id=$1 AND driver_id IS NULL AND status IN ('searching','negotiating') AND created_at < NOW() - INTERVAL '30 minutes'`, [dbUser.id]);
   const [abierto] = await sql.query(
-    `SELECT id FROM rides WHERE passenger_id=$1 AND status IN ('searching','negotiating','accepted','driver_en_route','arrived','in_progress') ORDER BY created_at DESC LIMIT 1`, [dbUser.id]) as any[];
-  if (abierto) return NextResponse.json({ error: 'Ya tienes un viaje en curso', data: { ride_id: abierto.id } }, { status: 409 });
+    `SELECT id, status FROM rides WHERE passenger_id=$1 AND status IN ('searching','negotiating','accepted','driver_en_route','arrived','in_progress') ORDER BY created_at DESC LIMIT 1`, [dbUser.id]) as any[];
+  if (abierto) return NextResponse.json({ error: 'Ya tienes un viaje en curso', data: { ride_id: abierto.id, status: abierto.status } }, { status: 409 });
   const [ride] = await sql.query(
     `INSERT INTO rides
       (passenger_id, origin_address, origin_latitude, origin_longitude,

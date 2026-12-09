@@ -58,7 +58,7 @@ export default function PassengerMapPage() {
         destination={puntos.destino}
         onRuta={setRuta}
         gpsArriba
-        tapaAbajo={fase === 'armar' ? 520 : 300}
+        tapaAbajo={fase === 'armar' ? 440 : 300}
         className="w-full h-full"
       />
 

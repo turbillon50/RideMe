@@ -361,3 +361,35 @@ body[data-buscando="1"] .rm-p-hoja{padding:10px;gap:8px;border-radius:22px}
 body[data-buscando="1"] .rm-lug{max-height:min(300px,calc(var(--vv-h,70vh) - 190px - env(safe-area-inset-top)))}
 body[data-buscando="1"] .rm-comp::before{background:rgba(5,6,4,.35)}
 body[data-buscando="1"] .rm-marca-top,body[data-buscando="1"] .rm-avatar,body[data-buscando="1"] .rm-entrar{opacity:0;pointer-events:none}
+
+/* Hoja de viaje compacta (Luis 9-dic-2026): que el mapa, la ruta y los autos se vean. */
+.rm-p-hoja{gap:9px;padding:10px 12px 10px}
+.rm-p-hoja .rm-p-agarre{margin:-4px 0 -6px}
+.rm-p-hoja .rm-p-paso{font-size:15px}
+.rm-p-hoja .rm-p-cerrar{width:28px;height:28px}
+.rm-p-hoja .rm-busca{gap:8px !important}
+.rm-p-hoja .rm-campo-lug{min-height:44px;border-radius:14px;padding-left:14px}
+.rm-p-hoja .rm-campo-lug input{font-size:16px}
+.rm-p-hoja .rm-linea-ab{top:29px;height:38px;left:19.5px}
+.rm-p-hoja .rm-busca > .rm-orb{width:34px !important;height:34px !important;top:27px !important;right:12px !important}
+.rm-p-hoja .rm-busca > .rm-orb svg{width:16px;height:16px}
+.rm-p-hoja .rm-autos{gap:6px}
+.rm-p-hoja .rm-auto{flex-direction:row;justify-content:center;gap:6px;padding:5px 6px;border-radius:14px}
+.rm-p-hoja .rm-auto-foto{width:40px;height:24px;flex-shrink:0}
+.rm-p-hoja .rm-auto-nombre{font-size:13px;margin-top:0}
+.rm-p-hoja .rm-auto-det{display:none}
+.rm-p-hoja .rm-p-fila{gap:8px}
+.rm-p-hoja .rm-p-tarifa{padding:4px;border-radius:14px}
+.rm-p-hoja .rm-p-paso-btn{width:32px;height:32px}
+.rm-p-hoja .rm-p-monto small{font-size:9.5px;margin-bottom:1px}
+.rm-p-hoja .rm-p-monto b{font-size:21px}
+.rm-p-hoja .rm-p-pago{flex-direction:row;padding:3px;border-radius:14px}
+.rm-p-hoja .rm-p-pago button{min-height:38px;border-radius:11px;font-size:13px}
+.rm-p-hoja .rm-p-mas{font-size:12px;padding:0}
+.rm-p-hoja .rm-p-pedir{min-height:48px;border-radius:16px;font-size:16.5px}
+.rm-p-hoja .rm-p-uber{font-size:11.5px;padding:2px 0 0}
+.rm-p-hoja .rm-p-legal{font-size:10.5px;line-height:1.35}
+
+/* Fijando en el mapa: se aparta el composer para dejar el mapa libre. */
+body[data-fijando="1"] .rm-comp,body[data-fijando="1"] .rm-marca-top{opacity:0;pointer-events:none;transform:translateY(24px)}
+body[data-fijando="1"] .rm-mapa-g .rm-pin{opacity:0}
