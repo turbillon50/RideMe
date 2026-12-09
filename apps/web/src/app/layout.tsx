@@ -5,6 +5,7 @@ import { esMX } from '@clerk/localizations';
 import { Providers } from './providers';
 import { Splash } from '@/components/Splash';
 import { Hapticos } from '@/components/Hapticos';
+import { Actualizar } from '@/components/sistema/Actualizar';
 import { Letra } from '@/components/Letra';
 import { AmarrarLlave } from '@/components/AmarrarLlave';
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-screen bg-background text-foreground">
         <Splash />
         <Hapticos />
+        <Actualizar />
         <Letra />
         {clerkEnabled && <AmarrarLlave />}
         <Providers>{children}</Providers>
