@@ -367,11 +367,11 @@ const CSS = `
  background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform var(--t-rapido) var(--e-resorte),background var(--t-rapido)}
 .rm-mas[data-abierto="1"]{transform:rotate(45deg);color:#D6FF3A}
 .rm-cajon{overflow:hidden}
-.rm-cajon-in{margin-bottom:10px;padding:12px;border-radius:24px;background:rgba(16,18,14,.82);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);
+.rm-cajon-in{margin-bottom:10px;padding:12px;border-radius:24px;background:rgba(14,16,12,.94);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);
  box-shadow:var(--vidrio-luz),inset 0 0 0 1px rgba(255,255,255,.07)}
 .rm-cajon-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rm-pieza{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;border:0;border-radius:18px;cursor:pointer;color:#fff;
- background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+ background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .rm-pieza-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#E9FF8A;
  background:radial-gradient(120% 120% at 30% 15%,rgba(214,255,58,.22),rgba(214,255,58,.05) 60%,rgba(0,0,0,0));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -6px 10px rgba(0,0,0,.35),0 6px 14px -8px rgba(214,255,58,.5)}
 .rm-pieza-ico .r{fill:rgba(214,255,58,.22)}
