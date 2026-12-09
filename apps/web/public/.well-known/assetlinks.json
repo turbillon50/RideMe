@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ink.rideme.app",
+      "sha256_cert_fingerprints": [
+        "39:B9:A1:D8:FB:95:D5:EC:89:20:DF:2A:F7:19:A4:75:92:B0:C6:14:A2:DA:17:8A:BF:6B:D1:B5:4A:49:98:A8"
+      ]
+    }
+  }
+]
