@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { createPortal } from 'react-dom';
 import { haptic, hapticosActivos, setHapticos } from '@/lib/haptics';
 import { TAMANOS, aplicarLetra, letraGuardada } from '@/components/Letra';
 import { sensoresActivos, setSensores, reanudarSensores } from '@/lib/sensores';
@@ -82,7 +83,8 @@ export function MenuApp() {
   const [avisoSensor, setAvisoSensor] = useState('');
   const [foto, setFoto] = useState<string | null>(null);
 
-  useEffect(() => { reanudarSensores(); }, []);
+  const [montado, setMontado] = useState(false);
+  useEffect(() => { reanudarSensores(); setMontado(true); }, []);
   useEffect(() => {
     if (!abierto) return;
     setLetra(letraGuardada()); setVibra(hapticosActivos()); setConoce(sensoresActivos()); setAvisoSensor('');
@@ -112,7 +114,7 @@ export function MenuApp() {
       <button aria-label="Abrir menú" aria-expanded={abierto} onClick={() => setAbierto(true)} className="rm-orb" style={{ width: 44, height: 44 }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M5 8h14M5 12h14M5 16h9" /></svg>
       </button>
-      <AnimatePresence>
+      {montado && createPortal(<AnimatePresence>
         {abierto && (
           <div className="rmm rm-escala" role="dialog" aria-modal="true" aria-label="Menú">
             <motion.div className="rmm-velo" onClick={cerrar} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .22 }} />
@@ -187,7 +189,7 @@ export function MenuApp() {
             <style dangerouslySetInnerHTML={{ __html: CSS }} />
           </div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </>
   );
 }
