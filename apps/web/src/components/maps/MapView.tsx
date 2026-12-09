@@ -18,6 +18,8 @@ interface MapViewProps {
   className?: string;
   showGpsButton?: boolean;
   onRuta?: (r: { km: number; min: number } | null) => void;
+  /** El origen es el propio auto (vista del conductor): no se pinta el pin A encima del coche. */
+  desdeAuto?: boolean;
 }
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
@@ -42,13 +44,14 @@ function esDemo() { try { return document.cookie.split('; ').some((c) => c === '
 
 export function MapView({
   center = { lat: 20.9674, lng: -89.5926 }, zoom = 14, drivers = [], userLocation, driverLocation,
-  origin, destination, className = 'w-full h-full', showGpsButton = true, onRuta,
+  origin, destination, className = 'w-full h-full', showGpsButton = true, onRuta, desdeAuto = false,
 }: MapViewProps) {
   const { location, requestPermission, isLoading } = useGeolocation({ watch: true });
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<any>(null);
   const gl = useRef<any>(null);
   const marcas = useRef<any[]>([]);
+  const auto = useRef<{ m: any; lng: number; lat: number; rumbo: number; raf: number } | null>(null);
   const fantasmas = useRef<{ m: any; lng: number; lat: number; rumbo: number }[]>([]);
   const [listo, setListo] = useState(false);
   const [sinGL, setSinGL] = useState(false);
@@ -92,12 +95,39 @@ export function MapView({
       const mk = new mb.Marker({ element: el, rotationAlignment: 'map' }).setLngLat([p.lng, p.lat]).addTo(m); marcas.current.push(mk); return mk;
     };
     if (!origin) { const el = document.createElement('div'); el.className = 'rm-me'; marcas.current.push(new mb.Marker({ element: el }).setLngLat([foco.lng, foco.lat]).addTo(m)); }
-    if (origin) poner(PIN('A', '#0B1100', '#C6F432'), origin);
+    if (origin && !desdeAuto) poner(PIN('A', '#0B1100', '#C6F432'), origin);
     if (destination) poner(PIN('B', '#C6F432', '#0B1100'), destination);
-    if (driverLocation) poner(`<div class="rm-car">${AUTO()}</div>`, driverLocation);
     drivers.slice(0, 25).forEach((d) => poner(`<div class="rm-car">${AUTO()}</div>`, { lat: d.latitude, lng: d.longitude }, d.heading ?? 0));
     if (!origin && !destination) m.easeTo({ center: [foco.lng, foco.lat], duration: 600 });
-  }, [listo, foco.lat, foco.lng, origin?.lat, origin?.lng, destination?.lat, destination?.lng, driverLocation?.lat, driverLocation?.lng, drivers]);
+  }, [listo, foco.lat, foco.lng, origin?.lat, origin?.lng, destination?.lat, destination?.lng, drivers, desdeAuto]);
+
+  // Auto asignado: un solo coche que se desliza a su nueva posición y gira hacia donde avanza (no brinca).
+  useEffect(() => {
+    const m = mapa.current, mb = gl.current;
+    if (!listo || !m || !mb) return;
+    if (!driverLocation) { if (auto.current) { cancelAnimationFrame(auto.current.raf); auto.current.m.remove(); auto.current = null; } return; }
+    const to = driverLocation;
+    if (!auto.current) {
+      const el = document.createElement('div'); el.className = 'rm-car'; el.innerHTML = AUTO();
+      const mk = new mb.Marker({ element: el, rotationAlignment: 'map' }).setLngLat([to.lng, to.lat]).addTo(m);
+      auto.current = { m: mk, lng: to.lng, lat: to.lat, rumbo: 0, raf: 0 };
+      return;
+    }
+    const a = auto.current; cancelAnimationFrame(a.raf);
+    const de = { lng: a.lng, lat: a.lat };
+    const dLat = to.lat - de.lat, dLng = (to.lng - de.lng) * Math.cos((de.lat * Math.PI) / 180);
+    if (Math.hypot(dLat, dLng) * 111000 > 4) a.rumbo = (Math.atan2(dLng, dLat) * 180) / Math.PI;
+    a.m.setRotation(a.rumbo);
+    const t0 = performance.now(), dur = 1400;
+    const paso = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      a.lng = de.lng + (to.lng - de.lng) * e; a.lat = de.lat + (to.lat - de.lat) * e;
+      a.m.setLngLat([a.lng, a.lat]);
+      if (k < 1) a.raf = requestAnimationFrame(paso);
+    };
+    a.raf = requestAnimationFrame(paso);
+  }, [listo, driverLocation?.lat, driverLocation?.lng]);
+  useEffect(() => () => { if (auto.current) { cancelAnimationFrame(auto.current.raf); auto.current = null; } }, []);
 
   // Ruta A → B
   useEffect(() => {

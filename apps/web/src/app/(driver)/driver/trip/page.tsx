@@ -59,13 +59,19 @@ export default function DriverTripPage() {
   const passengerOrigin = ride?.origin_latitude ? { lat: Number(ride.origin_latitude), lng: Number(ride.origin_longitude) } : undefined;
   const destination = ride?.destination_latitude ? { lat: Number(ride.destination_latitude), lng: Number(ride.destination_longitude) } : undefined;
 
+  // Origen de la ruta redondeado (~100 m) para no recalcularla con cada lectura del GPS.
+  const yoRuta = location ? { lat: Math.round(location.latitude * 1000) / 1000, lng: Math.round(location.longitude * 1000) / 1000 } : undefined;
+
   const mxn = (v: number) => `$${Number(v).toFixed(0)} MXN`;
 
   return (
     <div style={{ minHeight:'100vh', background:C.bg, display:'flex', flexDirection:'column' }}>
       {/* Map */}
       <div style={{ height:'40vh', position:'relative' }}>
-        <MapView center={center} userLocation={center} origin={passengerOrigin} destination={destination} className="w-full h-full" />
+        <MapView center={center} driverLocation={location ? center : undefined} desdeAuto={!!location}
+          origin={location ? yoRuta : passengerOrigin}
+          destination={status === 'in_progress' ? destination : passengerOrigin ?? destination}
+          showGpsButton={false} className="w-full h-full" />
       </div>
 
       <div style={{ flex:1, padding:'16px 16px 24px', display:'flex', flexDirection:'column', gap:12 }}>
@@ -96,10 +102,7 @@ export default function DriverTripPage() {
                 <p style={{ color:C.violet, fontWeight:700, margin:0 }}>Ve al punto de recogida</p>
               </div>
               {ride?.origin_address && (
-                <a href={`https://maps.google.com/?q=${ride.origin_latitude},${ride.origin_longitude}`} target="_blank" rel="noreferrer"
-                  style={{ display:'block', textAlign:'center', marginBottom:10, color:C.cyan, fontSize:13, fontWeight:600 }}>
-                  Abrir en Google Maps →
-                </a>
+                <Navegar lat={ride.origin_latitude} lng={ride.origin_longitude} texto="Cómo llegar al pasajero" />
               )}
               <button onClick={() => action('arrived')} disabled={acting}
                 style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.violet}, ${C.cyan})`, color: '#0B1100', fontWeight:700, fontSize:15, cursor:'pointer', opacity: acting ? 0.7 : 1 }}>
@@ -112,7 +115,7 @@ export default function DriverTripPage() {
           {status === 'arrived' && (
             <motion.div key="arrived" initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }}>
               <div style={{ background:C.gold+'15', border:`1.5px solid ${C.gold}`, borderRadius:12, padding:'16px', textAlign:'center', marginBottom:10 }}>
-                <p style={{ color:C.gold, fontWeight:700, fontSize:16, margin:'0 0 6px' }}>⏳ Esperando al pasajero</p>
+                <p style={{ color:C.gold, fontWeight:700, fontSize:16, margin:'0 0 6px' }}>Esperando al pasajero</p>
                 <p style={{ color:C.muted, fontSize:13, margin:0 }}>El pasajero debe confirmar que está en el auto</p>
               </div>
               {/* Por si el pasajero no responde, el chofer puede iniciar manualmente después de un tiempo */}
@@ -130,10 +133,7 @@ export default function DriverTripPage() {
                 <p style={{ color:C.green, fontWeight:700, margin:0 }}>Viaje en progreso</p>
               </div>
               {destination && (
-                <a href={`https://maps.google.com/?q=${ride.destination_latitude},${ride.destination_longitude}`} target="_blank" rel="noreferrer"
-                  style={{ display:'block', textAlign:'center', marginBottom:10, color:C.cyan, fontSize:13, fontWeight:600 }}>
-                  Navegar al destino →
-                </a>
+                <Navegar lat={ride.destination_latitude} lng={ride.destination_longitude} texto="Navegar al destino" />
               )}
               <button onClick={() => setShowComplete(true)} disabled={acting}
                 style={{ width:'100%', padding:'15px 0', borderRadius:12, border:'none', background:`linear-gradient(135deg, ${C.green}, ${C.cyan})`, color: '#0B1100', fontWeight:700, fontSize:15, cursor:'pointer' }}>
@@ -199,6 +199,23 @@ export default function DriverTripPage() {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+/** Abre la navegación paso a paso en Google Maps o en Waze, lo que el conductor prefiera. */
+function Navegar({ lat, lng, texto }: { lat: number | string; lng: number | string; texto: string }) {
+  const g = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving&dir_action=navigate`;
+  const w = `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
+  const base: React.CSSProperties = { flex:1, display:'grid', placeItems:'center', height:44, borderRadius:12, fontSize:13.5, fontWeight:700,
+    textDecoration:'none', border:'1px solid rgba(255,255,255,.1)', background:'rgba(255,255,255,.04)', color:'#EEF2E8' };
+  return (
+    <div style={{ marginBottom:10 }}>
+      <p style={{ margin:'0 0 8px', textAlign:'center', color:'#9AA593', fontSize:12.5, fontWeight:600 }}>{texto}</p>
+      <div style={{ display:'flex', gap:8 }}>
+        <a href={g} target="_blank" rel="noreferrer" data-haptic="toque" style={base}>Google Maps</a>
+        <a href={w} target="_blank" rel="noreferrer" data-haptic="toque" style={base}>Waze</a>
+      </div>
     </div>
   );
 }
