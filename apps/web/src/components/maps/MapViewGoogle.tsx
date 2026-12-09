@@ -45,7 +45,7 @@ type Ficha = {
 function el(html: string, cls = '') { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; return d; }
 
 export function MapViewGoogle({
-  center = { lat: 20.9674, lng: -89.5926 }, zoom = 15, drivers = [], userLocation, driverLocation,
+  center = { lat: 20.9674, lng: -89.5926 }, zoom = 16, drivers = [], userLocation, driverLocation,
   origin, destination, className = 'w-full h-full', showGpsButton = true, onRuta, desdeAuto = false, gpsArriba = false, tapaAbajo = 110,
 }: MapViewProps) {
   const { location, accuracy, requestPermission, isLoading } = useGeolocation({ watch: true }) as any;
@@ -60,6 +60,8 @@ export function MapViewGoogle({
   const [falla, setFalla] = useState(false);
   const [lejos, setLejos] = useState(false);
   const [ficha, setFicha] = useState<Ficha | null>(null);
+  // Con la ficha abierta, el composer se aparta (no se ve su borde debajo de la ficha).
+  useEffect(() => { if (ficha) document.body.dataset.ficha = '1'; else delete document.body.dataset.ficha; return () => { delete document.body.dataset.ficha; }; }, [ficha]);
   const [cargandoFicha, setCargandoFicha] = useState(false);
   const focoRef = useRef<LngLat | null>(null);
 
