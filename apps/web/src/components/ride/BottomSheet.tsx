@@ -291,7 +291,6 @@ function ligaUber(origen: { lat: number; lng: number }, destino: { lat: number; 
 
 const CSS = `
 .rm-p-hero{position:relative;padding:0 6px 14px}
-.rm-p-hero::before{content:"";position:absolute;z-index:-1;left:-40px;right:-40px;top:-90px;bottom:-140px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.72) 38%,rgba(0,0,0,.9) 100%)}
 .rm-p-hero>*{text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .rm-p-hola{margin:0 0 4px;color:#D6FF3A;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 .rm-p-titulo{margin:0;color:#FFFFFF;font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.02;letter-spacing:-.03em}
