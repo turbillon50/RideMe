@@ -256,7 +256,7 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="rm-seeker" data-vivo={pensando || grabando ? '1' : '0'} aria-hidden="true"><i />Seeker</div>
+      {!(verHilo && (hilo.length > 0 || pensando)) && <div className="rm-seeker" data-vivo={pensando || grabando ? '1' : '0'} aria-hidden="true"><i />Seeker</div>}
       <div className="rm-comp-barra" data-vivo={pensando || grabando ? '1' : '0'}>
         <span className="rm-malla" aria-hidden="true"><b /><b /><b /></span>
         {!grabando ? (
@@ -270,7 +270,7 @@ export function Composer({ estado, onCambios, onPedir, puedePedir, pidiendo, arr
               <input ref={campo} value={texto} onChange={(e) => setTexto(e.target.value)}
                 onFocus={() => { if (hilo.length) setVerHilo(true); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviarTexto(); } }}
-                placeholder={compacto ? 'Cámbiale algo con tu voz o escribiendo…' : hilo.length ? 'Escríbele a Seeker…' : '¿A dónde te llevo?'} enterKeyHint="send" aria-label="Escribe a dónde vas" />
+                placeholder={compacto ? 'Cámbiale algo…' : hilo.length ? 'Escríbele a Seeker…' : '¿A dónde te llevo?'} enterKeyHint="send" aria-label="Escribe a dónde vas" />
             </div>
             {texto.trim() || adjunto ? (
               <motion.button type="button" key="env" className="rm-comp-orb" onClick={enviarTexto} disabled={pensando} aria-label="Enviar"
