@@ -13,6 +13,8 @@ import { VehicleSelector } from "./VehicleSelector";
 import { PriceSelector } from "./PriceSelector";
 import { PaymentSelector } from "./PaymentSelector";
 import { DriversNearby } from "./DriversNearby";
+import { Composer, type CambiosIA } from "./Composer";
+import { buscarLugares, fijarLugar, nombreDeAqui } from "@/lib/lugares";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useTripStore } from "@/store/tripStore";
 import { useI18n } from "@/lib/i18n";
@@ -79,6 +81,29 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos, abierto = false,
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Lo que la IA entendió se refleja en el viaje; el pasajero siempre confirma con su dedo.
+  const fijarTexto = async (q: string): Promise<string | null> => {
+    try {
+      const [l] = await buscarLugares(q, center);
+      if (!l) return null;
+      const f = await fijarLugar(l);
+      if (!f || f.lat == null || f.lng == null) return null;
+      fijados.current[f.nombre] = { lat: f.lat, lng: f.lng };
+      return f.nombre;
+    } catch { return null; }
+  };
+  const aplicarIA = async (c: CambiosIA) => {
+    if (!c) return;
+    const tareas: Promise<void>[] = [];
+    if (c.origenAqui) tareas.push(nombreDeAqui(center).then((a) => { const n = a?.nombre || 'Mi ubicación'; fijados.current[n] = center; setPickup(n); }));
+    else if (c.origen) tareas.push(fijarTexto(c.origen).then((n) => setPickup(n || c.origen)));
+    if (c.destino) tareas.push(fijarTexto(c.destino).then((n) => setDestination(n || c.destino)));
+    if (c.vehiculo) setVehicleType(c.vehiculo);
+    if (c.tarifa) setPrice(c.tarifa);
+    if (c.pago) setPaymentMethod(c.pago);
+    await Promise.all(tareas);
+  };
 
   const handleSwap = () => { const tmp = pickup; setPickup(destination); setDestination(tmp); };
 
@@ -203,6 +228,8 @@ export function BottomSheet({ nearbyDriversCount = 0, onPuntos, abierto = false,
         </p>
         <Link href="/driver/onboarding" className="mx-auto text-[14px] font-bold" style={{ color: 'var(--accent-text)' }}>¿Tienes auto? Maneja con nosotros</Link>
       </div>
+      <Composer estado={{ pickup, destination, vehicleType, price, paymentMethod }} onCambios={aplicarIA}
+        onPedir={handleSearch} puedePedir={!!pickup && !!destination} pidiendo={isSearching} />
     </motion.div>
   );
 }

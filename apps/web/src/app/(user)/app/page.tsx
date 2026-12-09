@@ -7,7 +7,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MapView } from '@/components/maps/MapView';
 import { BottomSheet } from '@/components/ride/BottomSheet';
-import { BottomNav } from '@/components/layout/BottomNav';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useAuthStore } from '@/store/authStore';
 import { useTripStore } from '@/store/tripStore';
@@ -96,7 +95,6 @@ export default function PassengerMapPage() {
       {/* Bottom sheet — always visible */}
       <BottomSheet nearbyDriversCount={nearbyDrivers.length} onPuntos={setPuntos} abierto={hojaAbierta} onAbierto={setHojaAbierta} />
 
-      <BottomNav role="passenger" />
     </div>
   );
 }
