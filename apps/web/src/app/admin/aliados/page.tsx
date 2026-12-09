@@ -33,6 +33,10 @@ export default function AliadosPage() {
   const [buscando, setBuscando] = useState(false);
   const [error, setError] = useState('');
   const [soloBuenos, setSoloBuenos] = useState(true);
+  const [desde, setDesde] = useState('');
+  const [hasta, setHasta] = useState('');
+  const [sugeridas, setSugeridas] = useState<Record<string, string>>({});
+  const [conIA, setConIA] = useState(true);
 
   const cargar = () => fetch('/api/admin/aliados', { cache: 'no-store' }).then((r) => r.json()).then((d) => setCurados(d.curados || [])).catch(() => {});
   useEffect(() => { cargar(); }, []);
@@ -40,10 +44,11 @@ export default function AliadosPage() {
   const buscar = async () => {
     setBuscando(true); setError('');
     try {
-      const r = await fetch(`/api/admin/aliados?lat=${centro.lat}&lng=${centro.lng}&radio=${radio}&q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+      const r = await fetch(`/api/admin/aliados?lat=${centro.lat}&lng=${centro.lng}&radio=${radio}&q=${encodeURIComponent(q)}&desde=${desde}&hasta=${hasta}&ia=${conIA ? 1 : 0}`, { cache: 'no-store' });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'No se pudo buscar');
       setResultados(d.tours || []); setDestinos(d.destinos || []); setCurados(d.curados || []);
+      setSugeridas(Object.fromEntries((d.sugeridas || []).map((x: any) => [x.codigo, x.motivo])));
     } catch (e: any) { setError(e.message); } finally { setBuscando(false); }
   };
   const miUbicacion = () => navigator.geolocation?.getCurrentPosition((p) => setCentro({ n: 'Mi ubicación', lat: p.coords.latitude, lng: p.coords.longitude }));
@@ -52,7 +57,8 @@ export default function AliadosPage() {
   const quitar = async (t: Tour) => { await fetch(`/api/admin/aliados?codigo=${encodeURIComponent(t.codigo)}`, { method: 'DELETE' }); cargar(); };
 
   const yaEsta = new Set(curados.map((c) => c.codigo));
-  const visibles = resultados.filter((t) => !soloBuenos || ((t.calificacion || 0) >= 4.5 && (t.resenas || 0) >= 20));
+  const visibles = resultados.filter((t) => sugeridas[t.codigo] || !soloBuenos || ((t.calificacion || 0) >= 4.5 && (t.resenas || 0) >= 20))
+    .sort((a, b) => (sugeridas[b.codigo] ? 1 : 0) - (sugeridas[a.codigo] ? 1 : 0));
 
   return (
     <div className="space-y-6">
@@ -79,6 +85,19 @@ export default function AliadosPage() {
           </label>
           <button onClick={buscar} disabled={buscando} className="rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-black disabled:opacity-60">{buscando ? 'Buscando…' : 'Buscar'}</button>
         </div>
+        <div className="grid gap-3 sm:grid-cols-2 md:max-w-md">
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Desde</span>
+            <input type="date" className={`${inputCls} w-full`} value={desde} onChange={(e) => { setDesde(e.target.value); if (!hasta || e.target.value > hasta) setHasta(e.target.value); }} />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Hasta</span>
+            <input type="date" className={`${inputCls} w-full`} value={hasta} min={desde || undefined} onChange={(e) => setHasta(e.target.value)} />
+          </label>
+        </div>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <input type="checkbox" checked={conIA} onChange={(e) => setConIA(e.target.checked)} /> Que la IA proponga las mejores (Nemotron)
+        </label>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           <input type="checkbox" checked={soloBuenos} onChange={(e) => setSoloBuenos(e.target.checked)} /> Solo 4.5+ con 20+ reseñas
         </label>
@@ -91,11 +110,12 @@ export default function AliadosPage() {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Catálogo ({visibles.length} de {resultados.length})</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {visibles.map((t) => (
-              <div key={t.codigo} className="overflow-hidden rounded-xl border border-white/5 bg-surface">
+              <div key={t.codigo} className={`overflow-hidden rounded-xl border bg-surface ${sugeridas[t.codigo] ? 'border-primary/60' : 'border-white/5'}`}>
                 {t.foto && <img src={t.foto} alt="" className="h-36 w-full object-cover" loading="lazy" />}
                 <div className="space-y-1.5 p-3">
                   <a href={t.url} target="_blank" rel="noreferrer" className="block text-sm font-semibold leading-snug hover:underline">{t.titulo}</a>
                   <Cal t={t} />
+                  {sugeridas[t.codigo] && <p className="text-xs font-semibold text-primary">Propuesta IA: {sugeridas[t.codigo]}</p>}
                   <p className="text-xs text-muted-foreground">{t.destino}{t.km != null ? ` · ${t.km} km` : ''}</p>
                   {yaEsta.has(t.codigo)
                     ? <p className="pt-1 text-xs font-bold text-primary">Ya está en la app</p>

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin-auth';
-import { buscarCatalogo, esquema } from '@/lib/viator';
+import { buscarCatalogo, esquema, recomendarIA } from '@/lib/viator';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -16,8 +16,11 @@ export async function GET(req: NextRequest) {
   const lat = Number(u.get('lat')), lng = Number(u.get('lng')), radio = Math.min(Math.max(Number(u.get('radio')) || 30, 1), 300);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return NextResponse.json({ error: 'Ubicación inválida' }, { status: 400 });
   try {
-    const r = await buscarCatalogo({ lat, lng }, radio, String(u.get('q') || '').slice(0, 80));
-    return NextResponse.json({ ...r, curados });
+    const desde = u.get('desde') || undefined, hasta = u.get('hasta') || undefined;
+    const r = await buscarCatalogo({ lat, lng }, radio, String(u.get('q') || '').slice(0, 80), { desde, hasta });
+    let sugeridas: { codigo: string; motivo: string }[] = [];
+    if (u.get('ia') === '1') sugeridas = await recomendarIA(r.tours, `Zona: ${r.destinos.map((d) => d.nombre).join(', ')}. Radio ${radio} km.${desde ? ` Fechas: ${desde} a ${hasta || desde}.` : ''}${u.get('q') ? ` Busca: ${u.get('q')}.` : ''}`).catch(() => []);
+    return NextResponse.json({ ...r, curados, sugeridas });
   } catch (e: any) { return NextResponse.json({ error: e?.message || 'Viator no respondió' }, { status: 502 }); }
 }
 
