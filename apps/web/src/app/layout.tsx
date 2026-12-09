@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta name="apple-mobile-web-app-title" content="RideMe" />
         <meta name="theme-color" content="#000000" />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/brand/favicon-32.png" sizes="32x32" />
         <link rel="icon" href="/brand/icon-192.png" sizes="192x192" />
         <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
       </head>

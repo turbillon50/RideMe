@@ -10,15 +10,15 @@
   "navigationColorDark": "#0B0E0A",
   "navigationDividerColor": "#0B0E0A",
   "navigationDividerColorDark": "#0B0E0A",
-  "backgroundColor": "#0B0E0A",
+  "backgroundColor": "#FFFFFF",
   "enableNotifications": true,
   "startUrl": "/app",
   "iconUrl": "https://rideme.ink/brand/icon-512.png",
   "maskableIconUrl": "https://rideme.ink/brand/icon-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": { "path": "/srv/privado/rideme-twa/rideme-upload.keystore", "alias": "rideme" },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "1.0.1",
+  "appVersionCode": 2,
   "shortcuts": [
     { "name": "Pedir un viaje", "shortName": "Pedir", "url": "/app", "icons": [{ "src": "https://rideme.ink/brand/icon-192.png", "sizes": "192x192" }], "chosenIconUrl": "https://rideme.ink/brand/icon-192.png" },
     { "name": "Manejar con RideMe", "shortName": "Manejar", "url": "/driver", "icons": [{ "src": "https://rideme.ink/brand/icon-192.png", "sizes": "192x192" }], "chosenIconUrl": "https://rideme.ink/brand/icon-192.png" },
@@ -38,5 +38,5 @@
   "fingerprints": [],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
-  "appVersion": "1.0.0"
+  "appVersion": "1.0.1"
 }
