@@ -10,7 +10,6 @@ import { haptic } from '@/lib/haptics';
 import type { MapViewProps } from './tipos';
 
 const KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY ?? '';
-const MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAP_ID ?? '';
 const ACENTO = '#C6F432';
 
 let carga: Promise<any> | null = null;
@@ -22,7 +21,7 @@ function cargarGoogle(): Promise<any> {
   carga = new Promise((ok, mal) => {
     w.__rmGoogle = () => ok(w.google);
     const s = document.createElement('script');
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${KEY}&v=weekly&libraries=marker&language=es&region=MX&loading=async&callback=__rmGoogle`;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${KEY}&v=weekly&language=es&region=MX&loading=async&callback=__rmGoogle`;
     s.async = true; s.onerror = () => { carga = null; mal(new Error('google')); };
     document.head.appendChild(s);
   });
@@ -55,6 +54,58 @@ type Ficha = {
   calificacion?: number; resenas?: number; abierto?: boolean; tipo?: string; telefono?: string; web?: string; horario?: string[]; resumen?: string; enMaps?: string; fotosMaps?: string;
   fotos: string[]; opiniones: { autor: string; estrellas: number; texto: string; cuando: string }[];
 };
+
+// Mapa claro de RideMe (9-dic-2026): gris frío, calles blancas, agua y parques apagados; el lima queda solo para lo nuestro.
+const ESTILO_CLARO = [
+  { elementType: 'geometry', stylers: [{ color: '#EEF0EC' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#4A5045' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#FFFFFF' }, { weight: 3 }] },
+  { featureType: 'landscape.man_made', elementType: 'geometry', stylers: [{ color: '#E6E8E3' }] },
+  { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#ECEEE9' }] },
+  { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#E4E7E1' }] },
+  { featureType: 'poi', elementType: 'labels.icon', stylers: [{ saturation: -100 }, { lightness: 25 }] },
+  { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#8A9084' }] },
+  { featureType: 'poi.business', stylers: [{ visibility: 'simplified' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#D9E6CF' }] },
+  { featureType: 'poi.park', elementType: 'labels.text.fill', stylers: [{ color: '#6F8063' }] },
+  { featureType: 'road', elementType: 'geometry.fill', stylers: [{ color: '#FFFFFF' }] },
+  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#DADDD6' }] },
+  { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#5E6459' }] },
+  { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: '#FFFFFF' }] },
+  { featureType: 'road.highway', elementType: 'geometry.stroke', stylers: [{ color: '#C9CDC4' }] },
+  { featureType: 'road.highway', elementType: 'labels.icon', stylers: [{ saturation: -100 }, { lightness: 15 }] },
+  { featureType: 'road.arterial', elementType: 'geometry.stroke', stylers: [{ color: '#D2D5CE' }] },
+  { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#DCDFD8' }] },
+  { featureType: 'transit.station', elementType: 'labels.icon', stylers: [{ saturation: -100 }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#C7DBE3' }] },
+  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#6E8A96' }] },
+  { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#C9CDC4' }] },
+  { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#2A2E26' }] },
+  { featureType: 'administrative.neighborhood', elementType: 'labels.text.fill', stylers: [{ color: '#8A9084' }] },
+];
+
+// Marcador propio (HTML encima del mapa): nuestros pines y autos, sin depender de un ID de mapa en la consola.
+class Marca {
+  private ov: any; private div: HTMLDivElement; private pos: LngLat; content: HTMLElement;
+  constructor(google: any, o: { map: any; position: LngLat; content: HTMLElement; zIndex?: number }) {
+    this.content = o.content; this.pos = o.position;
+    const div = document.createElement('div');
+    div.style.cssText = `position:absolute;z-index:${o.zIndex ?? 1};transform:translate(-50%,-100%);pointer-events:none`;
+    div.appendChild(o.content); this.div = div;
+    const ov = new google.maps.OverlayView();
+    ov.onAdd = () => ov.getPanes().overlayMouseTarget.appendChild(div);
+    ov.draw = () => {
+      const pr = ov.getProjection(); if (!pr) return;
+      const pt = pr.fromLatLngToDivPixel(new google.maps.LatLng(this.pos.lat, this.pos.lng));
+      if (pt) { div.style.left = pt.x + 'px'; div.style.top = pt.y + 'px'; }
+    };
+    ov.onRemove = () => div.remove();
+    this.ov = ov; ov.setMap(o.map);
+  }
+  set map(m: any) { this.ov.setMap(m); }
+  get position() { return this.pos; }
+  set position(p: LngLat) { this.pos = p; this.ov.draw(); }
+}
 
 function el(html: string, cls = '') { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; return d; }
 
@@ -90,9 +141,9 @@ export function MapViewGoogle({
       if (!vivo || !caja.current) return;
       g.current = google;
       const m = new google.maps.Map(caja.current, {
-        center: foco, zoom, mapId: MAP_ID || undefined, colorScheme: 'DARK',
+        center: foco, zoom, styles: ESTILO_CLARO, backgroundColor: '#EEF0EC',
         disableDefaultUI: true, clickableIcons: true, gestureHandling: 'greedy', keyboardShortcuts: false,
-        isFractionalZoomEnabled: true, renderingType: 'VECTOR', tilt: 0, headingInteractionEnabled: true, tiltInteractionEnabled: true,
+        isFractionalZoomEnabled: true,
       });
       mapa.current = m;
       // Tocar un lugar del mapa abre su ficha (reseñas, fotos, horario) en vez del globo de Google.
@@ -139,7 +190,7 @@ export function MapViewGoogle({
     if (!p || origin) { if (yo.current) { yo.current.m.map = null; yo.current.c.setMap(null); yo.current = null; } return; }
     const radio = Math.max(25, Math.min(accuracy ?? 60, 400));
     if (!yo.current) {
-      const m1 = new google.maps.marker.AdvancedMarkerElement({ map: m, position: p, content: el('<i></i>', 'rm-yo'), zIndex: 5 });
+      const m1 = new Marca(google, { map: m, position: p, content: el('<i></i>', 'rm-yo'), zIndex: 5 });
       const c = new google.maps.Circle({ map: m, center: p, radius: radio, strokeColor: ACENTO, strokeOpacity: .55, strokeWeight: 1, fillColor: ACENTO, fillOpacity: .1, clickable: false });
       yo.current = { m: m1, c };
       m.panTo(p);
@@ -152,7 +203,7 @@ export function MapViewGoogle({
     const m = mapa.current, google = g.current;
     if (!listo || !m || !google) return;
     marcas.current.forEach((x) => (x.map = null)); marcas.current = [];
-    const poner = (node: HTMLElement, p: LngLat, z = 3) => { const mk = new google.maps.marker.AdvancedMarkerElement({ map: m, position: p, content: node, zIndex: z }); marcas.current.push(mk); };
+    const poner = (node: HTMLElement, p: LngLat, z = 3) => { const mk = new Marca(google, { map: m, position: p, content: node, zIndex: z }); marcas.current.push(mk); };
     if (origin && !desdeAuto) poner(el(pinRecogida(destination ? 'Recogida' : 'Te recogen aquí')), origin, 6);
     if (destination) poner(el(pinDestino()), destination, 6);
     drivers.slice(0, 25).forEach((d) => { const n = el(`<div class="rm-car-g" style="transform:rotate(${d.heading ?? 0}deg)">${AUTO}</div>`, 'rm-car'); poner(n, { lat: d.latitude, lng: d.longitude }, 4); });
@@ -166,7 +217,7 @@ export function MapViewGoogle({
     const to = driverLocation;
     if (!auto.current) {
       const n = el(`<div class="rm-car-g">${AUTO}</div>`, 'rm-car');
-      auto.current = { m: new google.maps.marker.AdvancedMarkerElement({ map: m, position: to, content: n, zIndex: 7 }), lat: to.lat, lng: to.lng, raf: 0 };
+      auto.current = { m: new Marca(google, { map: m, position: to, content: n, zIndex: 7 }), lat: to.lat, lng: to.lng, raf: 0 };
       return;
     }
     const a = auto.current; cancelAnimationFrame(a.raf);
@@ -251,7 +302,7 @@ export function MapViewGoogle({
   if (falla) return null;
 
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: '#0B0D0A' }}>
+    <div className={`relative overflow-hidden ${className}`} style={{ background: '#EEF0EC' }}>
       <div ref={caja} className="rm-mapa-g" style={{ position: 'absolute', inset: 0 }} />
       {fijar && (
         <>
@@ -333,7 +384,7 @@ export function MapViewGoogle({
       <style dangerouslySetInnerHTML={{ __html: `
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes rmPulso { 0% { transform: scale(.6); opacity: .7 } 100% { transform: scale(2.6); opacity: 0 } }
-.rm-yo{position:relative;width:18px;height:18px}
+.rm-yo{position:relative;width:18px;height:18px;transform:translateY(50%)}
 .rm-yo i{position:absolute;inset:0;border-radius:50%;background:${ACENTO};border:3px solid #0B1100;box-shadow:0 0 0 2px #fff,0 4px 10px rgba(0,0,0,.4)}
 .rm-yo::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:${ACENTO};animation:rmPulso 2s ease-out infinite}
 .rm-car{transform:translateY(50%)}

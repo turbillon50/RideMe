@@ -393,3 +393,4 @@ body[data-buscando="1"] .rm-marca-top,body[data-buscando="1"] .rm-avatar,body[da
 /* Fijando en el mapa: se aparta el composer para dejar el mapa libre. */
 body[data-fijando="1"] .rm-comp,body[data-fijando="1"] .rm-marca-top{opacity:0;pointer-events:none;transform:translateY(24px)}
 body[data-fijando="1"] .rm-mapa-g .rm-pin{opacity:0}
+.rm-comp[data-compacto="1"]::before{background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.18) 40%,rgba(0,0,0,.35) 100%)}
