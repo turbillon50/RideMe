@@ -231,6 +231,13 @@ export function BottomSheet({ onPuntos, onFase }: {
               : !destination ? "Elige a dónde vas"
               : <>Pedir <span className="rm-p-pedir-sep">·</span> ${price}</>}
           </button>
+          {listoParaPedir && estado === "listo" && (
+            <a className="rm-p-uber" target="_blank" rel="noopener noreferrer"
+              href={ligaUber(puntos.origen ?? center, puntos.destino, pickup, destination)}
+              onClick={() => haptic("toque")}>
+              ¿De viaje o sin choferes cerca? <b>Pídelo en Uber</b>
+            </a>
+          )}
           <p className="rm-p-legal">{!isSignedIn && "Creas tu cuenta al pedir. "}Al pedir aceptas los <a href="/terminos" target="_blank">Términos</a> y el <a href="/privacidad" target="_blank">Aviso de privacidad</a>.</p>
         </motion.div>
       )}
@@ -246,6 +253,21 @@ export function BottomSheet({ onPuntos, onFase }: {
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
     </>
   );
+}
+
+
+// Respaldo de movilidad (Luis, 9-dic-2026): RideMe es tu asistente local primero; si estás de viaje o no hay choferes
+// cerca, te deja pedir en Uber con tu origen y destino ya puestos. Liga universal pública de Uber (no requiere API ni
+// aprobación): abre la app de Uber si está instalada o m.uber.com si no.
+function ligaUber(origen: { lat: number; lng: number }, destino: { lat: number; lng: number } | undefined, nomOrigen: string, nomDestino: string) {
+  const q = new URLSearchParams({ action: "setPickup" });
+  q.set("pickup[latitude]", String(origen.lat)); q.set("pickup[longitude]", String(origen.lng));
+  if (nomOrigen) q.set("pickup[nickname]", nomOrigen.slice(0, 60));
+  if (destino) {
+    q.set("dropoff[latitude]", String(destino.lat)); q.set("dropoff[longitude]", String(destino.lng));
+    if (nomDestino) q.set("dropoff[nickname]", nomDestino.slice(0, 60));
+  }
+  return "https://m.uber.com/ul/?" + q.toString();
 }
 
 const CSS = `
@@ -299,5 +321,7 @@ const CSS = `
 .rm-p-check path{stroke-dasharray:24;stroke-dashoffset:24;animation:rmPCheck .45s .05s cubic-bezier(.16,1,.3,1) forwards}
 @keyframes rmPCheck{to{stroke-dashoffset:0}}
 .rm-p-legal{margin:0;color:#C4CEBC;font-size:11.5px;text-align:center;line-height:1.45}
+.rm-p-uber{display:block;text-align:center;font-size:12.5px;color:#C4CEBC;text-decoration:none;padding:8px 0 2px}
+.rm-p-uber b{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .rm-p-legal a{color:#D6FF3A;font-weight:700}
 `;
