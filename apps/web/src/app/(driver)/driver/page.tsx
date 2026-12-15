@@ -11,6 +11,7 @@ import { useGeolocation } from "@/hooks/useGeolocation";
 import { useDriverStore } from "@/store/driverStore";
 import { useI18n } from "@/lib/i18n";
 import { useUser } from "@clerk/nextjs";
+import { CENTRO_MX } from '@/lib/zona';
 
 const C = { bg:'#000000',surface:'#0A0A0A',surface2:'#141414',border:'rgba(198,244,50,0.26)',
   violet:'#C6F432',cyan:'#E4F53A',gold:'#E4F53A',green:'#10b981',red:'#ef4444',text:'#FFFFFF',muted:'#C4CEBC' };
@@ -126,7 +127,7 @@ export default function DriverDashboard() {
     setEnviando(false);
   };
 
-  const center = location ? { lat: location.latitude, lng: location.longitude } : { lat: 20.9674, lng: -89.5926 };
+  const center = location ? { lat: location.latitude, lng: location.longitude } : CENTRO_MX;
   const mxn = (v: number) => `$${Number(v).toLocaleString('es-MX', { maximumFractionDigits: 0 })}`;
 
   return (

@@ -8,6 +8,7 @@ import { trazarRuta, type LngLat } from '@/lib/mapbox';
 import { puntoEnCalle } from '@/lib/lugares';
 import { haptic } from '@/lib/haptics';
 import type { MapViewProps } from './tipos';
+import { CENTRO_MX } from '@/lib/zona';
 
 const KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY ?? '';
 const ACENTO = '#C6F432';
@@ -110,7 +111,7 @@ class Marca {
 function el(html: string, cls = '') { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; return d; }
 
 export function MapViewGoogle({
-  center = { lat: 20.9674, lng: -89.5926 }, zoom = 16, drivers = [], userLocation, driverLocation,
+  center = CENTRO_MX, zoom = 16, drivers = [], userLocation, driverLocation,
   origin, destination, className = 'w-full h-full', showGpsButton = true, onRuta, desdeAuto = false, gpsArriba = false, tapaAbajo = 110,
 }: MapViewProps) {
   const { location, accuracy, requestPermission, isLoading } = useGeolocation({ watch: true }) as any;

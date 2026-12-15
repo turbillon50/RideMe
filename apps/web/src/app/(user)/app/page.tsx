@@ -10,6 +10,7 @@ import { MapView } from '@/components/maps/MapView';
 import { BottomSheet } from '@/components/ride/BottomSheet';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useTripStore } from '@/store/tripStore';
+import { CENTRO_MX } from '@/lib/zona';
 
 export default function PassengerMapPage() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function PassengerMapPage() {
     }).catch(() => {});
   }, [isSignedIn, router]);
 
-  const center = location ? { lat: location.latitude, lng: location.longitude } : { lat: 20.9674, lng: -89.5926 };
+  const center = location ? { lat: location.latitude, lng: location.longitude } : CENTRO_MX;
 
   useEffect(() => {
     if (activeRide?.status === 'accepted' || activeRide?.status === 'driver_en_route') router.push('/app/trip');

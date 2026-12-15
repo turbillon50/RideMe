@@ -201,7 +201,7 @@ export default function VulcanoIntelligence() {
               { icon: '', title: 'Precio óptimo estimado', body: 'Con los viajes actuales el precio de aceptación más alto sería $95-$110 MXN en horario pico', color: C.gold },
               { icon: '', title: 'Zona sin cubrir', body: 'Caucel y Las Américas no tienen cobertura activa. Potencial de $8,000 MXN/semana sin explotar', color: C.violet },
               { icon: '⏰', title: 'Ventana de oro', body: 'Vie-Sáb 19-22h es el período de mayor demanda. Activa incentivos para choferes esta franja', color: C.cyan },
-              { icon: '', title: 'Escalabilidad', body: 'Con 20 choferes activos puedes cubrir el 80% de Mérida en horas pico. Te faltan solo 12 más', color: C.green },
+              { icon: '', title: 'Escalabilidad', body: 'Con 20 choferes activos puedes cubrir el 80% de tu ciudad en horas pico. Te faltan solo 12 más', color: C.green },
             ].map(({ icon, title, body, color }) => (
               <div key={title} style={{ padding: '14px 16px', borderRadius: 10, background: C.surface2, border: `1px solid ${color}22` }}>
                 <p style={{ fontSize: 16, margin: '0 0 6px' }}>{icon}</p>

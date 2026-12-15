@@ -6,6 +6,7 @@ import { MapView } from "@/components/maps/MapView";
 import { BotonPanico } from "@/components/ride/BotonPanico";
 import { useDriverStore } from "@/store/driverStore";
 import { useGeolocation } from "@/hooks/useGeolocation";
+import { CENTRO_MX } from '@/lib/zona';
 
 const C = { bg:'#000000',surface:'#0A0A0A',surface2:'#141414',
   border:'rgba(198,244,50,0.26)',violet:'#C6F432',cyan:'#E4F53A',
@@ -55,7 +56,7 @@ export default function DriverTripPage() {
     setActing(false);
   };
 
-  const center = location ? { lat: location.latitude, lng: location.longitude } : { lat: 20.9674, lng: -89.5926 };
+  const center = location ? { lat: location.latitude, lng: location.longitude } : CENTRO_MX;
   const status = ride?.status || 'accepted';
   const passengerOrigin = ride?.origin_latitude ? { lat: Number(ride.origin_latitude), lng: Number(ride.origin_longitude) } : undefined;
   const destination = ride?.destination_latitude ? { lat: Number(ride.destination_latitude), lng: Number(ride.destination_longitude) } : undefined;

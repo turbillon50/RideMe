@@ -1,8 +1,7 @@
 // Geocodificación y rutas con Mapbox (token público). Vulcano, 7-dic-2026.
 export type LngLat = { lat: number; lng: number };
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
-// Zona de operación (referencia): Mérida y alrededores. La búsqueda cubre todo México con prioridad a lo cercano (Progreso, Umán, Kanasí, aeropuerto). Cambiar aquí para otra ciudad.
-const ZONA = '-90.05,20.70,-89.35,21.35';
+// Zona de operación: todo México, con prioridad a lo cercano a la persona.
 
 export async function geocodificar(texto: string, cerca: LngLat): Promise<LngLat | null> {
   const q = texto.trim();

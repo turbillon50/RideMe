@@ -5,7 +5,7 @@ const e = (k: string, d: string) => (process.env[k] && String(process.env[k]).tr
 export const MARCA = {
   app: e('NEXT_PUBLIC_MARCA_APP', 'RideMe'),
   dominio: e('NEXT_PUBLIC_MARCA_DOMINIO', 'rideme.ink'),
-  ciudad: e('NEXT_PUBLIC_MARCA_CIUDAD', 'Mérida, Yucatán'),
+  ciudad: e('NEXT_PUBLIC_MARCA_CIUDAD', 'México'),
   operador: e('NEXT_PUBLIC_MARCA_OPERADOR', 'Colectivo Mass, S.A. de C.V.'),
   domicilio: e('NEXT_PUBLIC_MARCA_DOMICILIO', 'Av. Paseo de la Reforma 389, piso 19, Col. Juárez, Cuauhtémoc, C.P. 06600, Ciudad de México'),
   correoPrivacidad: e('NEXT_PUBLIC_MARCA_CORREO_PRIVACIDAD', 'privacidad@rideme.ink'),

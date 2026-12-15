@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
 import { getOrCreateDbUser } from '@/lib/db-user';
+import { CENTRO_MX } from '@/lib/zona';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,8 +21,8 @@ export async function GET() {
 
   if (!driver?.is_online || !driver?.is_approved) return NextResponse.json({ data: [] });
 
-  const lat = Number(driver.current_latitude ?? 20.9674);
-  const lng = Number(driver.current_longitude ?? -89.5926);
+  const lat = Number(driver.current_latitude ?? CENTRO_MX.lat);
+  const lng = Number(driver.current_longitude ?? CENTRO_MX.lng);
 
   // Viajes buscando conductor a 15 km o menos; sin los que este conductor ya pasó. Incluye su contraoferta si la hizo.
   const rides = await sql.query(

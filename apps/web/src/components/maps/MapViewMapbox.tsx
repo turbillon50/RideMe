@@ -7,6 +7,7 @@ import { useGeolocation } from '@/hooks/useGeolocation';
 import { trazarRuta, type LngLat } from '@/lib/mapbox';
 
 import type { MapViewProps } from './tipos';
+import { CENTRO_MX } from '@/lib/zona';
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? '';
 // Mapa oscuro (Luis 9-dic-2026): la app es negra y el cristal flota encima; un mapa claro se peleaba con todo.
@@ -31,7 +32,7 @@ const PIN = (letra: string, fondo: string, tinta: string) => `
 function esDemo() { return process.env.NEXT_PUBLIC_AUTOS_AMBIENTE !== '0'; }
 
 export function MapViewMapbox({
-  center = { lat: 20.9674, lng: -89.5926 }, zoom = 14, drivers = [], userLocation, driverLocation,
+  center = CENTRO_MX, zoom = 14, drivers = [], userLocation, driverLocation,
   origin, destination, className = 'w-full h-full', showGpsButton = true, onRuta, desdeAuto = false, gpsArriba = false, tapaAbajo = 110,
 }: MapViewProps) {
   const { location, requestPermission, isLoading } = useGeolocation({ watch: true });

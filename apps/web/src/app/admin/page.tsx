@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { CENTRO_MX } from '@/lib/zona';
 
 // ─── types ────────────────────────────────────────────────────────────────────
 interface Kpis {
@@ -51,7 +52,7 @@ function CommandMap({ drivers }: { drivers: Driver[] }) {
     ...online.slice(0, 10).map((d) => `pin-s+10b981(${f(d.current_longitude)},${f(d.current_latitude)})`),
     ...offline.slice(0, 4).map((d) => `pin-s+6b7280(${f(d.current_longitude)},${f(d.current_latitude)})`),
   ];
-  const overlay = pins.join(',') || 'pin-s+c6f432(-89.5926,20.9674)';
+  const overlay = pins.join(',') || `pin-s+c6f432(${CENTRO_MX.lng},${CENTRO_MX.lat})`;
   const src = `https://api.mapbox.com/styles/v1/mapbox/dark-v11/static/${overlay}/auto/900x420@2x?padding=60&access_token=${TOKEN}&logo=false&attribution=false`;
   return (
     <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: `1px solid ${C.border}` }}>
@@ -207,7 +208,7 @@ export default function AdminC4() {
         {/* ── Mapa + Broadcast ── */}
         <div className="grid gap-4 md:grid-cols-[1fr_260px]">
           <div>
-            <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: C.textMuted, margin: '0 0 8px' }}>Cobertura en tiempo real — Mérida</p>
+            <p style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.12em', color: C.textMuted, margin: '0 0 8px' }}>Cobertura en tiempo real — México</p>
             <CommandMap drivers={drivers} />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

@@ -14,6 +14,7 @@ import { Composer, type CambiosIA } from "./Composer";
 import { buscarLugares, fijarLugar, nombreDeAqui } from "@/lib/lugares";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useTripStore } from "@/store/tripStore";
+import { CENTRO_MX } from '@/lib/zona';
 
 type VehicleType = "standard" | "comfort" | "xl";
 type PaymentMethod = "cash" | "card";
@@ -27,7 +28,7 @@ export function BottomSheet({ onPuntos, onFase }: {
 }) {
   const router = useRouter();
   const { location } = useGeolocation({ watch: true });
-  const center = location ? { lat: location.latitude, lng: location.longitude } : { lat: 20.9674, lng: -89.5926 };
+  const center = location ? { lat: location.latitude, lng: location.longitude } : CENTRO_MX;
   const { isSignedIn } = useAuth();
   const { user } = useUser();
 

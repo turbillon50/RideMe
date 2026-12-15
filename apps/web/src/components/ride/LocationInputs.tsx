@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { ArrowUpDown } from '@/components/icons'
 import { buscarLugares, fijarLugar, miUbicacion, nombreDeAqui, type Lugar, type LngLat } from "@/lib/lugares"
 import { haptic } from "@/lib/haptics"
+import { CENTRO_MX } from '@/lib/zona';
 
 export type Sugerencia = { id: string; nombre: string; direccion: string; lat: number; lng: number }
 
@@ -60,7 +61,7 @@ export function LocationInputs({ pickup, destination, onPickupChange, onDestinat
   const [ubicando, setUbicando] = useState(false)
   const elegido = useRef<string>('')
   const texto = activo === 'origen' ? pickup : activo === 'destino' ? destination : ''
-  const ref = cerca ?? { lat: 20.9674, lng: -89.5926 }
+  const ref = cerca ?? CENTRO_MX
 
   useEffect(() => { onFoco?.(activo) }, [activo, onFoco])
   // Modo búsqueda: mientras escribes una dirección, la hoja sube arriba y solo quedan los campos y las sugerencias.

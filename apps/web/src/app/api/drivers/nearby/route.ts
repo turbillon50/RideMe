@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
+import { CENTRO_MX } from '@/lib/zona';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const lat  = parseFloat(searchParams.get('lat')    ?? '20.9674');
-  const lng  = parseFloat(searchParams.get('lng')    ?? '-89.5926');
+  const lat  = parseFloat(searchParams.get('lat')    ?? String(CENTRO_MX.lat));
+  const lng  = parseFloat(searchParams.get('lng')    ?? String(CENTRO_MX.lng));
   const rad  = parseFloat(searchParams.get('radius') ?? '5000'); // metros
 
   try {

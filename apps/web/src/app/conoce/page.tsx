@@ -53,7 +53,7 @@ const T = {
     terms: "Términos",
     support: "Soporte",
     open: "Apertura",
-    city: "Mérida primero",
+    city: "Todo México",
   },
   en: {
     badge: "You name the fare",
@@ -101,7 +101,7 @@ const T = {
     terms: "Terms",
     support: "Support",
     open: "Opening",
-    city: "Mérida first",
+    city: "All of Mexico",
   },
 } as const;
 

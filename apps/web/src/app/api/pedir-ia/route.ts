@@ -3,8 +3,9 @@ import { operadores } from '@/lib/reloadly';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/lib/db';
-import { buscar, km, recomendados } from '@/lib/lugares-motor';
+import { buscar, km, recomendados, aqui } from '@/lib/lugares-motor';
 import { curadosCerca } from '@/lib/viator';
+import { CENTRO_MX } from '@/lib/zona';
 
 // La IA de RideMe: entiende texto o audio y arma el viaje. Nunca pide ni cobra sola:
 // solo propone cambios; el pasajero confirma con su dedo.
@@ -33,13 +34,13 @@ const ESQUEMA = {
 };
 
 function sistema(ctx: string, conTours = false) {
-  return `Eres Seeker, el copiloto con IA de RideMe (app de viajes en Mérida, Yucatán, donde el pasajero propone su tarifa y los choferes aceptan o contraofertan).
+  return `Eres Seeker, la IA de movilidad de RideMe. Funcionas en todo México. Tu misión: conseguirle a la persona su viaje a como dé lugar, con el mejor camino y el mejor precio (hoy con los choferes de RideMe, donde la persona propone su tarifa y ellos aceptan o contraofertan).
 Tu nombre es Seeker: buscas por la persona el mejor camino, el mejor precio y el mejor lugar. Si te preguntan quién eres, di que eres Seeker, una IA de RideMe; nunca digas que eres una persona.
 Tu trabajo: entender a dónde quiere ir la persona y armar su viaje. Hablas como persona, cálido, muy breve, español de México, sin emojis.
 Reglas:
 - Si dice "aquí", "donde estoy", "mi ubicación": origenAqui=true.
 - Si no dice de dónde sale y no hay lugar de recogida definido: origenAqui=true SIEMPRE, y NO le preguntes de dónde sale.
-- Escribe origen y destino con el nombre completo para buscarlo en el mapa de Mérida (ej. "aeropuerto" => "Aeropuerto Internacional de Mérida").
+- Escribe origen y destino con el nombre completo para buscarlo en el mapa, dentro de la ciudad donde está la persona (ver "Está en" del contexto). Ej. si está en Monterrey, "aeropuerto" => "Aeropuerto Internacional de Monterrey". Si no sabes la ciudad, no la inventes: deja el nombre como lo dijo.
 - Si ya hay destino, listo=true salvo que la persona diga que espera.
 - "mi casa" / "mi trabajo": usa las direcciones guardadas del contexto; si no hay, pregúntale cuál es.
 - Vehículos: standard (hasta 4, el normal), comfort (más espacio), xl (hasta 6). "Somos 5 o 6" => xl.
@@ -88,12 +89,15 @@ export async function POST(req: NextRequest) {
     }
   } catch { /* sin cuenta o sin base: sigue sin direcciones guardadas */ }
 
-  const curados = await curadosCerca(cerca || { lat: 20.9674, lng: -89.5926 }, 120).catch(() => []);
+  // Ciudad real de la persona (todo México): con su GPS, nunca una ciudad fija.
+  const dondeEsta = cerca ? await aqui(cerca).then((a) => a?.direccion || a?.nombre || '').catch(() => '') : '';
+  const curados = await curadosCerca(cerca || CENTRO_MX, 120).catch(() => []);
   const ctx = [
     `Recoger en: ${e.pickup || 'sin definir'}. Destino: ${e.destination || 'sin definir'}.`,
     `Vehículo: ${e.vehicleType || 'standard'}. Tarifa propuesta: $${e.price ?? '—'}. Pago: ${e.paymentMethod === 'card' ? 'tarjeta' : 'efectivo'}.`,
     guardadas || 'Sin cuenta o sin direcciones guardadas.',
     sensor ? `Teléfono: ${sensor}.` : 'Sin datos del teléfono.',
+    dondeEsta ? `Está en: ${dondeEsta}.` : 'No sabemos en qué ciudad está.',
   ].join('\n');
 
   // 1) Voz a texto (xAI STT; si falla, Gemini escucha el audio directo).
@@ -115,11 +119,11 @@ export async function POST(req: NextRequest) {
     if (j.widget === 'emergencia') return { tipo: 'emergencia', contacto };
     if (j.widget === 'tours') {
       if (!curados.length) return null;
-      const r = await curadosCerca(cerca || { lat: 20.9674, lng: -89.5926 }, 120, String(j.consulta || '')).catch(() => curados);
+      const r = await curadosCerca(cerca || CENTRO_MX, 120, String(j.consulta || '')).catch(() => curados);
       return r.length ? { tipo: 'tours', tours: r.slice(0, 6) } : null;
     }
     if (j.widget === 'eventos') {
-      const r = await eventos(cerca || { lat: 20.9674, lng: -89.5926 }, 150, String(j.consulta || '')).catch(() => null);
+      const r = await eventos(cerca || CENTRO_MX, 150, String(j.consulta || '')).catch(() => null);
       return r && r.eventos.length ? { tipo: 'eventos', nacional: r.nacional, eventos: r.eventos.slice(0, 6) } : null;
     }
     if (j.widget === 'recargas') {
@@ -127,7 +131,7 @@ export async function POST(req: NextRequest) {
       return ops.length ? { tipo: 'recargas', operadores: ops.slice(0, 8).map((o) => ({ nombre: o.nombre, logo: o.logo, desde: (o.paquetes[0]?.monto ?? o.montos[0]) })) } : null;
     }
     if (j.widget === 'lugares' && j.consulta) {
-      const c = cerca || { lat: 20.9674, lng: -89.5926 };
+      const c = cerca || CENTRO_MX;
       try {
         const r = await recomendados(String(j.consulta).slice(0, 80), c).catch(() => null);
         if (r && r.length) return { tipo: 'lugares', lugares: r };
